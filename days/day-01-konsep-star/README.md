@@ -1,19 +1,17 @@
-# Day 01 — Konsep STAR: Cara Membedakan Cerita Nyata vs "Omong Kosong yang Terdengar Keren"
+# Day 01 — Konsep STAR: Membedakan Cerita Nyata vs Jawaban Normatif
 
-- **Mata Kuliah / Topik:** Behavioral Event Interview (BEI)
-- **Sumber Konsep:** `Konsep STAR_2026` (Materi Kuliah BEI)
-- **Output Hari Ini:** Bedah santai konsep STAR + Mini Eval Rubric ([`fake-star-eval-rubric.json`](./fake-star-eval-rubric.json))
+> **Mata Kuliah:** Behavioral Event Interview (BEI) · **Artefak:** [`fake-star-eval-rubric.json`](./fake-star-eval-rubric.json)
 
 ---
 
-## 1. Inti Materi (Versi Santai, Nggak Kaku)
+## Inti Konsep
 
-Di wawancara **Behavioral Event Interview (BEI)**, ada satu prinsip dasar yang penting banget: **perilaku masa lalu adalah prediktor terbaik buat perilaku masa depan.**
+Di wawancara **Behavioral Event Interview (BEI)**, ada satu prinsip dasar yang penting: **perilaku masa lalu adalah prediktor terbaik untuk perilaku masa depan.**
 
-Nah, metode **STAR** (*Situation/Task, Action, Result*) bukan cuma format jawaban wawancara biar rapi — tapi alat bantu buat ngecek apakah cerita kandidat itu **benar-benar terjadi** atau cuma **teori doang**.
+Metode **STAR** (*Situation/Task, Action, Result*) bukan sekadar format cerita agar jawaban terdengar rapi, melainkan alat untuk memverifikasi apakah pengalaman kandidat benar-benar terjadi atau hanya berhenti di level teori.
 
-### Rumus 5K (Cheat Code Menggali Cerita)
-Biar nggak bingung harus nanya apa saat cerita kandidat masih ngambang, ada kerangka **5K** yang gampang diingat:
+### Kerangka 5K untuk Menggali Cerita
+Saat jawaban kandidat masih mengambang, kerangka **5K** membantu menggali detail yang konkret:
 1. **Keadaan (K1):** Situasi spesifik apa yang sedang terjadi?
 2. **Kapan (K2):** Kapan persisnya kejadiannya? *(bikin cerita nggak bisa dikarang sembarangan)*
 3. **Karya (K3):** Tindakan konkret apa yang dilakukan?
@@ -36,39 +34,39 @@ Kandidat sering berlindung di balik kata **"kami"** (*"kami mengubah strategi"*)
 
 ---
 
-## 2. Sudut Pandang Psychology × AI / RLHF
+## Koneksi ke AI & RLHF
 
-Kalau dilihat dari kacamata **AI Alignment & RLHF**, fenomena **STAR Palsu** ini mirip banget dengan penyakit klasik LLM: **jawaban normatif yang terdengar meyakinkan tapi kosong substansi** (*generic filler / sycophancy*).
+Kalau dilihat dari kacamata **AI Alignment & RLHF**, fenomena **STAR Palsu** ini mirip banget dengan masalah klasik LLM: **jawaban normatif yang terdengar meyakinkan tapi kosong substansi** (*generic filler*).
 
-Contohnya, kalimat *"kita seharusnya diskusi kepala dingin dan cari win-win solution"* itu 100% mirip gaya jawaban AI yang main aman tanpa bukti konkret.
+Kalimat seperti *"kita seharusnya diskusi kepala dingin dan cari win-win solution"* persis seperti gaya jawaban AI yang main aman tanpa bukti konkret.
 
-Karena itu, untuk Day 01 aku bikin mini-benchmark kecil di [`fake-star-eval-rubric.json`](./fake-star-eval-rubric.json) berisi **8 contoh jawaban kandidat dalam Bahasa Indonesia** (campuran STAR Utuh, STAR Parsial, dan 3 jenis STAR Palsu) lengkap dengan:
-- Label klasifikasi yang benar
-- Alasan psikologisnya
-- Contoh pertanyaan *probing* berbasis **5K** untuk menguji apakah AI benar-benar paham bedanya bukti perilaku nyata vs opini kosong.
-
----
-
-## 3. Catatan Proses & Refleksi Hari Ini
-
-- **Hal yang dipelajari:** Ternyata materi kuliah psikologi yang awalnya cuma berupa slide PPT bisa langsung diubah jadi rubrik evaluasi AI yang konkret.
-- **Tantangan hari ini:** Memilah mana jawaban yang masuk "STAR Parsial" vs "STAR Palsu" — batasnya kadang tipis kalau kandidat pakai kata *"kami"* di cerita yang sebenarnya nyata, tapi kontribusi personalnya tidak kelihatan.
-- **Target besok:** Tetap *show up* walaupun cuma 15 menit.
+Untuk menguji apakah LLM bisa menangkap nuansa ini dalam Bahasa Indonesia, aku menyusun mini-benchmark di [`fake-star-eval-rubric.json`](./fake-star-eval-rubric.json) berisi **8 contoh jawaban kandidat** (campuran *STAR Utuh*, *STAR Parsial*, dan 3 jenis *STAR Palsu*) lengkap dengan:
+- Label klasifikasi dan elemen yang hilang
+- Contoh pertanyaan *probing* berbasis **5K** untuk menguji ketepatan tindak lanjut model
 
 ---
 
-## 4. Draft Build-in-Public (X / Instagram)
+## Catatan Proses & Refleksi
 
-**Versi X (Twitter):**
+- **Insight utama:** Materi wawancara psikologi yang awalnya cuma berupa slide ternyata bisa diterjemahkan langsung menjadi rubrik evaluasi LLM yang konkret.
+- **Bagian yang masih menantang:** Batas antara *STAR Parsial* dan *STAR Palsu* kadang tipis, terutama saat kandidat bercerita tentang kejadian nyata tetapi bersembunyi di balik kata *"kami"* sehingga kontribusi personalnya tidak terlihat.
+- **Langkah selanjutnya:** Lanjut eksplorasi materi BEI berikutnya di Day 02.
+
+---
+
+<details>
+<summary><strong>Catatan Build-in-Public (X & Instagram)</strong></summary>
+
+**X (Twitter):**
 > Day 01 belajar Psychology × AI di publik.
 >
-> Hari ini bedah materi kuliah soal *Behavioral Event Interview (BEI)* — ternyata ada istilah **"STAR Palsu"**: jawaban yang terdengar keren (*"seharusnya kita diskusi kepala dingin"*), padahal kosong bukti perilaku nyata.
+> Hari ini bedah materi *Behavioral Event Interview (BEI)* — ternyata ada istilah **"STAR Palsu"**: jawaban yang terdengar keren (*"seharusnya kita diskusi kepala dingin"*), padahal kosong bukti perilaku nyata.
 >
-> Lucunya, ini persis penyakit klasik jawaban AI/LLM yang normatif tapi nggak ada isinya.
->
-> Jadi aku ubah materinya jadi mini-rubrik evaluasi LLM (8 kasus Bahasa Indonesia) buat ngetes apakah AI bisa bedain cerita nyata vs opini kosong. Belum sempurna, tapi Day 01 jalan dulu.
+> Lucunya, ini persis penyakit klasik jawaban LLM yang normatif tapi nggak ada isinya. Jadi aku ubah materinya jadi mini-rubrik evaluasi AI (8 kasus Bahasa Indonesia) buat ngetes apakah AI bisa bedain cerita nyata vs opini kosong.
 
-**Versi IG Story (3 Slide Singkat):**
-- **Slide 1 (Foto layar/catatan):** *"Day 01 — Mulai dokumentasiin proses belajar Psikologi + AI. Nggak harus sempurna, yang penting hari ini lebih baik dari kemarin."*
-- **Slide 2 (Insight):** *"Hari ini belajar soal 'STAR Palsu' di wawancara BEI. Kalimat kayak 'menurut saya, saya pekerja keras' atau 'seharusnya kita cari win-win solution' itu kedengeran keren, tapi sebenarnya kosong bukti perilaku."*
-- **Slide 3 (Output + Jujur):** *"Coba ubah materi PPT dosen jadi mini-rubrik evaluasi AI di GitHub. Masih bingung di batas tipis antara STAR Parsial vs Palsu, tapi lanjut pelan-pelan besok."*
+**IG Story (3 Slide):**
+- **Slide 1:** *"Day 01 — Mulai mendokumentasikan proses belajar Psikologi + AI. Nggak harus sempurna, yang penting hari ini lebih baik dari kemarin."*
+- **Slide 2:** *"Hari ini belajar soal 'STAR Palsu' di wawancara BEI. Kalimat kayak 'menurut saya, saya pekerja keras' atau 'seharusnya kita cari win-win solution' kedengeran keren, tapi sebenarnya kosong bukti perilaku."*
+- **Slide 3:** *"Coba ubah materi kuliah jadi mini-rubrik evaluasi AI di GitHub. Masih belajar membedakan batas tipis antara STAR Parsial vs Palsu — lanjut pelan-pelan besok."*
+
+</details>

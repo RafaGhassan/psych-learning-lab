@@ -6,26 +6,29 @@
 
 ---
 
-## 1. Inti Materi (Bahasa Santai)
+## Inti Konsep
 
-Tuliskan 2–3 poin utama pakai bahasamu sendiri.
+Tuliskan 2–3 poin utama dengan bahasamu sendiri.
 
 ---
 
-## 2. Sudut Pandang Psychology × AI / Praktik Nyata
+## Koneksi ke AI / Praktik Nyata
 
 Bagaimana konsep ini bisa dihubungkan ke AI Alignment, evaluasi LLM, UX, atau kasus sehari-hari?
 
 ---
 
-## 3. Catatan Proses & Kegagalan Hari Ini
+## Catatan Proses & Refleksi
 
-- **Yang berhasil dipahami / dibuat:** ...
-- **Bagian yang masih bikin bingung / gagal:** ...
-- **1 hal kecil untuk besok:** ...
+- **Insight utama:** ...
+- **Bagian yang masih menantang:** ...
+- **Langkah selanjutnya:** ...
 
 ---
 
-## 4. Draft Build-in-Public (X / IG)
+<details>
+<summary><strong>Catatan Build-in-Public (X & Instagram)</strong></summary>
 
 > Day XX — ...
+
+</details>
