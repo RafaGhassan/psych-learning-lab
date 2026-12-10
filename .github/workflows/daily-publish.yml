@@ -1,0 +1,46 @@
+name: Daily Psych Learning Auto-Publish (06:00 WIB)
+
+on:
+  schedule:
+    # 06:00 WIB (UTC+7) == 23:00 UTC
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-daily-entry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Publish next item from queue
+        id: publish
+        run: |
+          OUTPUT=$(python3 scripts/publish_next.py)
+          echo "$OUTPUT"
+          if [[ "$OUTPUT" == PUBLISHED=* ]]; then
+            echo "published=${OUTPUT#PUBLISHED=}" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push published entry
+        if: steps.publish.outputs.published != ''
+        run: |
+          AUTHOR_NAME=$(git log -1 --format='%an')
+          AUTHOR_EMAIL=$(git log -1 --format='%ae')
+          git config user.name "${AUTHOR_NAME:-github-actions[bot]}"
+          git config user.email "${AUTHOR_EMAIL:-github-actions[bot]@users.noreply.github.com}"
+          git add days/ queue/ README.md
+          git commit -m "docs(daily): publish ${{ steps.publish.outputs.published }}"
+          git push

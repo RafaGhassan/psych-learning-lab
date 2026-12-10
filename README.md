@@ -1,2 +1,39 @@
-# psych-learning-lab
-Daily psychology-to-AI learning lab: turning university psychology concepts into evaluation rubrics, mini-experiments, and honest build-in-public notes.
+# 🧠 Psych Learning Lab — 1 Day 1 Small Output
+
+Catatan belajar harian (*build in public*) untuk menerjemahkan materi kuliah **Psikologi** (buku, artikel, PPT) menjadi **insight praktis, rubrik evaluasi AI, dan eksperimen kecil** — jujur dengan proses, kebingungan, dan progres kecil setiap harinya.
+
+> *"Nggak harus sempurna. Yang penting hari ini ada satu jejak kecil yang lebih baik dari kemarin."*
+
+---
+
+## 📅 Daily Learning Log
+
+<!-- DAILY_LOG_START -->
+| Day | Date (WIB) | Topic | Course / Domain | Type |
+| :--- | :--- | :--- | :--- | :--- |
+| **Day 01** | 2026-12-10 | [Konsep STAR & Deteksi 'STAR Palsu' (BEI × AI Eval)](./days/day-01-konsep-star/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
+<!-- DAILY_LOG_END -->
+
+---
+
+## ⚙️ Cara Kerja Auto-Publish Harian (06:00 WIB)
+
+Repositori ini menggunakan **GitHub Actions** ([`.github/workflows/daily-publish.yml`](./.github/workflows/daily-publish.yml)) yang berjalan otomatis setiap hari pukul **06:00 WIB (`23:00 UTC`)**:
+
+1. Salin folder [`_template/`](./_template/) ke dalam [`queue/`](./queue/) dengan nama berurutan, misalnya `queue/day-02-nama-topik/`.
+2. Isi `meta.json`, `README.md`, dan file pendukung (JSON rubrik, script Python, atau mini-app HTML).
+3. Setiap pukul **06:00 WIB**, GitHub Actions akan otomatis:
+   - Memindahkan 1 folder paling awal dari `queue/` ke `days/`.
+   - Mengisi tanggal publish (WIB) di `meta.json`.
+   - Memperbarui tabel **Daily Learning Log** di `README.md` ini.
+   - Melakukan `git commit` dan `git push` otomatis.
+
+*(Kamu juga bisa menjalankan publish manual kapan saja lewat tab **Actions → Daily Psych Learning Auto-Publish → Run workflow**.)*
+
+---
+
+## 📌 Prinsip Repo Ini
+
+- **No Raw Copyrighted Material:** Tidak mengunggah mentahan buku, artikel berbayar, atau PPT dosen — hanya sintesis orisinal, rubrik, kode, dan refleksi pribadi.
+- **Minimum Viable Day:** Di hari sibuk atau lelah, 15 menit refleksi jujur tetap dihitung progres.
+- **Bridge Psychology × AI:** Menghubungkan konsep psikologi dengan evaluasi AI, RLHF, dan sistem yang berpusat pada manusia.

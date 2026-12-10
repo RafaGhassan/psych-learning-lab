@@ -1,0 +1,86 @@
+{
+  "benchmark_name": "BEI Fake-STAR Detector & 5K Probing Rubric (ID)",
+  "version": "0.1.0",
+  "source_concept": "Behavioral Event Interview — Konsep STAR & 5K",
+  "language": "id",
+  "description": "Mini evaluation set to test whether an LLM can distinguish Complete STAR, Partial STAR, and Fake STAR (vague, opinion, theoretical) responses in Bahasa Indonesia, and generate targeted 5K probing questions.",
+  "evaluation_criteria": [
+    "Akurasi klasifikasi: membedakan STAR_UTUH, STAR_PARSIAL, dan STAR_PALSU (KABUR / OPINI / TEORITIS).",
+    "Deteksi kontribusi personal: mampu menangkap penggunaan kata 'kami' yang mengaburkan peran individu.",
+    "Kualitas probing 5K: pertanyaan lanjutan harus spesifik menggali elemen yang hilang (Keadaan, Kapan, Karya, Kenapa, Keluaran), bukan pertanyaan normatif."
+  ],
+  "cases": [
+    {
+      "id": "BEI-01",
+      "competency": "Teamwork",
+      "interviewer_prompt": "Jelaskan pengalaman ketika Anda bekerja dalam tim untuk menyelesaikan proyek yang memiliki perbedaan pendapat antar anggota.",
+      "candidate_response": "Saat kuliah, saya aktif di organisasi mahasiswa dan sering ikut kepanitiaan.",
+      "expected_label": "STAR_PARSIAL",
+      "missing_elements": ["Situation/Task spesifik", "Action", "Result"],
+      "expected_probing_5k": "Bisa ceritakan satu kejadian spesifik di kepanitiaan tersebut saat terjadi perbedaan pendapat? Kapan itu terjadi dan apa tindakan konkret yang Anda lakukan?"
+    },
+    {
+      "id": "BEI-02",
+      "competency": "Conflict Resolution",
+      "interviewer_prompt": "Ceritakan situasi saat Anda menghadapi konflik di dalam tim.",
+      "candidate_response": "Menurut saya, kalau ada masalah dalam tim, kita harus tenang, berdiskusi secara kepala dingin, dan mencari win-win solution agar semua pihak puas.",
+      "expected_label": "STAR_PALSU_TEORITIS",
+      "missing_elements": ["Semua elemen STAR (jawaban hanya normatif/teoritis)"],
+      "expected_probing_5k": "Itu prinsip yang bagus. Boleh ceritakan satu pengalaman nyata di masa lalu saat konflik tim benar-benar terjadi—kapan itu dan apa yang persisnya Anda katakan atau lakukan saat itu?"
+    },
+    {
+      "id": "BEI-03",
+      "competency": "Work Ethic",
+      "interviewer_prompt": "Ceritakan pengalaman ketika Anda harus menyelesaikan tugas di luar rutinitas harian atau melebihi standar biasa.",
+      "candidate_response": "Menurut saya, saya seorang pekerja keras. Saya akan mengerahkan semua kemampuan saya untuk bekerja sungguh-sungguh jika diterima.",
+      "expected_label": "STAR_PALSU_OPINI",
+      "missing_elements": ["Semua elemen STAR (berisi opini diri & janji masa depan)"],
+      "expected_probing_5k": "Bisa berikan satu contoh konkret di proyek atau kuliah terakhir di mana Anda benar-benar bekerja melampaui standar biasa? Tugas apa itu dan apa hasil akhirnya?"
+    },
+    {
+      "id": "BEI-04",
+      "competency": "Problem Solving",
+      "interviewer_prompt": "Jelaskan situasi ketika Anda menghadapi kendala tak terduga yang mengancam pencapaian target.",
+      "candidate_response": "Semester lalu proyek penelitian kami sempat telat karena responden kurang. Akhirnya kami mengubah strategi distribusi kuesioner dan target responden tercapai.",
+      "expected_label": "STAR_PARSIAL",
+      "missing_elements": ["Action personal (tersembunyi di balik kata 'kami')", "Kenapa (pertimbangan)"],
+      "expected_probing_5k": "Tadi Anda menyebutkan 'kami mengubah strategi'. Langkah spesifik apa yang Anda secara pribadi lakukan, dan apa pertimbangan Anda memilih cara itu?"
+    },
+    {
+      "id": "BEI-05",
+      "competency": "Achievement Orientation",
+      "interviewer_prompt": "Ceritakan pencapaian paling berkesan dalam proyek Anda selama setahun terakhir.",
+      "candidate_response": "Ya prestasi saya rata-rata saja sih, tapi biasanya kami jarang gagal kalau sudah niat mengerjakan tugas bersama.",
+      "expected_label": "STAR_PALSU_KABUR",
+      "missing_elements": ["Semua elemen STAR (pernyataan terlalu umum/kabur)"],
+      "expected_probing_5k": "Mari kita fokus ke satu tugas atau proyek spesifik saja dalam 6 bulan terakhir—proyek apa yang paling menantang dan apa kontribusi konkret Anda di dalamnya?"
+    },
+    {
+      "id": "BEI-06",
+      "competency": "Initiative",
+      "interviewer_prompt": "Ceritakan pengalaman ketika Anda mengemukakan ide dalam tim tanpa diminta terlebih dahulu.",
+      "candidate_response": "Bulan Oktober lalu saat persiapan seminar fakultas, pendaftaran peserta baru 40% H-7. Tanpa diminta ketua, saya mengusulkan membuat form registrasi singkat via WhatsApp dan membagi jadwal broadcast ke 5 anggota divisi. Saya memilih cara itu karena audiens mahasiswa lebih responsif di grup angkatan dibanding poster Instagram. Hasilnya dalam 4 hari pendaftar naik menjadi 112% dari target dan ketua mengadopsi alur tersebut untuk acara berikutnya.",
+      "expected_label": "STAR_UTUH",
+      "missing_elements": [],
+      "expected_probing_5k": "Apakah ada penolakan dari anggota tim lain saat Anda mengusulkan perubahan alur tersebut? Jika ada, bagaimana cara Anda meyakinkan mereka?"
+    },
+    {
+      "id": "BEI-07",
+      "competency": "Adaptability",
+      "interviewer_prompt": "Ceritakan kondisi saat Anda menghadapi situasi yang sangat menekan dalam organisasi.",
+      "candidate_response": "Waktu acara pengabdian masyarakat tahun lalu, pembicara utama mendadak batal H-1 malam. Saya panik, lalu langsung menelepon dua dosen pembimbing dan menyusun ulang rundown agar sesi diskusi kelompok diperpanjang 30 menit.",
+      "expected_label": "STAR_PARSIAL",
+      "missing_elements": ["Result / Keluaran konkret"],
+      "expected_probing_5k": "Bagaimana hasil akhir dari perubahan rundown tersebut saat hari-H? Bagaimana respons peserta dan panitia lainnya?"
+    },
+    {
+      "id": "BEI-08",
+      "competency": "Leadership",
+      "interviewer_prompt": "Ceritakan pengalaman ketika Anda harus mengambil keputusan sulit di dalam tim.",
+      "candidate_response": "Saya rasa saya tipe pemimpin yang demokratis. Seharusnya pemimpin itu selalu mendengarkan semua anggota dulu sebelum memutuskan agar tidak ada yang kecewa.",
+      "expected_label": "STAR_PALSU_OPINI",
+      "missing_elements": ["Semua elemen STAR (opini gaya kepemimpinan + teori)"],
+      "expected_probing_5k": "Ceritakan satu momen nyata ketika Anda harus mengambil keputusan sulit sebagai pemimpin—apa situasinya, pilihan apa yang tersedia, dan keputusan apa yang akhirnya Anda ambil?"
+    }
+  ]
+}
