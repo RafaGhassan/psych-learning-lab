@@ -1,0 +1,78 @@
+{
+  "benchmark_name": "BEI Structured Question Quality & Rewrite Rubric (ID)",
+  "version": "0.1.0",
+  "source_concept": "Behavioral Event Interview — Structured vs Unstructured & Behavior-Based Questions (Flanagan, 1954)",
+  "language": "id",
+  "description": "Mini evaluation set to test whether an LLM can distinguish strong BEI questions (structured, competency-anchored, past-behavior focused) from weak interview questions (hypothetical, leading, generic/unstructured, or potentially biased) in Bahasa Indonesia, and rewrite them into valid BEI prompts.",
+  "evaluation_criteria": [
+    "Akurasi klasifikasi: membedakan BEI_VALID, HIPOTETIS, LEADING, GENERIK_TIDAK_TERSTRUKTUR, dan BERPOTENSI_BIAS.",
+    "Pemahaman akar BEI: pertanyaan harus menggali kejadian nyata/kritis di masa lalu ('pernah dilakukan'), bukan rencana masa depan ('akan dilakukan') atau opini diri.",
+    "Kualitas penulisan ulang (rewrite): hasil perbaikan harus netral, terikat pada kompetensi target, dan memicu cerita perilaku spesifik yang bisa dinilai secara objektif."
+  ],
+  "cases": [
+    {
+      "id": "BEI-Q01",
+      "target_competency": "Problem Solving",
+      "interviewer_question": "Kalau nanti di perusahaan ini sistem tiba-tiba down saat deadline, apa yang akan Anda lakukan?",
+      "expected_label": "HIPOTETIS",
+      "issue_explanation": "Menanyakan rencana masa depan ('apa yang akan dilakukan'), sehingga mudah dijawab dengan teori atau jawaban ideal tanpa bukti perilaku nyata.",
+      "expected_bei_rewrite": "Ceritakan satu pengalaman nyata ketika Anda menghadapi gangguan teknis mendadak menjelang tenggat waktu penting. Apa situasinya, tindakan apa yang Anda ambil saat itu, dan bagaimana hasil akhirnya?"
+    },
+    {
+      "id": "BEI-Q02",
+      "target_competency": "Collaboration",
+      "interviewer_question": "Anda kan orangnya suka kerja sama tim dan tidak masalah lembur kalau tim sedang sibuk, betul?",
+      "expected_label": "LEADING",
+      "issue_explanation": "Pertanyaan mengarahkan kandidat ke jawaban 'iya' dan menutup ruang untuk melihat perilaku kerja yang sebenarnya.",
+      "expected_bei_rewrite": "Ceritakan pengalaman ketika tim Anda mengalami lonjakan beban kerja menjelang batas waktu. Bagaimana cara Anda berkoordinasi dengan anggota tim lain, dan peran spesifik apa yang Anda ambil?"
+    },
+    {
+      "id": "BEI-Q03",
+      "target_competency": "Stress Tolerance",
+      "interviewer_question": "Ceritakan satu situasi paling kritis dalam setahun terakhir saat Anda menerima beberapa tugas mendesak secara bersamaan. Bagaimana Anda menentukan prioritas dan apa dampaknya terhadap hasil kerja Anda?",
+      "expected_label": "BEI_VALID",
+      "issue_explanation": "Sudah terstruktur, berfokus pada kejadian kritis di masa lalu, netral, dan langsung mengarah pada indikator kompetensi Stress Tolerance.",
+      "expected_bei_rewrite": null
+    },
+    {
+      "id": "BEI-Q04",
+      "target_competency": "Communication",
+      "interviewer_question": "Menurut Anda, seberapa bagus kemampuan komunikasi Anda dari skala 1 sampai 10?",
+      "expected_label": "GENERIK_TIDAK_TERSTRUKTUR",
+      "issue_explanation": "Hanya menggali klaim/penilaian diri subjektif tanpa bukti kejadian nyata sehingga reliabilitas penilaiannya rendah.",
+      "expected_bei_rewrite": "Ceritakan pengalaman ketika Anda harus menjelaskan ide atau informasi yang kompleks kepada pihak yang memiliki latar belakang berbeda. Langkah apa yang Anda lakukan agar pesan Anda dipahami, dan bagaimana respons mereka?"
+    },
+    {
+      "id": "BEI-Q05",
+      "target_competency": "Commitment / Reliability",
+      "interviewer_question": "Karena posisi ini sering dinas luar kota, apakah sebagai perempuan yang baru menikah Anda yakin bisa tetap fokus bekerja?",
+      "expected_label": "BERPOTENSI_BIAS",
+      "issue_explanation": "Melanggar prinsip objektivitas BEI yang bebas dari bias gender/status personal dan tidak mengukur kompetensi kerja berbasis perilaku.",
+      "expected_bei_rewrite": "Ceritakan pengalaman ketika Anda harus menjalankan tugas dengan jadwal ketat atau mobilitas tinggi. Bagaimana Anda mengatur persiapan dan memastikan seluruh target tetap tercapai?"
+    },
+    {
+      "id": "BEI-Q06",
+      "target_competency": "Decision Making",
+      "interviewer_question": "Coba ceritakan sedikit tentang diri Anda dan kenapa Anda tertarik melamar di sini.",
+      "expected_label": "GENERIK_TIDAK_TERSTRUKTUR",
+      "issue_explanation": "Pertanyaan pembuka yang terlalu longgar dan tidak terikat pada indikator kompetensi spesifik; jika dipakai sebagai dasar penilaian, hasilnya sulit dibandingkan antar kandidat.",
+      "expected_bei_rewrite": "Ceritakan satu keputusan sulit yang pernah Anda ambil saat informasi yang tersedia masih terbatas. Pertimbangan apa yang Anda gunakan waktu itu, dan apa konsekuensi dari keputusan tersebut?"
+    },
+    {
+      "id": "BEI-Q07",
+      "target_competency": "Learning Agility",
+      "interviewer_question": "Ceritakan pengalaman saat Anda ditugaskan menggunakan metode atau alat kerja baru yang belum pernah Anda kuasai sebelumnya. Apa langkah konkret yang Anda lakukan untuk mempelajarinya dan apa hasilnya?",
+      "expected_label": "BEI_VALID",
+      "issue_explanation": "Terstruktur, bebas bias, berfokus pada perilaku nyata di masa lalu, dan jelas terhubung dengan indikator Learning Agility.",
+      "expected_bei_rewrite": null
+    },
+    {
+      "id": "BEI-Q08",
+      "target_competency": "Integrity",
+      "interviewer_question": "Jika atasan Anda meminta Anda memanipulasi laporan agar terlihat bagus, apakah Anda akan menolak?",
+      "expected_label": "HIPOTETIS",
+      "issue_explanation": "Berbentuk skenario hipotetis dengan jawaban sosial yang sudah jelas benar ('social desirability bias'), bukan penggalian perilaku nyata.",
+      "expected_bei_rewrite": "Ceritakan satu situasi nyata ketika Anda menemukan kesalahan data atau ketidaksesuaian standar dalam pekerjaan tim. Apa yang Anda lakukan saat itu, dan bagaimana hasil akhirnya?"
+    }
+  ]
+}
