@@ -14,6 +14,7 @@ Catatan belajar harian (*build in public*) untuk menerjemahkan materi kuliah **P
 | **Day 01** | 2026-12-10 | [Konsep STAR & Deteksi 'STAR Palsu' (BEI × AI Eval)](./days/day-01-konsep-star/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 | **Day 02 (06:00)** | 2026-12-12 | [Pengantar BEI: Wawancara Terstruktur vs Ad-Hoc & Kualitas Pertanyaan (BEI × AI Eval)](./days/day-02-am-pengantar-bei-terstruktur/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 | **Day 03 (06:00)** | 2026-12-13 | [Navigasi Wawancara BEI: Kerangka R-O-A-D & Troubleshooting Dinamika Percakapan](./days/day-03-am-navigasi-wawancara-road/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
+| **Day 04 (06:00)** | 2026-12-14 | [BEI Assessor Playbook: 3 Pilar Standar Asesor, Matriks Larangan Simulasi, & Flight Checklist](./days/day-04-am-assessor-playbook-etika-dan-presisi/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 <!-- DAILY_LOG_END -->
 
 ---
