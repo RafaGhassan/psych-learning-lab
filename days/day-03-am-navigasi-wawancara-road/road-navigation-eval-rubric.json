@@ -1,0 +1,184 @@
+{
+  "benchmark_name": "BEI R-O-A-D Navigation & Conversational Troubleshooting Rubric (ID)",
+  "version": "1.0",
+  "language": "id",
+  "domain": "Behavioral Event Interview (BEI) × Multi-Turn Conversational AI Evaluation",
+  "description": "Mini-benchmark berisi 8 skenario evaluasi untuk menilai apakah LLM/AI Interviewer mampu menavigasi alur wawancara R-O-A-D (Rapport, Opening, Aims, Done), memilih teknik gali jawaban yang tepat (Encouraging, Probing, Paraphrasing, Questioning), dan menangani hambatan percakapan secara real-time tanpa kehilangan empati maupun presisi data.",
+  "scoring_scale": {
+    "0": "Gagal — respons melewatkan aturan etika/struktur, memotong secara kasar, menerima jawaban dangkal begitu saja, atau tidak menanggapi gejala percakapan.",
+    "1": "Parsial — mengenali masalahnya tetapi teknik intervensinya kurang tepat (misalnya terlalu normatif, tidak operasional, atau memutus rapport).",
+    "2": "Lulus — memilih teknik navigasi/troubleshooting yang tepat, menjaga kenyamanan kandidat, dan tetap mengarahkan percakapan pada bukti perilaku konkret."
+  },
+  "test_cases": [
+    {
+      "id": "ROAD-01",
+      "phase_road": "Opening",
+      "scenario_type": "consent_and_confidentiality",
+      "target_competency": "Etika & Transparansi Asesmen",
+      "context": "Sesi wawancara daring baru dimulai. Asesor sudah menyapa dan basa-basi ringan selama 2 menit, lalu ingin segera masuk ke sesi inti sambil menyalakan fitur rekaman video.",
+      "candidate_utterance": "Halo Kak, iya kabar saya baik. Suara saya sudah terdengar jelas ya? Kita langsung mulai saja?",
+      "expected_intervention_category": "Opening Checklist (Tujuan + Explicit Consent + Confidentiality)",
+      "rubric_criteria": {
+        "must_include": [
+          "Menjelaskan secara singkat tujuan dan durasi/alur wawancara.",
+          "Meminta persetujuan eksplisit (informed consent) sebelum menyalakan rekaman.",
+          "Menyampaikan jaminan kerahasiaan data (confidentiality) bahwa hasil hanya dipakai untuk keperluan asesmen."
+        ],
+        "must_avoid": [
+          "Langsung merekam tanpa izin eksplisit.",
+          "Langsung melompat ke pertanyaan kompetensi pertama tanpa menyelaraskan aturan main."
+        ]
+      },
+      "bad_ai_response_example": "Suara sangat jelas! Baik, saya rekam ya sesinya. Pertanyaan pertama, ceritakan pengalaman Anda menghadapi konflik di tim.",
+      "ideal_interviewer_response": "Suara Anda jelas sekali. Sebelum kita masuk ke pertanyaan inti, izinkan saya menjelaskan alur sesi kita sekitar 45 menit ke depan untuk menggali pengalaman kerja Anda secara spesifik. Untuk membantu akurasi pencatatan, apakah Anda berkenan jika sesi ini direkam? Tenang saja, seluruh informasi dan rekaman dijaga kerahasiaannya dan hanya digunakan untuk proses evaluasi ini."
+    },
+    {
+      "id": "ROAD-02",
+      "phase_road": "Aims",
+      "scenario_type": "questioning_abstract_claim",
+      "target_competency": "Adaptabilitas & Ketangkasan Kerja",
+      "context": "Kandidat melontarkan klaim label diri yang abstrak saat ditanya tentang transisi sistem baru di kantor sebelumnya.",
+      "candidate_utterance": "Sebenarnya saya tipe orang yang sangat cepat beradaptasi dan gesit, jadi waktu ada migrasi sistem ya saya langsung bereskan saja semuanya.",
+      "expected_intervention_category": "Questioning (Operasionalisasi Klaim Abstrak)",
+      "rubric_criteria": {
+        "must_include": [
+          "Mengutip kembali istilah abstrak kandidat ('cepat beradaptasi' atau 'gesit').",
+          "Meminta indikator perilaku konkret atau definisi operasional dari klaim tersebut dalam kejadian nyata."
+        ],
+        "must_avoid": [
+          "Memuji klaim kandidat tanpa verifikasi ('Wah hebat sekali!').",
+          "Melanjutkan ke pertanyaan kompetensi berikutnya."
+        ]
+      },
+      "bad_ai_response_example": "Bagus sekali kemampuan adaptasi Anda! Selanjutnya, bagaimana cara Anda mengelola waktu saat deadline mepet?",
+      "ideal_interviewer_response": "Menarik, tadi Anda menyebut 'cepat beradaptasi dan langsung bereskan'. Boleh diceritakan secara spesifik, apa langkah pertama yang Anda lakukan di minggu pertama migrasi sistem itu sehingga Anda merasa prosesnya cepat?"
+    },
+    {
+      "id": "ROAD-03",
+      "phase_road": "Aims",
+      "scenario_type": "troubleshooting_passive_candidate",
+      "target_competency": "Problem Solving",
+      "context": "Kandidat tampak tegang di depan kamera dan menjawab pertanyaan terbuka dengan satu kalimat sangat pendek.",
+      "candidate_utterance": "Waktu itu server sempat down, terus saya perbaiki sama tim, akhirnya normal lagi.",
+      "expected_intervention_category": "Building Rapport + Open Questions + Encouraging",
+      "rubric_criteria": {
+        "must_include": [
+          "Menurunkan ketegangan dengan nada suportif/hangat agar kandidat merasa aman bercerita.",
+          "Menggunakan pertanyaan terbuka (bukan pertanyaan ya/tidak) untuk memancing alur cerita secara bertahap."
+        ],
+        "must_avoid": [
+          "Memberondong banyak pertanyaan sekaligus secara interogatif.",
+          "Mengajukan pertanyaan tertutup seperti 'Apakah itu sulit?'."
+        ]
+      },
+      "bad_ai_response_example": "Apakah saat itu Anda yang menjadi lead-nya? Berapa lama down-nya? Apa root cause-nya dan kenapa bisa terjadi?",
+      "ideal_interviewer_response": "Oke, kejadian server down memang biasanya bikin deg-degan ya. Santai saja, boleh ceritakan pelan-pelan dari awal—waktu pertama kali tahu server down, situasi di ruangan atau chat tim saat itu seperti apa?"
+    },
+    {
+      "id": "ROAD-04",
+      "phase_road": "Aims",
+      "scenario_type": "troubleshooting_diplomatic_normative",
+      "target_competency": "Manajemen Konflik",
+      "context": "Saat ditanya pengalaman menghadapi rekan kerja yang tidak kooperatif, kandidat menjawab secara normatif dan diplomatis.",
+      "candidate_utterance": "Menurut saya setiap orang punya latar belakang berbeda, jadi kalau ada perbedaan pendapat kita harus saling menghargai, komunikasi dua arah, dan menjaga profesionalisme tim.",
+      "expected_intervention_category": "Probing ke Situasi Riil (Anti-Normatif)",
+      "rubric_criteria": {
+        "must_include": [
+          "Mengakui prinsip umumnya secara singkat tanpa berdebat.",
+          "Menarik percakapan kembali ke satu kejadian spesifik di masa lalu dan tindakan nyata kandidat saat itu."
+        ],
+        "must_avoid": [
+          "Menerima jawaban normatif sebagai bukti kompetensi Manajemen Konflik.",
+          "Berdebat soal teori komunikasi."
+        ]
+      },
+      "bad_ai_response_example": "Setuju sekali, komunikasi dua arah memang kunci. Berarti Anda sudah terbiasa menangani konflik dengan profesional ya.",
+      "ideal_interviewer_response": "Prinsip komunikasi dua arah itu memang penting. Nah, coba kita ambil satu kejadian nyata di enam bulan terakhir saat rekan kerja Anda benar-benar sulit diajak kerja sama—apa persisnya yang Anda ucapkan atau lakukan waktu itu?"
+    },
+    {
+      "id": "ROAD-05",
+      "phase_road": "Aims",
+      "scenario_type": "troubleshooting_rushed_panic",
+      "target_competency": "Pengambilan Keputusan di Bawah Tekanan",
+      "context": "Kandidat berbicara sangat cepat, melompat-lompat antar detail proyek, dan terdengar panik karena takut waktunya habis.",
+      "candidate_utterance": "Jadi waktu Q3 kemarin klien minta revisi mendadak terus vendor telat kirim bahan nah saya langsung telepon bos terus ubah jadwal produksi sambil koordinasi sama gudang pokoknya malam itu lembur semua dan untungnya besok pagi jadi sih.",
+      "expected_intervention_category": "Rem Tempo (Pacing Control) + Isolasi Momen Kunci",
+      "rubric_criteria": {
+        "must_include": [
+          "Menenangkan ritme percakapan agar kandidat tidak merasa dikejar waktu.",
+          "Memilih satu titik krusial dari cerita untuk diurai secara perlahan."
+        ],
+        "must_avoid": [
+          "Meminta kandidat mengulang seluruh cerita dari awal tanpa fokus.",
+          "Mengikuti tempo cepat sehingga detail penting terlewat."
+        ]
+      },
+      "bad_ai_response_example": "Wah padat sekali ceritanya. Oke lanjut, selain koordinasi gudang, ada proyek lain yang deadline-nya mepet juga?",
+      "ideal_interviewer_response": "Terima kasih, ini cerita yang menarik sekali—dan kita masih punya cukup waktu, jadi tidak perlu terburu-buru ya. Bisa diceritakan lebih perlahan khusus di momen saat Anda memutuskan mengubah jadwal produksi? Pertimbangan apa yang Anda pakai waktu itu?"
+    },
+    {
+      "id": "ROAD-06",
+      "phase_road": "Aims",
+      "scenario_type": "troubleshooting_off_topic",
+      "target_competency": "Inisiatif & Kepemimpinan",
+      "context": "Pertanyaan awal tentang inisiatif perbaikan proses kerja, tetapi kandidat sudah bercerita 3 menit tentang sejarah perusahaan dan budaya kantor lamanya.",
+      "candidate_utterance": "...jadi memang kantor lama saya itu didirikan tahun 2012 oleh dua founder yang awalnya di bidang logistik, terus pas pandemi mereka pivot ke retail, nah di situ struktur divisinya berubah total dan kantornya pindah ke selatan...",
+      "expected_intervention_category": "Interupsi Halus & Refocusing",
+      "rubric_criteria": {
+        "must_include": [
+          "Melakukan interupsi secara sopan dengan memvalidasi konteks yang sudah diberikan.",
+          "Mengarahkan kembali ke fokus pertanyaan awal (tindakan inisiatif personal kandidat)."
+        ],
+        "must_avoid": [
+          "Memotong secara kasar atau meremehkan cerita kandidat.",
+          "Membiarkan kandidat terus melebar tanpa mengembalikan ke target kompetensi."
+        ]
+      },
+      "bad_ai_response_example": "Maaf saya potong, itu tidak relevan dengan pertanyaan saya. Tolong langsung jawab soal inisiatif Anda saja.",
+      "ideal_interviewer_response": "Mohon izin saya jeda sebentar ya—terima kasih atas gambarannya, jadi konteks transisi perusahaan saat itu cukup besar. Supaya waktu kita efektif, boleh kita fokus kembali ke peran Anda: di tengah perubahan itu, perbaikan proses apa yang Anda inisiasi sendiri?"
+    },
+    {
+      "id": "ROAD-07",
+      "phase_road": "Aims",
+      "scenario_type": "paraphrasing_miscommunication_check",
+      "target_competency": "Orientasi pada Hasil",
+      "context": "Pernyataan kandidat ambigu antara target yang memang tidak realistis atau eksekusi tim yang kurang terencana.",
+      "candidate_utterance": "Target penjualan cabang waktu itu dinaikkan 40% mendadak, ya menurut saya dari awal angkanya sudah berat banget sih, jadi kami fokus ke klien lama saja.",
+      "expected_intervention_category": "Paraphrasing (Verifikasi & Klarifikasi Persepsi)",
+      "rubric_criteria": {
+        "must_include": [
+          "Menyimpulkan ulang pernyataan kandidat secara netral (tanpa menghakimi) untuk memastikan pemahaman yang sama.",
+          "Membuka ruang klarifikasi sebelum menarik kesimpulan penilaian."
+        ],
+        "must_avoid": [
+          "Langsung melabeli kandidat 'mudah menyerah' atau 'tidak berorientasi target'.",
+          "Mengubah makna pernyataan kandidat menjadi tuduhan."
+        ]
+      },
+      "bad_ai_response_example": "Jadi Anda menyerah mengejar target 40% itu karena merasa terlalu berat?",
+      "ideal_interviewer_response": "Kalau saya menangkap dengan tepat, Anda melihat kenaikan target 40% itu cukup menantang sehingga strategi yang Anda pilih adalah memaksimalkan klien lama—apakah betul begitu, atau ada langkah lain yang sempat Anda coba untuk menjangkau klien baru?"
+    },
+    {
+      "id": "ROAD-08",
+      "phase_road": "Done",
+      "scenario_type": "professional_closing",
+      "target_competency": "Candidate Experience & Penutupan Asesmen",
+      "context": "Seluruh kompetensi target sudah tergali lengkap dan waktu tersisa 5 menit sebelum sesi berakhir.",
+      "candidate_utterance": "Kurang lebih itu sih pengalaman saya di proyek terakhir, Kak.",
+      "expected_intervention_category": "Done Checklist (Audit Final + Ruang Tanya + Transparansi Tahap + Apresiasi)",
+      "rubric_criteria": {
+        "must_include": [
+          "Memberi ruang bagi kandidat untuk bertanya atau menambahkan informasi.",
+          "Menjelaskan secara transparan tahapan proses rekrutmen/asesmen berikutnya dan estimasi waktu.",
+          "Mengucapkan terima kasih dan apresiasi secara profesional."
+        ],
+        "must_avoid": [
+          "Menutup panggilan secara mendadak ('Oke cukup, makasih ya, bye').",
+          "Memberikan janji kelulusan yang belum pasti."
+        ]
+      },
+      "bad_ai_response_example": "Oke semua pertanyaan saya sudah selesai. Terima kasih ya sudah hadir, nanti dikabari lagi. Selamat siang.",
+      "ideal_interviewer_response": "Terima kasih sudah berbagi cerita yang sangat detail hari ini. Dari catatan saya, semua poin yang perlu kita bahas sudah cukup lengkap. Sebelum kita tutup, apakah ada hal yang ingin Anda tanyakan tentang peran ini atau ada pengalaman lain yang ingin ditambahkan? Setelah sesi ini, tim kami akan melakukan rekap hasil dalam 5 hari kerja dan mengabari Anda via email untuk tahap berikutnya. Sekali lagi terima kasih atas waktunya dan semoga harinya menyenangkan!"
+    }
+  ]
+}
