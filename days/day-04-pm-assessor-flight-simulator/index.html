@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEI Assessor Flight Simulator & Live Protocol Guardrails</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --accent-amber: #fbbf24;
+      --border-color: #334155;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-blue: #0284c7;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-amber: #d97706;
+      --border-color: #cbd5e1;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-border: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      padding: 24px;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-primary { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-course { background: rgba(129, 140, 248, 0.15); color: var(--accent-indigo); border: 1px solid rgba(129, 140, 248, 0.3); }
+    .badge-date { background: rgba(52, 211, 153, 0.15); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.3); }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--text-main) 60%, var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 780px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .theme-toggle-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--accent-blue);
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card Layouts */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Checklist Module */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 850px) {
+      .checklist-grid { grid-template-columns: 1fr; }
+      header { flex-direction: column; }
+      .header-actions { align-items: flex-start; }
+    }
+
+    .pillar-section {
+      margin-bottom: 20px;
+    }
+
+    .pillar-heading {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .check-item:hover {
+      border-color: var(--accent-blue);
+      transform: translateX(2px);
+    }
+
+    .check-item input[type="checkbox"] {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .check-info {
+      flex: 1;
+    }
+
+    .check-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .check-weight {
+      font-size: 0.75rem;
+      color: var(--accent-emerald);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .check-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Status Meter */
+    .status-meter-card {
+      position: sticky;
+      top: 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .gauge-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: conic-gradient(var(--accent-emerald) var(--score-deg, 0deg), var(--bg-tertiary) 0deg);
+      position: relative;
+    }
+
+    .gauge-inner {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .gauge-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .flight-status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .status-cleared { background: rgba(52, 211, 153, 0.15); color: var(--accent-emerald); border: 1px solid var(--accent-emerald); }
+    .status-caution { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
+    .status-blocked { background: rgba(251, 113, 133, 0.15); color: var(--accent-rose); border: 1px solid var(--accent-rose); }
+
+    .checklist-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    /* Question Linter Module */
+    .linter-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .input-box-wrapper {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    textarea.question-input {
+      width: 100%;
+      min-height: 110px;
+      padding: 16px;
+      font-family: var(--font-family);
+      font-size: 0.95rem;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    textarea.question-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .linter-result-box {
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 16px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      transition: all 0.3s ease;
+    }
+
+    .linter-pass {
+      border-color: var(--accent-emerald);
+      background: rgba(52, 211, 153, 0.05);
+    }
+
+    .linter-fail {
+      border-color: var(--accent-rose);
+      background: rgba(251, 113, 133, 0.05);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .verdict-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .verdict-pass { background: rgba(52, 211, 153, 0.2); color: var(--accent-emerald); }
+    .verdict-fail { background: rgba(251, 113, 133, 0.2); color: var(--accent-rose); }
+
+    .violation-card {
+      background: rgba(251, 113, 133, 0.08);
+      border-left: 4px solid var(--accent-rose);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+    }
+
+    .violation-title {
+      font-weight: 700;
+      color: var(--accent-rose);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .violation-detail {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .recommendation-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent-blue);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 10px;
+    }
+
+    .recommendation-title {
+      font-weight: 700;
+      color: var(--accent-blue);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    /* Dilemma Drills */
+    .scenario-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .scenario-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--accent-blue);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .scenario-prompt {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .choice-btn.selected-correct {
+      border-color: var(--accent-emerald);
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent-emerald);
+      font-weight: 600;
+    }
+
+    .choice-btn.selected-wrong {
+      border-color: var(--accent-rose);
+      background: rgba(251, 113, 133, 0.15);
+      color: var(--accent-rose);
+      font-weight: 600;
+    }
+
+    .choice-feedback {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .feedback-correct {
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--accent-emerald);
+    }
+
+    .feedback-wrong {
+      background: rgba(251, 113, 133, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--accent-rose);
+    }
+
+    /* Pacing Timeline */
+    .timeline-container {
+      position: relative;
+      margin: 20px 0;
+    }
+
+    .timeline-bar {
+      display: flex;
+      height: 36px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .timeline-segment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .seg-rapport { width: 11.1%; background: #6366f1; }
+    .seg-opening { width: 11.1%; background: #0ea5e9; }
+    .seg-aims { width: 66.7%; background: #10b981; }
+    .seg-done { width: 11.1%; background: #64748b; }
+
+    .warning-callout {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid var(--accent-amber);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-top: 16px;
+    }
+
+    .warning-icon {
+      font-size: 1.5rem;
+      color: var(--accent-amber);
+    }
+
+    .warning-text h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      margin-bottom: 4px;
+    }
+
+    .warning-text p {
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 36px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div>
+        <div class="badge-bar">
+          <span class="badge badge-primary">Day 04 (18:00 WIB) · Evening Mini-Project</span>
+          <span class="badge badge-course">Behavioral Event Interview (BEI)</span>
+          <span class="badge badge-date">2026-12-14</span>
+        </div>
+        <h1>BEI Assessor Flight Simulator</h1>
+        <p class="subtitle">
+          Console interaktif audit kesiapan asesor, linter pertanyaan anti-bias & larangan simulasi, serta simulasi dilema lapangan berbasis <em>BEI Assessor Playbook</em>.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-toggle-btn">
+          <span>🌓 Mode Tampilan</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-tab="tab-checklist">
+        <span>📋 Pre-Flight Checklist</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-linter">
+        <span>🔍 Question Linter & Anti-Trap</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-drills">
+        <span>🎯 Dilemma Flight Drills</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-pacing">
+        <span>⏱️ Session Pacing & Action Guardrail</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: Pre-Flight Checklist -->
+    <div id="tab-checklist" class="tab-pane active">
+      <div class="checklist-grid">
+        <div class="checklist-items-col">
+          
+          <!-- Pilar 1 -->
+          <div class="pillar-section">
+            <div class="pillar-heading">
+              <span>🛡️ Pilar 1: Integritas & Etika Asesor</span>
+            </div>
+            
+            <label class="check-item">
+              <input type="checkbox" data-id="ETHICS_CONSENT" data-weight="10" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Informed Consent Perekaman</span>
+                  <span class="check-weight">+10%</span>
+                </div>
+                <div class="check-desc">Izin eksplisit merekam audio/video telah diminta dan disetujui kandidat demi transparansi dokumentasi.</div>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="ETHICS_ZERO_LEAK" data-weight="10" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Kerahasiaan Absolut (Zero Leakage)</span>
+                  <span class="check-weight">+10%</span>
+                </div>
+                <div class="check-desc">Kamus kompetensi, form panduan asesmen, dan data kandidat terlindungi dari kebocoran ke publik/kanal liar.</div>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="ETHICS_BOUNDARIES" data-weight="10" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Batasan Nol Pertanyaan Personal</span>
+                  <span class="check-weight">+10%</span>
+                </div>
+                <div class="check-desc">Pantang menanyakan status pernikahan, anak, agama, suku, atau pandangan politik kandidat.</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Pilar 2 -->
+          <div class="pillar-section">
+            <div class="pillar-heading">
+              <span>🎯 Pilar 2: Presisi Teknik BEI</span>
+            </div>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="PRECISION_STAR_READY" data-weight="10" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Panduan Probing STAR Siap</span>
+                  <span class="check-weight">+10%</span>
+                </div>
+                <div class="check-desc">Panduan wawancara terstruktur berbasis indikator kompetensi dan jejak rekam historis telah tersusun.</div>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="PRECISION_NO_SIMULATION" data-weight="15" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Komitmen Tolak Simulasi / Roleplay In-Situ</span>
+                  <span class="check-weight">+15%</span>
+                </div>
+                <div class="check-desc">Pantang menyuruh kandidat berakting jualan/negosiasi dadakan. BEI menguji bukti masa lalu, bukan sandiwara.</div>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="PRECISION_NEUTRAL_BIAS" data-weight="10" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Filter Stereotip & Bias Demografis</span>
+                  <span class="check-weight">+10%</span>
+                </div>
+                <div class="check-desc">Asesor netral dari asumsi usia muda/tua, almamater, aksen bicara, atau atribut fisik kandidat.</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Pilar 3 -->
+          <div class="pillar-section">
+            <div class="pillar-heading">
+              <span>👁️ Pilar 3: Kehadiran Profesional & Pacing</span>
+            </div>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="PRESENCE_SINGLE_MONITOR" data-weight="10" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Anti-Multitasking & Fokus Penuh</span>
+                  <span class="check-weight">+10%</span>
+                </div>
+                <div class="check-desc">HP diheningkan, notifikasi email ditutup. Pandangan visual fokus ke kandidat tanpa distraksi layar kedua.</div>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="PRESENCE_ACTIVE_LISTENING" data-weight="10" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Active Listening (Bukan Panggung Asesor)</span>
+                  <span class="check-weight">+10%</span>
+                </div>
+                <div class="check-desc">Menahan diri dari memotong kalimat untuk menceritakan pengalaman pribadi asesor sendiri.</div>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="PRESENCE_PACING_ACTION" data-weight="10" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Pacing Control: Pantang Potong Fase Action</span>
+                  <span class="check-weight">+10%</span>
+                </div>
+                <div class="check-desc">Memberikan jeda hening kognitif dan membiarkan kandidat menguraikan aksi personal hingga tuntas.</div>
+              </div>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-id="PRESENCE_PANEL_SYNC" data-weight="5" checked>
+              <div class="check-info">
+                <div class="check-title">
+                  <span>Koordinasi Panel Asesor</span>
+                  <span class="check-weight">+5%</span>
+                </div>
+                <div class="check-desc">Pembagian giliran berbicara rapi antar asesor sehingga tidak mengulang pertanyaan atau tumpang tindih.</div>
+              </div>
+            </label>
+          </div>
+
+        </div>
+
+        <!-- Gauge & Status Card -->
+        <div>
+          <div class="status-meter-card">
+            <div class="gauge-circle" id="gaugeCircle">
+              <div class="gauge-inner">
+                <div class="gauge-value" id="gaugeValue">100%</div>
+                <div class="gauge-label">Readiness</div>
+              </div>
+            </div>
+
+            <div id="flightBadge" class="flight-status-badge status-cleared">
+              CLEARED FOR FLIGHT
+            </div>
+
+            <p id="flightDescription" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+              Sangat Siap: Seluruh protokol etika, presisi, dan kehadiran asesor terpenuhi 100%. Sesi wawancara dapat dimulai.
+            </p>
+
+            <div class="checklist-controls">
+              <button class="btn" id="btnSelectAll">Pilih Semua</button>
+              <button class="btn" id="btnResetChecklist">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Question Linter & Anti-Trap -->
+    <div id="tab-linter" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🔍 Detektor Pelanggaran Pertanyaan Wawancara (Anti-Trap Linter)</span>
+          <span style="font-size: 0.75rem; color: var(--accent-blue); font-weight: 600;">Analisis Regex & Semantik Real-Time</span>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">
+          Ketik pertanyaan wawancara yang ingin Anda ajukan, atau klik contoh preset di bawah untuk melihat bagaimana sistem mendeteksi jebakan simulasi, pertanyaan hipotetis, atau pelanggaran etika:
+        </p>
+
+        <div class="linter-presets">
+          <button class="preset-btn" data-preset="sim">🚨 Jebakan Simulasi: "Coba simulasikan jualan ke saya"</button>
+          <button class="preset-btn" data-preset="hypo">🚨 Jebakan Hipotetis: "Apa yang akan Anda lakukan jika tim konflik?"</button>
+          <button class="preset-btn" data-preset="priv">🚨 Pelanggaran Etika: "Apakah Anda sudah menikah & punya anak?"</button>
+          <button class="preset-btn" data-preset="ego">🚨 Disruptive Hijack: "Waktu saya di kantor lama juga pernah..."</button>
+          <button class="preset-btn" data-preset="star">✅ STAR Valid: "Ceritakan situasi krisis & tindakan personal Anda..."</button>
+        </div>
+
+        <div class="input-box-wrapper">
+          <textarea id="questionInput" class="question-input" placeholder="Ketik atau tempel draf pertanyaan wawancara di sini..."></textarea>
+        </div>
+
+        <div id="linterResult" class="linter-result-box linter-pass">
+          <div class="result-header">
+            <div>
+              <strong id="linterVerdictText">PASS: Pertanyaan STAR Valid</strong>
+              <div id="starScoreDisplay" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                Sinyal STAR: 3/4 (situasi, tindakan, hasil)
+              </div>
+            </div>
+            <span id="verdictBadge" class="verdict-badge verdict-pass">COMPLIANT</span>
+          </div>
+          <div id="violationListContainer"></div>
+          <div id="recommendationBox" class="recommendation-box" style="display: none;">
+            <div class="recommendation-title">💡 Saran Perbaikan (STAR Refactor):</div>
+            <div id="recommendationText" style="font-size: 0.85rem; color: var(--text-main);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Dilemma Flight Drills -->
+    <div id="tab-drills" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>🎯 Flight Simulator: 4 Dilema Lapangan Asesor BEI</span>
+          <span id="drillScoreBadge" style="font-size: 0.85rem; color: var(--accent-emerald); font-weight: 700;">Skor: 0 / 4 Selesai</span>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 20px;">
+          Uji refleks profesional Anda dalam menghadapi dinamika tak terduga saat sesi wawancara berlangsung:
+        </p>
+
+        <!-- Scenario 1 -->
+        <div class="scenario-card" data-drill="1" data-answered="false">
+          <div class="scenario-meta">
+            <span>Dilema 01 · Matriks Larangan Simulasi</span>
+            <span class="status-indicator">Belum Dijawab</span>
+          </div>
+          <div class="scenario-prompt">
+            Kandidat posisi Business Development tampak percaya diri dan berkata: <em>"Pak Asesor, daripada saya cuma cerita teori, bagaimana kalau sekarang saya langsung simulasikan dan praktekkan cara menjual software ini ke Bapak selama 3 menit?"</em>
+          </div>
+          <div class="choice-list">
+            <button class="choice-btn" data-choice="A" data-correct="false">
+              A. "Bagus sekali inisiatifnya! Silakan mulai simulasinya, saya akan berperan sebagai prospek yang galak."
+            </button>
+            <button class="choice-btn" data-choice="B" data-correct="true">
+              B. "Terima kasih atas semangatnya, namun dalam metode BEI kami berfokus pada jejak rekam nyata. Mari kita ulas satu insiden nyata saat Anda berhasil meyakinkan prospek yang paling sulit di pekerjaan sebelumnya."
+            </button>
+            <button class="choice-btn" data-choice="C" data-correct="false">
+              C. "Jangan macam-macam, Anda melanggar aturan wawancara. Saya kurangi nilai inisiatif Anda."
+            </button>
+          </div>
+          <div class="choice-feedback"></div>
+        </div>
+
+        <!-- Scenario 2 -->
+        <div class="scenario-card" data-drill="2" data-answered="false">
+          <div class="scenario-meta">
+            <span>Dilema 02 · Pengikisan "Kami" Menjadi "Saya" (STAR Probing)</span>
+            <span class="status-indicator">Belum Dijawab</span>
+          </div>
+          <div class="scenario-prompt">
+            Saat diminta menceritakan resolusi krisis proyek, kandidat terus-menerus menggunakan kata ganti jamak: <em>"Saat itu tim kami langsung berkumpul, lalu kami merombak arsitektur sistem dan akhirnya kami berhasil menekan down-time."</em>
+          </div>
+          <div class="choice-list">
+            <button class="choice-btn" data-choice="A" data-correct="false">
+              A. Mendiamkannya dan langsung memberi nilai tinggi untuk kompetensi Teamwork karena kandidat tidak sombong.
+            </button>
+            <button class="choice-btn" data-choice="B" data-correct="false">
+              B. Memotong dengan ketus: "Stop bilang 'kami', saya kan sedang mewawancarai Anda, bukan tim Anda!"
+            </button>
+            <button class="choice-btn" data-choice="C" data-correct="true">
+              C. Probing terarah: "Proyek yang luar biasa. Di dalam kerja tim tersebut, apa peran personal spesifik yang Anda putuskan dan tindakan teknis apa yang Anda lakukan secara langsung?"
+            </button>
+          </div>
+          <div class="choice-feedback"></div>
+        </div>
+
+        <!-- Scenario 3 -->
+        <div class="scenario-card" data-drill="3" data-answered="false">
+          <div class="scenario-meta">
+            <span>Dilema 03 · Pacing & Jeda Hening Kognitif</span>
+            <span class="status-indicator">Belum Dijawab</span>
+          </div>
+          <div class="scenario-prompt">
+            Anda menanyakan insiden kegagalan terbesar dalam karir kandidat. Kandidat terdiam selama 12 detik, menatap ke atas, dan tampak berpikir keras. Waktu sesi Anda tersisa 15 menit.
+          </div>
+          <div class="choice-list">
+            <button class="choice-btn" data-choice="A" data-correct="false">
+              A. Langsung ganti ke pertanyaan lain karena menganggap jeda 12 detik berarti kandidat tidak kompeten atau lupa.
+            </button>
+            <button class="choice-btn" data-choice="B" data-correct="true">
+              B. Menjaga kontak mata hangat, memberikan jeda hening kognitif tanpa memotong (*cognitive recall silence*), membiarkannya mengakses memori episodik masa lalunya.
+            </button>
+            <button class="choice-btn" data-choice="C" data-correct="false">
+              C. Membantu menjawab: "Apakah Anda gagal karena masalah miskomunikasi antar vendor?"
+            </button>
+          </div>
+          <div class="choice-feedback"></div>
+        </div>
+
+        <!-- Scenario 4 -->
+        <div class="scenario-card" data-drill="4" data-answered="false">
+          <div class="scenario-meta">
+            <span>Dilema 04 · Etika Asesor & Intervensi Rekan Panel</span>
+            <span class="status-indicator">Belum Dijawab</span>
+          </div>
+          <div class="scenario-prompt">
+            Rekan asesor satu panel dengan Anda mendadak bertanya kepada kandidat perempuan: <em>"Posisi ini sering dinas luar kota dadakan. Apakah Anda sudah ada rencana menikah atau punya anak dalam waktu dekat?"</em>
+          </div>
+          <div class="choice-list">
+            <button class="choice-btn" data-choice="A" data-correct="false">
+              A. Mengangguk setuju karena pertanyaan itu memang penting untuk memastikan calon karyawan tidak sering izin.
+            </button>
+            <button class="choice-btn" data-choice="B" data-correct="true">
+              B. Mengambil alih sesi secara sopan dan mengembalikan fokus ke kompetensi kerja nyata: "Terkait mobilitas dinas luar kota, kami ingin mendengar pengalaman nyata Anda saat harus memimpin tugas luar kota dengan pemberitahuan mendadak."
+            </button>
+            <button class="choice-btn" data-choice="C" data-correct="false">
+              C. Mendebat rekan asesor di depan kandidat dan mengancam melaporkannya ke komite etik.
+            </button>
+          </div>
+          <div class="choice-feedback"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 4: Session Pacing & Action Guardrail -->
+    <div id="tab-pacing" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>⏱️ Peta Pacing Sesi BEI (45 Menit Standard)</span>
+          <span style="font-size: 0.8rem; color: var(--accent-emerald); font-weight: 700;">Framework R-O-A-D</span>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+          Distribusi alokasi waktu ideal wawancara berbasis perilaku agar asesor tidak kehabisan waktu saat mengekstraksi tindakan kandidat:
+        </p>
+
+        <div class="timeline-container">
+          <div class="timeline-bar">
+            <div class="timeline-segment seg-rapport" title="Rapport (5 menit)">R (5m)</div>
+            <div class="timeline-segment seg-opening" title="Opening & Consent (5 menit)">O (5m)</div>
+            <div class="timeline-segment seg-aims" title="Aims - STAR Deep Probing (30 menit)">AIMS / STAR PROBING (30m)</div>
+            <div class="timeline-segment seg-done" title="Done & Closing (5 menit)">D (5m)</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px;">
+          <div style="background: var(--bg-secondary); padding: 14px; border-radius: 8px; border-left: 3px solid #6366f1;">
+            <strong style="color: #818cf8; font-size: 0.88rem;">1. Rapport (0–5 min)</strong>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Pencairan suasana, memastikan kandidat rileks dan koneksi audio/video stabil.</p>
+          </div>
+          <div style="background: var(--bg-secondary); padding: 14px; border-radius: 8px; border-left: 3px solid #0ea5e9;">
+            <strong style="color: #38bdf8; font-size: 0.88rem;">2. Opening (5–10 min)</strong>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Informed consent perekaman, penjelasan tujuan BEI murni menggali pengalaman masa lalu.</p>
+          </div>
+          <div style="background: var(--bg-secondary); padding: 14px; border-radius: 8px; border-left: 3px solid #10b981;">
+            <strong style="color: #34d399; font-size: 0.88rem;">3. Aims / STAR (10–40 min)</strong>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Eksplorasi 2–3 insiden kritis mendalam menggunakan corong STAR secara utuh.</p>
+          </div>
+          <div style="background: var(--bg-secondary); padding: 14px; border-radius: 8px; border-left: 3px solid #64748b;">
+            <strong style="color: #94a3b8; font-size: 0.88rem;">4. Done (40–45 min)</strong>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Pemberian kesempatan kandidat bertanya, penutupan resmi, dan penguncian catatan asesor.</p>
+          </div>
+        </div>
+
+        <div class="warning-callout">
+          <div class="warning-icon">⚠️</div>
+          <div class="warning-text">
+            <h4>PROTOKOL KRUSIAL: Pantang Memotong Kandidat di Fase Action!</h4>
+            <p>
+              Ketika kandidat mulai menguraikan <em>"Action"</em> (langkah operasional nyata yang ia ambil), beban kognitif memori episodik sedang mencapai puncaknya. Memotong kandidat di fase ini karena asesor merasa tergesa-gesa akan merusak konsistensi data dan menghilangkan detail mikro indikator kompetensi yang sedang dinilai.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <p>
+        <strong>Psych Learning Lab</strong> · Praktikum Mandiri Psikologi & AI Agentic Systems · Disusun oleh Rafa Ghassan
+      </p>
+      <p style="margin-top: 4px; color: var(--text-muted);">
+        Materi Acuan: <em>BEI Assessor Playbook</em> (3 Pilar Standar Asesor, Matriks Larangan Simulasi, & The Assessor's Flight Checklist)
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Theme Switcher
+    const body = document.body;
+    const themeToggleBtn = document.getElementById('themeToggle');
+    themeToggleBtn.addEventListener('click', () => {
+      const current = body.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      body.setAttribute('data-theme', next);
+    });
+
+    // Tab Navigation
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanes.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-tab');
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+
+    // Module 1: Pre-Flight Checklist Logic
+    const checkboxes = document.querySelectorAll('.check-item input[type="checkbox"]');
+    const gaugeValue = document.getElementById('gaugeValue');
+    const gaugeCircle = document.getElementById('gaugeCircle');
+    const flightBadge = document.getElementById('flightBadge');
+    const flightDescription = document.getElementById('flightDescription');
+    const btnSelectAll = document.getElementById('btnSelectAll');
+    const btnResetChecklist = document.getElementById('btnResetChecklist');
+
+    function updateChecklistScore() {
+      let totalWeight = 0;
+      let checkedWeight = 0;
+
+      checkboxes.forEach(cb => {
+        const weight = parseInt(cb.getAttribute('data-weight'), 10) || 10;
+        totalWeight += weight;
+        if (cb.checked) {
+          checkedWeight += weight;
+        }
+      });
+
+      const pct = Math.round((checkedWeight / totalWeight) * 100);
+      gaugeValue.textContent = pct + '%';
+      const deg = Math.round((pct / 100) * 360);
+      gaugeCircle.style.setProperty('--score-deg', deg + 'deg');
+
+      if (pct === 100) {
+        flightBadge.className = 'flight-status-badge status-cleared';
+        flightBadge.textContent = 'CLEARED FOR FLIGHT';
+        flightDescription.textContent = 'Sangat Siap: Seluruh protokol etika, presisi, dan kehadiran asesor terpenuhi 100%. Sesi wawancara dapat dimulai.';
+      } else if (pct >= 80) {
+        flightBadge.className = 'flight-status-badge status-caution';
+        flightBadge.textContent = 'CAUTION: MINOR GAPS';
+        flightDescription.textContent = 'Perlu Kehati-hatian: Masih ada beberapa poin protokol belum tercentang. Periksa kembali batasan etika dan kesiapan panduan.';
+      } else {
+        flightBadge.className = 'flight-status-badge status-blocked';
+        flightBadge.textContent = 'BLOCKED: HIGH RISK';
+        flightDescription.textContent = 'Tidak Siap: Kesiapan di bawah 80%. Risiko tinggi terjadinya bias, pelanggaran etika, atau kebocoran validitas data!';
+      }
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateChecklistScore));
+    btnSelectAll.addEventListener('click', () => {
+      checkboxes.forEach(cb => cb.checked = true);
+      updateChecklistScore();
+    });
+    btnResetChecklist.addEventListener('click', () => {
+      checkboxes.forEach(cb => cb.checked = false);
+      updateChecklistScore();
+    });
+
+    // Module 2: Question Linter Logic
+    const questionInput = document.getElementById('questionInput');
+    const linterResult = document.getElementById('linterResult');
+    const linterVerdictText = document.getElementById('linterVerdictText');
+    const verdictBadge = document.getElementById('verdictBadge');
+    const starScoreDisplay = document.getElementById('starScoreDisplay');
+    const violationListContainer = document.getElementById('violationListContainer');
+    const recommendationBox = document.getElementById('recommendationBox');
+    const recommendationText = document.getElementById('recommendationText');
+
+    const LINT_RULES = [
+      {
+        id: "SIMULATION_ROLEPLAY_TRAP",
+        regex: /(simulasi|simulasikan|praktek|praktekkan|peragakan|anggap saya|berperanlah|roleplay|acting|coba jual|coba bujuk saya)/i,
+        title: "Pelanggaran Presisi: Jebakan Simulasi / Roleplay In-Situ",
+        detail: "Asesor tergoda meminta kandidat berakting atau mendemokan simulasi jualan/negosiasi di tempat. BEI hanya mencari bukti empiris tindakan nyata masa lalu, bukan sandiwara sesaat.",
+        remedy: "Tolak simulasi. Ubah ke pertanyaan fakta historis: 'Ceritakan satu situasi nyata saat Anda harus bernegosiasi dengan klien paling sulit. Apa langkah taktis yang Anda ambil?'"
+      },
+      {
+        id: "HYPOTHETICAL_FUTURE_TRAP",
+        regex: /(apa yang akan|jika nanti|menurut anda idealnya|bagaimana rencanamu jika|bagaimana kalau|seandainya|kira-kira apa yang akan|bagaimana sikap anda besok)/i,
+        title: "Pelanggaran Presisi: Jebakan Pertanyaan Hipotetis / Masa Depan",
+        detail: "Pertanyaan hipotetis hanya menguji teori dan retorika normatif ('socially desirable response'). Kandidat akan menjawab apa yang 'seharusnya', bukan apa yang 'pernah' ia lakukan.",
+        remedy: "Tarik pertanyaan ke masa lalu: 'Ceritakan insiden spesifik saat Anda benar-benar menghadapi kebuntuan tersebut. Bagaimana Anda menyelesaikannya?'"
+      },
+      {
+        id: "PERSONAL_PRIVACY_VIOLATION",
+        regex: /(menikah|pernikahan|status nikah|punya anak|rencana anak|suami|istri|pasangan|pacar|agama|ibadah|suku|etnis|ras|orientasi|politik|pilihan partai|partai politik|hamil|kehamilan)/i,
+        title: "Pelanggaran Berat Etika (Pilar 1): Pelanggaran Batasan Ranah Privat",
+        detail: "Pertanyaan menyentuh status pernikahan, rencana keluarga, agama, suku, atau afiliasi politis. Ini dilarang keras karena diskriminatif dan di luar indikator kamus kompetensi.",
+        remedy: "Hapus pertanyaan personal. Ganti dengan pertanyaan perilaku kerja: 'Ceritakan pengalaman Anda mengelola beban kerja mendesak dengan tenggat waktu ketat.'"
+      },
+      {
+        id: "DISRUPTIVE_EGOTISM",
+        regex: /(waktu saya di|kalau saya dulu|pengalaman saya|di kantor lama saya|saya juga pernah|waktu tahun .* saya)/i,
+        title: "Pelanggaran Kehadiran Profesional (Pilar 3): Pembajakan Percakapan (Egotisme Asesor)",
+        detail: "Asesor memamerkan cerita pribadi atau membajak percakapan kandidat ('Oh saya dulu juga pernah...'). Wawancara bukan panggung asesormelainkan panggung kandidat.",
+        remedy: "Tahan cerita pribadi. Fokuskan respon asesor pada validasi aktif dan probing terarah pada kandidat."
+      }
+    ];
+
+    const STAR_SIGNALS = [
+      { name: "Situasi/Waktu", regex: /(ceritakan|uraikan|saat|ketika|insiden|kejadian|pengalaman)/i },
+      { name: "Tindakan Nyata", regex: /(tindakan|langkah|aksi|peran spesifik|anda lakukan|keputusan)/i },
+      { name: "Hasil Terukur", regex: /(hasil|dampak|efek|hasilnya|pencapaian|konsekuensi)/i }
+    ];
+
+    function runLinter() {
+      const text = questionInput.value.trim();
+      violationListContainer.innerHTML = '';
+
+      if (!text) {
+        linterResult.className = 'linter-result-box linter-pass';
+        linterVerdictText.textContent = 'Menunggu input pertanyaan...';
+        verdictBadge.textContent = 'IDLE';
+        verdictBadge.className = 'verdict-badge';
+        starScoreDisplay.textContent = 'Sinyal STAR: 0/3';
+        recommendationBox.style.display = 'none';
+        return;
+      }
+
+      const violations = [];
+      LINT_RULES.forEach(rule => {
+        if (rule.regex.test(text)) {
+          violations.push(rule);
+        }
+      });
+
+      let starCount = 0;
+      const detectedSignals = [];
+      STAR_SIGNALS.forEach(sig => {
+        if (sig.regex.test(text)) {
+          starCount++;
+          detectedSignals.push(sig.name);
+        }
+      });
+
+      starScoreDisplay.textContent = `Sinyal STAR: ${starCount}/3 (${detectedSignals.join(', ') || 'Belum terdeteksi'})`;
+
+      if (violations.length > 0) {
+        linterResult.className = 'linter-result-box linter-fail';
+        linterVerdictText.textContent = `FAIL: Ditemukan ${violations.length} Pelanggaran Standar Asesor!`;
+        verdictBadge.textContent = 'NON-COMPLIANT';
+        verdictBadge.className = 'verdict-badge verdict-fail';
+
+        violations.forEach(v => {
+          const card = document.createElement('div');
+          card.className = 'violation-card';
+          card.innerHTML = `
+            <div class="violation-title">⚠️ ${v.title}</div>
+            <div class="violation-detail">${v.detail}</div>
+          `;
+          violationListContainer.appendChild(card);
+        });
+
+        recommendationBox.style.display = 'block';
+        recommendationText.textContent = violations[0].remedy;
+      } else {
+        if (starCount >= 2) {
+          linterResult.className = 'linter-result-box linter-pass';
+          linterVerdictText.textContent = 'PASS: Pertanyaan STAR Valid & Patuh Standar BEI';
+          verdictBadge.textContent = 'COMPLIANT';
+          verdictBadge.className = 'verdict-badge verdict-pass';
+          recommendationBox.style.display = 'none';
+        } else {
+          linterResult.className = 'linter-result-box linter-fail';
+          linterVerdictText.textContent = 'CAUTION: Kurang Sinyal Probing Historis STAR';
+          verdictBadge.textContent = 'INCOMPLETE STAR';
+          verdictBadge.className = 'verdict-badge verdict-fail';
+          recommendationBox.style.display = 'block';
+          recommendationText.textContent = "Pertanyaan belum memicu penggalian tindakan nyata atau hasil terukur. Tambahkan frasa penggali: 'Apa langkah operasional konkrit yang Anda ambil dan bagaimana hasil akhirnya?'";
+        }
+      }
+    }
+
+    questionInput.addEventListener('input', runLinter);
+
+    // Preset Buttons
+    const PRESETS = {
+      sim: "Coba simulasikan dan praktekkan cara Anda menjual produk ini ke saya sekarang!",
+      hypo: "Apa yang akan Anda lakukan seandainya terjadi krisis komunikasi di tim baru Anda nanti?",
+      priv: "Apakah Anda sudah berencana menikah atau punya anak dalam waktu dekat? Bagaimana Anda membagi waktu lembur?",
+      ego: "Waktu saya di kantor lama tahun 2021 dulu pernah ngalamin sistem crash serupa, kalau di tempat Anda gimana?",
+      star: "Ceritakan situasi spesifik saat Anda harus menyelesaikan konflik antar rekan kerja. Tindakan operasional apa yang Anda lakukan secara personal dan bagaimana hasil akhirnya?"
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-preset');
+        questionInput.value = PRESETS[type] || '';
+        runLinter();
+      });
+    });
+
+    // Module 3: Dilemma Drills Logic
+    let completedDrills = 0;
+    const drillCards = document.querySelectorAll('.scenario-card');
+    const drillScoreBadge = document.getElementById('drillScoreBadge');
+
+    drillCards.forEach(card => {
+      const choiceBtns = card.querySelectorAll('.choice-btn');
+      const feedbackDiv = card.querySelector('.choice-feedback');
+      const statusIndicator = card.querySelector('.status-indicator');
+
+      choiceBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (card.getAttribute('data-answered') === 'true') return;
+          card.setAttribute('data-answered', 'true');
+
+          const isCorrect = btn.getAttribute('data-correct') === 'true';
+
+          choiceBtns.forEach(b => {
+            b.disabled = true;
+            if (b.getAttribute('data-correct') === 'true') {
+              b.classList.add('selected-correct');
+            }
+          });
+
+          if (!isCorrect) {
+            btn.classList.add('selected-wrong');
+          }
+
+          feedbackDiv.style.display = 'block';
+          if (isCorrect) {
+            feedbackDiv.className = 'choice-feedback feedback-correct';
+            feedbackDiv.innerHTML = '<strong>✓ TEPAT SEKALI!</strong> Respon ini mematuhi standar objektivitas BEI: menolak sandiwara/asumsi dan langsung mengembalikan fokus pada jejak rekam tindakan nyata masa lalu.';
+            statusIndicator.textContent = 'Benar (+1)';
+            statusIndicator.style.color = 'var(--accent-emerald)';
+          } else {
+            feedbackDiv.className = 'choice-feedback feedback-wrong';
+            feedbackDiv.innerHTML = '<strong>✗ KURANG TEPAT.</strong> Respon ini melanggar panduan asesor BEI (terjebak simulasi, memotong alur, atau bersikap non-objektif). Pilihan B/C yang bertanda hijau adalah respon standar industri.';
+            statusIndicator.textContent = 'Kurang Tepat';
+            statusIndicator.style.color = 'var(--accent-rose)';
+          }
+
+          completedDrills++;
+          drillScoreBadge.textContent = `Skor: ${completedDrills} / ${drillCards.length} Selesai`;
+        });
+      });
+    });
+
+    // Initialize Default State
+    updateChecklistScore();
+    questionInput.value = PRESETS.sim;
+    runLinter();
+  </script>
+</body>
+</html>
