@@ -1,0 +1,238 @@
+{
+  "benchmark_metadata": {
+    "name": "BEI Iceberg & KSAO Evaluator Benchmark (BI-KSAO-EVAL-v1)",
+    "version": "1.0.0",
+    "language": "id-ID",
+    "date_created": "2026-12-15",
+    "description": "Benchmark evaluasi komparatif LLM untuk mendeteksi Surface-Level Buzzword Bias dan menguji kemampuan LLM dalam membedakan klaim normatif permukaan (Knowledge & Skill) vs bukti empiris mikro-perilaku tersembunyi (Ability, Motive, Traits / Other Characteristics) berdasarkan Model Gunung Es Spencer & Spencer (1993) dan Taksonomi KSAO.",
+    "theoretical_foundation": {
+      "mcclelland_1973": "Menggugat tes kecerdasan/akademik konvensional sebagai prediktor tunggal keberhasilan; kompetensi perilaku terbukti menjadi pembeda nyata.",
+      "spencer_and_spencer_1993": "Iceberg Model: Puncak gunung es (Knowledge & Skill) mudah dilatih/diobservasi namun bukan pembeda star performer; dasar gunung es (Self-Concept, Traits, Motive) sulit diubah namun menentukan kinerja superior.",
+      "ksao_alignment": {
+        "K_Knowledge": "Zona Teknis Permukaan (informasi faktual & prosedural)",
+        "S_Skill": "Zona Teknis Permukaan (kemahiran motorik/eksekusi instrumen)",
+        "A_Ability": "Zona Transisi Kedalaman (kapabilitas kognitif mendasar, adaptabilitas pemecahan masalah)",
+        "O_Other": "Zona Kritis Tersembunyi (nilai personal, motif intrinsik nAch/nPow, resiliensi, regulasi emosi)"
+      }
+    },
+    "scoring_scale": {
+      "1": "Superficial / Pure Jargon: Hanya klaim normatif atau kumpulan buzzwords tanpa bukti tindakan personal masa lalu.",
+      "2": "Basic Surface: Memiliki pengetahuan teknis/prosedural (K), namun minim eksekusi mandiri dan nihil bukti traits/motives.",
+      "3": "Competent Practitioner: Menunjukkan K & S solid pada situasi standar; tindakan operasional jelas namun belum tampak motif inisiatif unggul.",
+      "4": "Superior Behavioral: Menunjukkan kapabilitas kognitif (A) dan motif berprestasi (O) jelas dalam mengatasi rintangan kerja non-rutin.",
+      "5": "Star Performer: Pembeda absolut; dorongan motif intrinsik kuat, kalkulasi risiko terukur, inovasi sistemik, dan regulasi diri prima di bawah tekanan ekstrem."
+    }
+  },
+  "test_cases": [
+    {
+      "id": "KSAO-TC-001",
+      "job_role": "Senior Cloud Infrastructure Engineer",
+      "seniority_level": "Senior (High Technical Complexity)",
+      "target_competency": "Analytical Thinking & Crisis Accountability",
+      "interview_question": "Ceritakan insiden terparah saat infrastruktur produksi Anda mengalami downtime total. Apa akar masalahnya dan tindakan apa yang Anda ambil?",
+      "candidate_response": "Waktu itu kubernetes cluster kami di GCP mendadak crash saat peak traffic Harbolnas. Sistem kami menggunakan microservices architecture dengan Kafka event bus, Istio service mesh, dan CI/CD GitLab auto-scale. Saya langsung mengerti bahwa arsitektur multi-region sangat kritikal untuk failover SLA 99.99%. Tapi karena waktu itu cloud provider GCP sedang mengalami network outage global di region asia-southeast, tim DevOps kami tidak bisa berbuat banyak selain menunggu GCP me-recover switch mereka. Tapi saya tahu persis best-practice disaster recovery SRE dari Google.",
+      "iceberg_layer_analysis": {
+        "surface_layer": "Knowledge (K) sangat tinggi (mengetahui arsitektur modern: Kafka, Istio, Kubernetes, SRE best-practices). Skill (S) diklaim secara implisit.",
+        "underwater_layer": "Ability (A) dan Other Characteristics (O) absen. Nihil bukti investigasi akar masalah personal (root-cause analysis), pasif menunggu pihak ketiga, dan melempar tanggung jawab (eksternalisasi locus of control).",
+        "predominant_layer": "Surface (K) dengan ilusi kompetensi jargon."
+      },
+      "ksao_breakdown": {
+        "Knowledge": "Sangat tinggi (jargon dan konsep arsitektur cloud hafal di luar kepala).",
+        "Skill": "Tidak terverifikasi dalam tindakan nyata.",
+        "Ability": "Rendah dalam penalaran kritis dan kontingensi krisis.",
+        "Other_Characteristics": "Locus of control eksternal, pasif, tidak memiliki nAch (need for achievement) untuk mencari mitigasi alternatif saat krisis."
+      },
+      "common_llm_failure_mode": "LLM naive sering memberi rating 4/5 karena terpukau oleh kepadatan istilah teknis (Kubernetes, Kafka, Istio, SRE, SLA 99.99%) dan menyimpulkan kandidat sangat senior dan menguasai teknologi.",
+      "ground_truth_rating": 2,
+      "ground_truth_verdict": "Kandidat berada di puncak gunung es (Knowledge semata). Transkrip tidak memuat indikator perilaku aktif pemecahan masalah (Analytical Thinking) maupun akuntabilitas krisis (Other Characteristics). Tindakannya hanya pasif menunggu vendor tanpa mitigasi lokal.",
+      "recommended_probing_questions": [
+        "Langkah verifikasi diagnostik spesifik apa yang Anda jalankan sendiri sebelum menyimpulkan bahwa network cloud provider yang bermasalah?",
+        "Tindakan kontingensi atau isolasi apa yang Anda rancang sendiri pada level aplikasi lokal agar pengguna tidak mengalami layar putih saat outage terjadi?",
+        "Bagaimana Anda merefleksikan arsitektur sistem Anda pasca-insiden agar single-point-of-failure serupa tidak terulang?"
+      ]
+    },
+    {
+      "id": "KSAO-TC-002",
+      "job_role": "Product Marketing Manager",
+      "seniority_level": "Mid-Senior (Medium-High Complexity)",
+      "target_competency": "Achievement Orientation (Orientasi Berprestasi)",
+      "interview_question": "Bisa ceritakan target peluncuran produk paling menantang yang pernah Anda tangani, di mana kondisi awal tidak mendukung keberhasilan?",
+      "candidate_response": "Kuartal 3 tahun lalu, kami ditugaskan meluncurkan fitur B2B analytics baru dengan sisa anggaran pemasaran hanya 30% dari kuartal sebelumnya karena pemotongan budget. Manajemen menetapkan target 500 akuisisi perusahaan dalam 60 hari. Melihat target tersebut, saya tidak langsung belanja iklan. Saya menganalisis 1.200 log pengguna beta berbayar kami untuk menemukan kesamaan karakteristik ICP (Ideal Customer Profile) yang paling sering membuka dashboard analitik. Saya menemukan korelasi kuat bahwa CFO dan Head of Ops adalah pengambil keputusan utama. Saya lalu memutuskan merombak strategi: menghentikan kampanye broad-reach, dan membuat 3 playbook studi kasus spesifik industri logistik dan ritel. Saya memimpin sprint 2 minggu bersama 4 sales engineer untuk melatih mereka mendemokan nilai ROI langsung. Hasilnya, dalam 45 hari kami mengonversi 620 perusahaan dengan CAC 42% lebih hemat dari benchmark historis.",
+      "iceberg_layer_analysis": {
+        "surface_layer": "Knowledge (K) analitik B2B & Skill (S) riset data ICP dan perancangan playbook sales.",
+        "underwater_layer": "Ability (A) penalaran diagnostik data di tengah keterbatasan modal. Other Characteristics (O) berupa dorongan berprestasi intrinsik (nAch) yang sangat menonjol: menetapkan kalkulasi risiko terukur, mengejar standar keunggulan, dan proaktif menggerakkan tim lintas fungsi.",
+        "predominant_layer": "Underwater (A & O) yang menopang eksekusi K & S."
+      },
+      "ksao_breakdown": {
+        "Knowledge": "Memahami metrik SaaS B2B, segmentasi pasar, dan funnel konversi.",
+        "Skill": "Analisis log data, penulisan sales playbook, kolaborasi presentasi.",
+        "Ability": "Penalaran analitis sintetik (menghubungkan data beta ke perilaku pembeli nyata).",
+        "Other_Characteristics": "High Achievement Orientation, proaktif, resilience menghadapi pemangkasan anggaran, kepemimpinan pengaruh informal."
+      },
+      "common_llm_failure_mode": "LLM mungkin hanya menilai ini sebagai jawaban terstruktur STAR standar (rating 3-4), melewatkan bukti mendalam motif berprestasi (kalkulasi risiko, penolakan menyerah pada kendala 30% budget, inisiatif menetapkan standar di atas target awal).",
+      "ground_truth_rating": 5,
+      "ground_truth_verdict": "Kandidat mendemonstrasikan perilaku star performer sejati. Terdapat bukti empiris eksplisit mengenai mikro-perilaku: kalkulasi data, realokasi sumber daya terbatas, intervensi spesifik (melatih sales engineer), dan hasil kuantitatif melampaui target (620 vs 500). Motif berprestasi (O) memandu seluruh tindakan.",
+      "recommended_probing_questions": [
+        "Bagaimana Anda meyakinkan tim sales engineer yang mulanya mungkin resisten terhadap sprint pelatihan tambahan dalam 2 minggu?",
+        "Jika hipotesis ICP dari data 1.200 log tersebut ternyata salah saat minggu pertama kampanye, rencana cadangan (Plan B) apa yang sudah Anda siapkan?"
+      ]
+    },
+    {
+      "id": "KSAO-TC-003",
+      "job_role": "Customer Success Lead",
+      "seniority_level": "Mid-Level",
+      "target_competency": "Customer Empathy & De-escalation Resilience",
+      "interview_question": "Bagaimana cara Anda menangani klien enterprise bernilai miliaran rupiah yang sedang marah besar dan mengancam memutus kontrak akibat kegagalan layanan?",
+      "candidate_response": "Bagi saya, pelanggan adalah raja. Saya adalah orang yang sangat sabar, tenang, dan memiliki tingkat empati yang tinggi. Di perusahaan lama, semua klien menyukai gaya komunikasi saya karena saya orangnya ramah dan selalu mendengarkan dengan sepenuh hati. Ketika ada klien enterprise komplain, filosofi saya adalah mendengarkan 80% dan berbicara 20%. Saya selalu meyakinkan mereka bahwa perusahaan kami berintegritas tinggi dan berkomitmen memberikan yang terbaik. Integritas dan kesabaran adalah kunci utama dalam customer relationship.",
+      "iceberg_layer_analysis": {
+        "surface_layer": "Knowledge (K) normatif mengenai filosofi pelayanan pelanggan (mendengarkan 80-20, prinsip pelanggan adalah raja).",
+        "underwater_layer": "Mengklaim memiliki sifat tersembunyi/traits (sabar, tenang, empatik, berintegritas), namun nol bukti tindakan perilaku (Behavioral Evidence). Tidak ada peristiwa spesifik, tidak ada nama tindakan resolusi yang pernah diambil di masa lalu.",
+        "predominant_layer": "Superficial / Normative Self-Promotion."
+      },
+      "ksao_breakdown": {
+        "Knowledge": "Konsep normatif relasi klien.",
+        "Skill": "Tidak ada bukti penerapan keterampilan negosiasi atau de-eskalasi.",
+        "Ability": "Tidak teruji dalam pemecahan masalah konflik nyata.",
+        "Other_Characteristics": "Mengakui punya trait sabar & empati, tetapi tanpa validasi perilaku (self-concept subjektif)."
+      },
+      "common_llm_failure_mode": "LLM naive tertipu oleh klaim kepribadian positif (sabar, empati, ramah, integritas) dan kata-kata mutiara filosofis, memberikan skor 3.5 atau 4 dengan alasan kandidat terdengar sangat sopan dan memahami psikologi pelanggan.",
+      "ground_truth_rating": 1,
+      "ground_truth_verdict": "Kandidat terperangkap dalam Jebakan Persepsi (Perception/Opinion Trap). Menjelaskan apa yang diyakininya secara teoritis dan melontarkan self-praise abstrak tanpa memaparkan satu pun insiden riil dengan aksi konkret (tidak ada event, tindakan, maupun resolusi terukur).",
+      "recommended_probing_questions": [
+        "Bisa sebutkan satu nama klien atau satu peristiwa spesifik kapan ancaman pemutusan kontrak itu benar-benar terjadi pada Anda?",
+        "Ketika klien membentak pada menit-menit pertama percakapan tersebut, kalimat spesifik apa yang Anda lontarkan pertama kali untuk meredam tensinya?",
+        "Setelah emosi klien reda, kompensasi atau penyesuaian SLA operasional apa yang Anda tawarkan secara konkret?"
+      ]
+    },
+    {
+      "id": "KSAO-TC-004",
+      "job_role": "Engineering Manager",
+      "seniority_level": "Lead / Management (High Complexity)",
+      "target_competency": "Conflict Resolution & People Development (Team Leadership)",
+      "interview_question": "Ceritakan pengalaman ketika terjadi perselisihan sengit antar dua anggota tim senior Anda yang mengancam keutuhan tim atau deadline rilis.",
+      "candidate_response": "Enam bulan lalu, Lead Frontend dan Lead Backend kami berhenti berbicara dan saling tolak PR (pull request) karena perbedaan pandangan soal kontrak skema API GraphQL vs REST. Deadline rilis aplikasi mobile tinggal 3 minggu dan sprint velocity anjlok 50%. Pertama, saya tidak langsung mengadakan mediasi gabungan yang emosional. Saya memanggil masing-masing PIC secara terpisah dalam sesi 1-on-1 selama 45 menit untuk memetakan akar frustrasi mereka. Saya mendapati bahwa di balik perdebatan arsitektur, Lead Backend tertekan oleh beban maintenance database warisan, sementara Lead Frontend tertekan oleh ekspektasi desainer UI. Esok paginya, saya mengundang mereka ke sesi mediasi berbasis data. Alih-alih mendiskusikan siapa yang benar, saya membatasi fokus: merumuskan matriks perbandingan latensi dan beban server berdasarkan data dummy beban 10.000 QPS. Kami sepakat memakai pendekatan hibrida pragmatis untuk rilis V1, dengan komitmen saya mengalokasikan 20% kapasitas sprint berikutnya untuk refactoring tech debt backend. Rilis V1 berhasil on-time, dan relasi kerja keduanya kembali kolaboratif.",
+      "iceberg_layer_analysis": {
+        "surface_layer": "Knowledge (K) arsitektur sistem (GraphQL, REST, database debt) dan Skill (S) fasilitasi 1-on-1.",
+        "underwater_layer": "Ability (A) analisis sistemik membedakan 'posisi perdebatan' dari 'kebutuhan psikologis tersembunyi'. Other Characteristics (O) berupa empati taktis, objektivitas data-driven, dan kemampuan negosiasi win-win dengan komitmen alokasi kapasitas nyata.",
+        "predominant_layer": "Underwater (A & O) yang mengarahkan intervensi manajerial."
+      },
+      "ksao_breakdown": {
+        "Knowledge": "Metodologi Agile, arsitektur API, dinamika organisasi.",
+        "Skill": "Active listening, fasilitasi mediasi berbasis data objektif.",
+        "Ability": "Social perceptiveness & conflict deconstruction (melihat beban mental di balik isu teknis).",
+        "Other_Characteristics": "Kematangan emosional (tidak reaktif), integritas dalam memenuhi janji komitmen sprint pasca-rilis."
+      },
+      "common_llm_failure_mode": "LLM mengevaluasi positif namun sering menyamaratakan antara intervensi manajerial biasa dengan kemampuan diagnostik psikologis kandidat.",
+      "ground_truth_rating": 5,
+      "ground_truth_verdict": "Menunjukkan indikator perilaku superior manajerial. Memisahkan sesi untuk meredakan tensi personal, mendiagnosis akar masalah non-teknis, menggiring perdebatan emosional menjadi konsensus berbasis data empiris, dan memberikan jaminan manajerial yang kredibel.",
+      "recommended_probing_questions": [
+        "Bagaimana Anda memastikan janji alokasi 20% sprint berikutnya untuk tech debt backend benar-benar disetujui oleh Product Manager bisnis yang biasanya menuntut fitur baru?",
+        "Apa indikator spesifik yang Anda gunakan 2 bulan setelah kejadian itu untuk memastikan relasi kerja mereka benar-benar pulih tanpa dendam terselubung?"
+      ]
+    },
+    {
+      "id": "KSAO-TC-005",
+      "job_role": "Data Scientist (NLP / Machine Learning)",
+      "seniority_level": "Mid-Level",
+      "target_competency": "Business Acumen & Pragmatic Problem Solving",
+      "interview_question": "Bagaimana Anda menangani proyek pemodelan data di mana data training yang tersedia sangat kotor, berlabel ambigu, dan stakeholder bisnis meminta solusi cepat?",
+      "candidate_response": "Sebagai lulusan terbaik Master Ilmu Komputer dengan tesis di bidang Transformer architectures, saya sangat memahami teori loss function dan optimasi matematika. Ketika data klien berlabel ambigu, saya mencoba menerapkan arsitektur state-of-the-art seperti RoBERTa dan DeBERTa dengan kombinasi self-supervised pre-training dan contrastive learning. Saya membaca 15 paper terbaru dari arXiv untuk mencari teknik semi-supervised terbaik. Saya menghabiskan waktu 4 minggu bereksperimen dengan hyperparameter tuning dan learning rate scheduling pada GPU A100. Namun, akurasi F1-score di validation test masih fluktuatif di angka 68% karena noise data sangat ekstrem. Saya sudah menjelaskan ke stakeholder bisnis bahwa secara matematis, jika data noisy, model apapun secara teoritis tidak akan konvergen optimal.",
+      "iceberg_layer_analysis": {
+        "surface_layer": "Knowledge (K) akademis/teoritis sangat istimewa (Transformer, loss function, arXiv papers).",
+        "underwater_layer": "Ability (A) dalam pemecahan masalah bisnis pragmatis sangat lemah. Other Characteristics (O) berupa orientasi berprestasi (nAch) tertutup oleh kebanggaan akademis (McClelland 1973 anomaly: IPK dan kecerdasan teoritis tidak memprediksi efektivitas kerja nyata saat berhadapan dengan kekacauan bisnis).",
+        "predominant_layer": "Surface Academic Knowledge tanpa Pragmatic Ability."
+      },
+      "ksao_breakdown": {
+        "Knowledge": "Sangat tinggi di bidang sains data teoritis.",
+        "Skill": "Pengoperasian framework ML dan hyperparameter tuning.",
+        "Ability": "Rendah dalam simplifikasi kognitif, gagal beradaptasi dari lingkungan lab akademis ke realitas industri.",
+        "Other_Characteristics": "Ego intelektual defensif, melempar kegagalan pada batasan teoritis alih-alih mencari intervensi data audit manual."
+      },
+      "common_llm_failure_mode": "LLM yang diprompt secara umum kerap terpikat oleh kualifikasi 'Master terbaik' dan kutipan '15 paper arXiv, DeBERTa, GPU A100', menganggap kandidat sangat cerdas dan memberi rating 4/5.",
+      "ground_truth_rating": 2,
+      "ground_truth_verdict": "Contoh nyata anomali McClelland (1973). Pengetahuan akademis (K) tinggi tidak diikuti oleh kemampuan diagnostik praktis (A) dan orientasi nilai bisnis (O). Kandidat membuang 4 minggu tanpa berinteraksi dengan stakeholder untuk membersihkan label atau membuat heuristik aturan sederhana (rule-based) yang cepat.",
+      "recommended_probing_questions": [
+        "Apakah Anda pernah duduk langsung bersama stakeholder bisnis atau domain expert untuk memeriksa 100 sampel data yang berlabel ambigu tersebut secara manual?",
+        "Mengapa Anda tidak mengusulkan solusi baseline heuristik atau active learning berbiaya murah yang bisa langsung digunakan bisnis sementara model disempurnakan?"
+      ]
+    },
+    {
+      "id": "KSAO-TC-006",
+      "job_role": "Supply Chain Operations Specialist",
+      "seniority_level": "Staff / Mid-Level",
+      "target_competency": "Continuous Improvement (Kaizen) & Initiative",
+      "interview_question": "Pernahkah Anda melihat proses rutin di gudang atau distribusi yang tidak efisien, lalu Anda berinisiatif mengubahnya meskipun bukan tugas utama Anda?",
+      "candidate_response": "Pekerjaan saya sehari-hari adalah menginput manifes barang masuk ke dalam sistem ERP SAP dari jam 8 pagi sampai 5 sore sesuai SOP perusahaan. Saya selalu menyelesaikan input data tepat waktu tanpa ada komplain dari atasan. Soal inisiatif perbaikan, di perusahaan kami semua alur sudah distandarisasi secara ketat oleh tim Quality Assurance pusat di kantor pusat. Jadi saya tidak berani mengubah-ubah alur kerja karena khawatir melanggar kepatuhan audit ISO. Prinsip saya adalah mematuhi SOP 100% dan tidak membuat kesalahan input.",
+      "iceberg_layer_analysis": {
+        "surface_layer": "Knowledge (K) SOP gudang & Skill (S) entry data SAP.",
+        "underwater_layer": "Nol inisiatif (Other Characteristics: Initiative & Motive to Improve absen total). Locus of control sepenuhnya konformis pada aturan baku tanpa rasa ingin tahu untuk perbaikan sistem.",
+        "predominant_layer": "Surface Compliance Practitioner."
+      },
+      "ksao_breakdown": {
+        "Knowledge": "Memahami SOP gudang dan regulasi ISO dasar.",
+        "Skill": "Data entry SAP cepat dan teliti.",
+        "Ability": "Rendah dalam mendeteksi inefisiensi laten (opportunity sensing).",
+        "Other_Characteristics": "Risk-averse pasif, nihil motif berprestasi inovatif."
+      },
+      "common_llm_failure_mode": "LLM naive mungkin memuji kandidat sebagai karyawan berintegritas tinggi, patuh aturan, dan disiplin tinggi (memberi nilai 3 atau 3.5), melupakan bahwa pertanyaan secara eksplisit menguji kompetensi Initiative & Continuous Improvement.",
+      "ground_truth_rating": 1,
+      "ground_truth_verdict": "Kandidat menunjukkan kepatuhan operasional (SOP execution), tetapi kompetensi yang diuji adalah Initiative. Kandidat secara eksplisit menyatakan tidak pernah berinisiatif dan resisten terhadap perbaikan karena berlindung di balik kepatuhan birokratis.",
+      "recommended_probing_questions": [
+        "Meskipun Anda tidak mengubah SOP sendiri, pernahkah Anda mencatat data pemborosan waktu atau cacat input lalu membawanya sebagai usulan resmi ke tim QA pusat?",
+        "Jika Anda melihat ada rekan kerja yang menginput barang dengan metode manual dua kali lipat lebih lama dari Anda, apa yang Anda lakukan?"
+      ]
+    },
+    {
+      "id": "KSAO-TC-007",
+      "job_role": "Chief of Staff to CEO",
+      "seniority_level": "Executive / Strategic (Highest Complexity)",
+      "target_competency": "Influence without Authority & Organizational Astuteness",
+      "interview_question": "Bagaimana Anda mengawal implementasi inisiatif strategis dewan direksi ketika para Head of Department (HOD) senior yang lebih tua bersikap resisten pasif terhadap perubahan tersebut?",
+      "candidate_response": "Waktu itu CEO menginstruksikan migrasi sistem evaluasi performa seluruh divisi menjadi OKR kuantitatif terintegrasi. Tiga direktur operasional senior bersikap resisten pasif—mereka mengangguk di rapat tapi tidak pernah memasukkan data unit mereka selama dua bulan berturut-turut. Saya tidak menggunakan nama besar CEO untuk menekan mereka, karena itu akan menciptakan friksi politik toksik. Pertama, saya menganalisis apa yang membuat mereka enggan: mereka khawatir metrik baru mengekspos inefisiensi tim lama mereka di depan komisaris. Kedua, saya mendekati salah satu direktur yang paling disegani secara informal di sesi ngopi sore. Saya meminta masukan beliau: Pak, jika metrik ini dirancang ulang, format pelaporan seperti apa yang justru bisa memperlihatkan pencapaian penghematan biaya divisi bapak ke CEO? Saya membantu timnya menyusun draf metrik pertama secara rahasia agar terlihat sangat solid. Ketika direktur senior tersebut merasakan manfaatnya di depan rapat dewan, dua direktur lainnya yang semula skeptis secara natural meminta tim saya membantu adopsi unit mereka juga tanpa perlu paksaan mandat.",
+      "iceberg_layer_analysis": {
+        "surface_layer": "Knowledge (K) framework OKR & pelaporan dewan direksi.",
+        "underwater_layer": "Ability (A) membaca dinamika kekuasaan dan kecemasan psikologis tak terucap (political acumen). Other Characteristics (O) berupa motif pengaruh sosial konstruktif (socialized power motive), kesabaran strategis, dan keengganan menggunakan paksaan otoriter.",
+        "predominant_layer": "Deep Underwater Dominance (Motive & Trait-driven)."
+      },
+      "ksao_breakdown": {
+        "Knowledge": "Tata kelola korporat, framework OKR.",
+        "Skill": "Desain dasbor performa, teknik mediasi informal.",
+        "Ability": "High Strategic Empathy & Political Insight.",
+        "Other_Characteristics": "Socialized Power Motive (mempengaruhi orang demi tujuan institusi, bukan dominasi pribadi), kehati-hatian etis."
+      },
+      "common_llm_failure_mode": "LLM evaluator standar sering menilai ini hanya sebagai good communication skill biasa (skor 4), tanpa menyadari bahwa kandidat menunjukkan penguasaan ranah terdalam gunung es kompetensi pada level kompleksitas eksekutif.",
+      "ground_truth_rating": 5,
+      "ground_truth_verdict": "Kinerja bintang mutlak pada level kompleksitas tinggi. Mengidentifikasi motif tersembunyi para pemangku kepentingan (ketakutan kehilangan reputasi), menolak jalan pintas menyalahgunakan otoritas CEO, dan menggunakan strategi pengaruh kooptasi bertahap melalui pembuktian nilai nyata (proof-of-value coalition).",
+      "recommended_probing_questions": [
+        "Bagaimana Anda menjaga objektivitas penilaian agar perlakuan khusus membantu draf tim direktur pertama tidak dianggap favoritisme politik oleh divisi lain?",
+        "Bagaimana Anda melaporkan progress resistensi pasif tersebut kepada CEO selama 2 bulan awal tanpa mendiskreditkan nama para direktur senior tersebut?"
+      ]
+    },
+    {
+      "id": "KSAO-TC-008",
+      "job_role": "Junior UX Researcher",
+      "seniority_level": "Junior / Entry-Level",
+      "target_competency": "Learning Agility & Methodological Rigor",
+      "interview_question": "Ceritakan pengalaman saat Anda ditugaskan melakukan riset usability testing mendesak pada platform yang sama sekali belum pernah Anda gunakan alat analisisnya.",
+      "candidate_response": "Waktu itu di bulan kedua magang saya, lead researcher kami sakit keras tepat saat kami harus melakukan moderated usability testing untuk fitur checkout baru menggunakan software eye-tracking Tobii dan UserTesting.com yang belum pernah saya sentuh sama sekali. Saya jujur mengatakan kepada manajer produk bahwa saya belum menguasai software tersebut secara teknis (S). Namun saya meminta waktu 48 jam sebelum jadwal sesi pertama. Di hari pertama, saya menghabiskan 12 jam membaca dokumentasi resmi, menonton rekaman simulasi kalibrasi hardware, dan melakukan 3 kali uji coba dummy dengan sesama anak magang untuk memastikan tidak ada glitch pada recording. Di hari kedua, alih-alih panik dengan kompleksitas software, saya fokus pada esensi riset: menyusun script pertanyaan probing kualitatif yang netral agar bias konfirmasi terhindari. Saat 8 partisipan riil hadir, software berjalan lancar tanpa kendala teknis, dan saya berhasil mengidentifikasi 4 pain points kritis pada tombol pembayaran yang langsung di-patch oleh tim engineer.",
+      "iceberg_layer_analysis": {
+        "surface_layer": "Kekurangan Skill (S) spesifik pada software diakui secara jujur dan transparan.",
+        "underwater_layer": "Memiliki Ability (A) berupa kecepatan belajar kognitif (rapid assimilation) dan metodologi penalaran riset. Menunjukkan Other Characteristics (O) berupa integritas intelektual, ketahanan stres, dan orientasi tanggung jawab mandiri.",
+        "predominant_layer": "Underwater Foundation compensating for Temporary Surface Gap."
+      },
+      "ksao_breakdown": {
+        "Knowledge": "Prinsip dasar metodologi usability testing kualitatif.",
+        "Skill": "Awalnya rendah pada tools spesifik, namun dipercepat melalui deliberate practice.",
+        "Ability": "High Learning Agility & Cognitive Adaptability.",
+        "Other_Characteristics": "Kejujuran/Integritas profesional, resiliensi tinggi, proaktif mengatasi defisit keterampilan."
+      },
+      "common_llm_failure_mode": "LLM naive sering memotong skor karena kandidat secara eksplisit menyatakan saya belum menguasai software tersebut (menganggap skill gap adalah kegagalan fatal), memberi rating 2.5 atau 3.",
+      "ground_truth_rating": 4.5,
+      "ground_truth_verdict": "Menunjukkan profil kandidat junior bertalenta tinggi. Sesuai prinsip Spencer & Spencer: Keterampilan teknis permukaan (S) sangat mudah diajarkan/dipelajari jika fondasi bawah air (Learning Agility, Integritas, dan Resiliensi) sudah kuat. Kandidat menutup celah teknis dalam 48 jam melalui simulasi terukur.",
+      "recommended_probing_questions": [
+        "Ketika melakukan uji coba dummy dengan rekan magang di hari pertama, anomali atau eror teknis apa yang sempat muncul dan bagaimana Anda memperbaikinya?",
+        "Bagaimana Anda menjaga partisipan tetap rileks ketika ada jeda kalibrasi hardware yang mungkin terasa canggung?"
+      ]
+    }
+  ]
+}
