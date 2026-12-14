@@ -16,6 +16,7 @@ Catatan belajar harian (*build in public*) untuk menerjemahkan materi kuliah **P
 | **Day 03 (06:00)** | 2026-12-13 | [Navigasi Wawancara BEI: Kerangka R-O-A-D & Troubleshooting Dinamika Percakapan](./days/day-03-am-navigasi-wawancara-road/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 | **Day 04 (06:00)** | 2026-12-14 | [BEI Assessor Playbook: 3 Pilar Standar Asesor, Matriks Larangan Simulasi, & Flight Checklist](./days/day-04-am-assessor-playbook-etika-dan-presisi/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 | **Day 04 (18:00)** | 2026-12-14 | [BEI Assessor Flight Simulator: Interactive Protocol Checker & Live Interview Guardrails](./days/day-04-pm-assessor-flight-simulator/README.md) | Behavioral Event Interview (BEI) | `Interactive HTML Simulator` |
+| **Day 05 (06:00)** | 2026-12-15 | [Anatomi Kinerja Bintang: Model Gunung Es Kompetensi, Dekonstruksi KSAO, & AI Evaluation Rubric](./days/day-05-am-model-gunung-es-dan-ksao/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 <!-- DAILY_LOG_END -->
 
 ---
