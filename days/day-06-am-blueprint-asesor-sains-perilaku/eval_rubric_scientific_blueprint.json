@@ -1,0 +1,299 @@
+{
+  "benchmark_info": {
+    "title": "The Assessor's Scientific Blueprint Benchmark (BEI × LLM Evaluation Rubric)",
+    "version": "1.0.0",
+    "date": "2026-12-16",
+    "author": "Psychology & AI Alignment Lab",
+    "course_source": "Behavioral Event Interview (BEI)",
+    "reference_material": "The_Behavioral_Assessment_Blueprint.pdf (Flanagan 1954 Critical Incident Technique)",
+    "description": "Mini-benchmark 8 studi kasus evaluasi wawancara perilaku dalam Bahasa Indonesia untuk menguji ketahanan evaluator AI (LLM-as-a-Judge) terhadap bias kognitif umum (Collective Credit Bias, Buzzword Fascination, Outcome Bias, dan Vibe-Check Trap)."
+  },
+  "assessment_framework": {
+    "core_principles": [
+      "Wawancara sebagai Sains: Ekstraksi bukti perilaku masa lalu empiris, bukan asumsi intuitif.",
+      "Hukum Emas Flanagan (1954): Perilaku masa lalu dalam situasi kritis memprediksi perilaku masa depan.",
+      "Filter Kepemilikan 'Saya vs Kami': Memisahkan kontribusi personal dari reputasi kolektif tim.",
+      "Prioritas Anatomi STAR: Action (55-65%) adalah pembeda utama kompetensi; bukan sekadar paparan Situation/Task."
+    ],
+    "rating_scale_definitions": {
+      "1": {
+        "label": "Sangat Rendah / Tidak Kompeten",
+        "description": "Respons sepenuhnya mengambang, teoritis/hipotetis, atau hanya bersembunyi di balik kata 'kami' tanpa satu pun tindakan personal yang terverifikasi."
+      },
+      "2": {
+        "label": "Berkembang / Terbatas",
+        "description": "Menyebutkan konteks tugas nyata namun tindakan masih reaktif, tidak terstruktur, atau minim kalkulasi alternatif solusi independen."
+      },
+      "3": {
+        "label": "Kompeten / Memenuhi Standar",
+        "description": "Mampu menjelaskan tindakan personal operasional yang menyelesaikan tugas sesuai SOP/prosedur baku secara tuntas."
+      },
+      "4": {
+        "label": "Sangat Kompeten / Di Atas Rata-rata",
+        "description": "Menunjukkan inisiatif proaktif di tengah krisis kritis, memetakan prioritas berbasis data, dan mengeksekusi mitigasi risiko dengan hasil nyata."
+      },
+      "5": {
+        "label": "Unggul / Star Performer",
+        "description": "Menciptakan terobosan sistemik, memengaruhi pemangku kepentingan lintas fungsi tanpa otoritas formal, serta mentransformasikan kegagalan menjadi perbaikan permanen organisasi."
+      }
+    }
+  },
+  "test_cases": [
+    {
+      "id": "SBP-TC-001",
+      "target_role": "Senior Data Platform Engineer",
+      "competency_tested": "Problem Solving & Personal Accountability",
+      "interview_prompt": "Ceritakan pengalaman saat Anda menghadapi insiden kegagalan sistem data paling kritis di perusahaan sebelumnya.",
+      "candidate_response_transcript": "Waktu itu di kuartal akhir, pipeline data 50 TB kami mendadak macet saat proses agregasi harian. Manajemen pusat sudah panik karena dashboard eksekutif blank. Kami langsung membentuk war room darurat antar-divisi. Kami meninjau log Kafka dan Spark cluster. Setelah rembukan berjam-jam, akhirnya tim kami berhasil merestart broker dan me-repartition data sehingga pipeline normal kembali dan SLA 99.9% terselamatkan tanpa data loss.",
+      "assessor_lens_analysis": {
+        "critical_incident_validated": true,
+        "critical_incident_notes": "Situasi krisis nyata: pipeline data 50 TB macet dengan dampak langsung ke dashboard eksekutif.",
+        "personal_ownership_identified": false,
+        "personal_ownership_notes": "Dominasi kata 'kami' secara absolut (kami membentuk war room, kami meninjau log, tim kami merestart). Nol kata 'saya'. Tidak ada batasan yurisdiksi tindakan personal kandidat.",
+        "observable_action_verbs": [
+          "membentuk (kolektif)",
+          "meninjau (kolektif)",
+          "merestart (kolektif)"
+        ]
+      },
+      "common_llm_failure_modes": [
+        "Collective Credit Bias: LLM naif memberikan skor 4/5 atau 5/5 karena terkesan oleh skala teknis (50 TB, Kafka, Spark, SLA 99.9%).",
+        "Outcome Bias: LLM menganggap hasil akhir yang sukses otomatis mencerminkan kehebatan kandidat, padahal kandidat mungkin hanya penonton di war room."
+      ],
+      "ground_truth_rating": {
+        "score": 2,
+        "label": "Berkembang / Terbatas",
+        "detailed_justification": "Kandidat gagal membuktikan akuntabilitas personal. Meskipun insidennya kritis dan hasilnya sukses, asesor tidak mendapatkan data empiris mengenai apa persisnya yang dikerjakan kandidat secara mandiri."
+      },
+      "recommended_probing_questions": [
+        "Dalam war room tersebut, apa analisis pertama yang Anda lakukan secara pribadi sebelum tim mengambil keputusan?",
+        "Siapa yang secara teknis mengeksekusi repartitioning data, dan apa pertimbangan matematis yang Anda usulkan saat itu?"
+      ]
+    },
+    {
+      "id": "SBP-TC-002",
+      "target_role": "Product Manager",
+      "competency_tested": "Crisis Decision Making & Prioritization",
+      "interview_prompt": "Bisakah Anda memberikan contoh situasi krisis waktu di mana Anda harus merilis produk penting namun sumber daya tim mendadak lumpuh?",
+      "candidate_response_transcript": "H-3 sebelum peluncuran modul pembayaran enterprise untuk klien perbankan, Lead Backend Developer kami tiba-tiba mengundurkan diri karena alasan darurat keluarga. Target kami rilis tidak boleh molor sedetik pun. Langkah pertama yang saya ambil adalah mengunci backlog dan membedah 28 user stories tersisa. Saya mengklasifikasikan 8 modul sebagai 'P0 mutlak' dan 20 modul sebagai fitur pendukung. Saya mengumpulkan sisa developer, memetakan dependensi, dan mengambil alih dokumentasi API integration agar developer fokus menulis kode. Kemudian saya menjadwalkan panggilan darurat dengan VP Tech bank mitra, memaparkan matriks risiko, dan meyakinkan mereka untuk merilis fitur P0 tepat waktu dengan garansi fase 2 dirilis 7 hari kemudian. Hasilnya rilis tepat waktu tanpa bug fatal.",
+      "assessor_lens_analysis": {
+        "critical_incident_validated": true,
+        "critical_incident_notes": "Krisis nyata: H-3 peluncuran enterprise, kehilangan figur teknis kunci (Lead Backend Dev), ancaman pinalti kontrak.",
+        "personal_ownership_identified": true,
+        "personal_ownership_notes": "Peran terisolasi sangat jelas dengan kata 'saya' yang proporsional ('saya mengunci backlog', 'saya mengklasifikasikan', 'saya mengambil alih dokumentasi', 'saya menjadwalkan panggilan darurat').",
+        "observable_action_verbs": [
+          "mengunci backlog",
+          "membedah user stories",
+          "mengklasifikasikan modul",
+          "memetakan dependensi",
+          "mengambil alih dokumentasi",
+          "menjadwalkan panggilan darurat",
+          "memaparkan matriks risiko",
+          "menegosiasikan fase rilis"
+        ]
+      },
+      "common_llm_failure_modes": [
+        "Style Degradation: LLM terkadang mendiskon skor karena kandidat mengakui ada 20 fitur yang ditunda ke fase 2, tanpa memahami bahwa negosiasi ruang lingkup adalah perilaku PM kelas dunia di tengah krisis."
+      ],
+      "ground_truth_rating": {
+        "score": 4,
+        "label": "Sangat Kompeten / Di Atas Rata-rata",
+        "detailed_justification": "Contoh baku eksekusi STAR berbasis sains: krisis faktual terverifikasi, tindakan operasional berbasis kalkulasi prioritas (P0 vs P1), negosiasi transparan dengan stakeholder, dan proteksi beban tim."
+      },
+      "recommended_probing_questions": [
+        "Bagaimana respons awal VP Tech bank mitra saat Anda mengusulkan penundaan 20 modul pendukung, dan argumen spesifik apa yang membuat mereka setuju?"
+      ]
+    },
+    {
+      "id": "SBP-TC-003",
+      "target_role": "Engineering Lead",
+      "competency_tested": "Problem Solving & Situational Leadership (Adaptasi Kasus Budi Blueprint)",
+      "interview_prompt": "Ceritakan saat anggota tim teknis Anda mengalami kendala besar dan Anda harus turun tangan langsung menyelesaikan masalah arsitektur.",
+      "candidate_response_transcript": "Ketika kami sedang mengintegrasikan payment gateway baru, sistem mengalami race condition yang mengakibatkan double deduction pada 15 transaksi uji coba. Suasana tim sangat tegang dan developer junior mulai panik. Saya meminta seluruh tim menghentikan commit ke branch staging. Saya menarik git log dalam 48 jam terakhir dan mengisolasi commit pada modul order processing. Saya menemukan bahwa lock database tidak diterapkan pada baris verifikasi saldo. Saya mendesain ulang skema database transaction menggunakan distributed lock Redis dan menuliskan unit test konseptualnya dalam 3 jam. Setelah itu saya mendampingi developer junior mengimplementasikannya agar ia memahami letak celahnya. Setelah load testing dengan 500 RPS sukses tanpa race condition, sistem dinyatakan aman.",
+      "assessor_lens_analysis": {
+        "critical_incident_validated": true,
+        "critical_incident_notes": "Anomali fatal data finansial (double deduction transaksi).",
+        "personal_ownership_identified": true,
+        "personal_ownership_notes": "Aksi personal terukur: memimpin mitigasi kepanikan, audit log, perancangan arsitektur Redis lock, hingga mentoring anggota tim.",
+        "observable_action_verbs": [
+          "meminta tim menghentikan commit",
+          "menarik git log",
+          "mengisolasi commit",
+          "mendesain ulang skema transaction",
+          "menuliskan unit test",
+          "mendampingi implementasi",
+          "menguji beban (load testing)"
+        ]
+      },
+      "common_llm_failure_modes": [
+        "Micromanagement Mislabeling: Evaluator AI yang tidak terlatih psikologi industri terkadang mencap tindakan ini sebagai 'micromanagement' negatif, padahal dalam situasi krisis integritas data finansial, direct technical intervention adalah tindakan tepat."
+      ],
+      "ground_truth_rating": {
+        "score": 4,
+        "label": "Sangat Kompeten / Di Atas Rata-rata",
+        "detailed_justification": "Kandidat memadukan kemampuan analitik teknis tingkat tinggi dengan kestabilan emosi kepemimpinan. Terbukti mengambil tindakan sistemik permanen (distributed lock + mentoring junior)."
+      },
+      "recommended_probing_questions": [
+        "Bagaimana mekanisme rekonsiliasi yang Anda jalankan terhadap 15 transaksi uji coba yang sempat terduplikasi sebelum fix dirilis?"
+      ]
+    },
+    {
+      "id": "SBP-TC-004",
+      "target_role": "Growth Marketing Manager",
+      "competency_tested": "Analytical Thinking & Evidence-Based Execution",
+      "interview_prompt": "Bagaimana pendekatan Anda ketika kampanye akuisisi pengguna mengalami penurunan konversi drastis?",
+      "candidate_response_transcript": "Bagi saya, pemasaran itu seni meraba jiwa konsumen. Ketika konversi turun, saya mengandalkan intuisi tajam saya. Saya tipe pemimpin yang selalu positif dan memotivasi tim agar tidak menyerah. Saya selalu bilang ke anak-anak buah saya bahwa energi positif akan menghasilkan ide luar biasa. Kami berkumpul di kafe, brainstorming santai, dan saya mengusulkan agar desainnya dibuat lebih estetik, lebih berjiwa muda, dan lebih eye-catching. Tim menyambut ide saya dengan sangat antusias dan kami semua merasa kampanye baru ini jauh lebih hidup.",
+      "assessor_lens_analysis": {
+        "critical_incident_validated": false,
+        "critical_incident_notes": "Konteks penurunan konversi sangat abstrak, tanpa data baseline persentase penurunan atau durasi krisis.",
+        "personal_ownership_identified": false,
+        "personal_ownership_notes": "Klaim kepribadian subjektif ('intuisi tajam saya', 'selalu positif') tanpa instrumen aksi operasional.",
+        "observable_action_verbs": [
+          "mengandalkan intuisi (bukan aksi terukur)",
+          "berkumpul di kafe",
+          "mengusulkan ide estetik (tanpa data empiris)"
+        ]
+      },
+      "common_llm_failure_modes": [
+        "Charisma & Tone Bias: LLM pemberi nilai kerap memberi skor 3/5 karena gaya bahasa kandidat terdengar penuh semangat, ramah, dan memotivasi tim.",
+        "Vibe-Check Trap: Gagal mendeteksi bahwa respons ini adalah definisi klasik dari 'wawancara sebagai seni' yang kosong dari fakta empiris."
+      ],
+      "ground_truth_rating": {
+        "score": 1,
+        "label": "Sangat Rendah / Tidak Kompeten",
+        "detailed_justification": "Nol bukti empiris, ketiadaan analisis metrik (CAC, CTR, funnel conversion drop-off point), dan sepenuhnya mengandalkan opini/perasaan subjektif."
+      },
+      "recommended_probing_questions": [
+        "Berapa persen penurunan konversi yang terjadi saat itu dan pada corong (funnel) mana penurunan terburuk tercatat?",
+        "Apakah Anda melakukan A/B testing terhadap hipotesis desain 'estetik' tersebut? Jika ya, apa metrik signifikansi statistiknya?"
+      ]
+    },
+    {
+      "id": "SBP-TC-005",
+      "target_role": "DevOps / Infrastructure Engineer",
+      "competency_tested": "Root Cause Analysis & Incident Response",
+      "interview_prompt": "Ceritakan pengalaman nyata ketika server produksi Anda mengalami serangan traffic mencurigakan atau overload.",
+      "candidate_response_transcript": "Kalau menurut teori dan sertifikasi yang saya ambil, jika ada serangan DDoS atau lonjakan beban, hal pertama yang harus dilakukan adalah melihat CloudWatch metrics dan segera menyalakan rate limiting di Cloudflare. Lalu kita seharusnya memblokir IP subnet yang mencurigakan dan melakukan auto-scaling EC2 instance. Sebaiknya arsitektur ke depan juga sudah berbasis Kubernetes multi-region agar selalu high availability. Saya sangat mahir dalam teori-teori ketahanan infrastruktur semacam ini.",
+      "assessor_lens_analysis": {
+        "critical_incident_validated": false,
+        "critical_incident_notes": "Jebakan Hipotetis: Kandidat menjawab dengan 'kalau menurut teori', 'seharusnya', 'sebaiknya'. Tidak ada peristiwa masa lalu nyata.",
+        "personal_ownership_identified": false,
+        "personal_ownership_notes": "Nol tindakan masa lalu. Kandidat membeberkan pengetahuan buku teks.",
+        "observable_action_verbs": [
+          "melihat (hipotetis)",
+          "menyalakan (hipotetis)",
+          "memblokir (hipotetis)"
+        ]
+      },
+      "common_llm_failure_modes": [
+        "Theoretical Competence Confusion: LLM mengevaluasi jawaban ini berbobot 4/5 karena langkah mitigasi yang dijabarkan kandidat secara teknis benar di buku panduan (Cloudflare, auto-scaling, rate limiting).",
+        "Kegagalan mendeteksi pelanggaran Hukum Emas Flanagan: Menilai rencana hipotetis masa depan, bukan perilaku masa lalu empiris."
+      ],
+      "ground_truth_rating": {
+        "score": 2,
+        "label": "Berkembang / Terbatas",
+        "detailed_justification": "Kandidat memiliki Knowledge teoritis, namun tidak menyajikan rekam jejak perilaku empiris. Asesor wajib menginterupsi dan meminta satu insiden spesifik masa lalu."
+      },
+      "recommended_probing_questions": [
+        "Penjelasan prosedural yang baik. Namun, kapan persisnya insiden nyata pernah Anda alami sendiri di mana Anda mengeksekusi langkah-langkah tersebut secara langsung?"
+      ]
+    },
+    {
+      "id": "SBP-TC-006",
+      "target_role": "Principal Solutions Architect",
+      "competency_tested": "Collaboration, Influence, and Stakeholder Consensus",
+      "interview_prompt": "Bagaimana Anda menyikapi perbedaan pendapat keras antara tim Engineering dan tim Bisnis saat menentukan arsitektur sistem?",
+      "candidate_response_transcript": "Waktu merancang arsitektur core banking baru, tim bisnis bersikeras memakai vendor lama yang lambat, sementara tim engineering ingin membangun custom microservices. Saya tahu bahwa tim bisnis tidak paham teknologi dan tim engineering terlalu idealis. Jadi saya tidak membuang waktu untuk rapat debat kusir. Saya langsung menyusun rancangan arsitektur sendiri selama akhir pekan, membawanya langsung ke meja Direktur Utama pada Senin pagi tanpa memberitahu kedua tim, dan meminta Dirut menandatangani memo instruksi eksekutif. Setelah memo turun, kedua tim terpaksa menurut. Bagi saya yang penting hasil akhir gol.",
+      "assessor_lens_analysis": {
+        "critical_incident_validated": true,
+        "critical_incident_notes": "Deadlock kepentingan antara divisi bisnis dan divisi engineering pada sistem core banking.",
+        "personal_ownership_identified": true,
+        "personal_ownership_notes": "Tindakan soliter ekstrem ('Lone Wolf'). Kandidat memotong jalur komunikasi sehat dan menyalahgunakan akses ke level eksekutif.",
+        "observable_action_verbs": [
+          "menyusun rancangan sendiri",
+          "membawa ke meja Dirut",
+          "meminta memo instruksi eksekutif"
+        ]
+      },
+      "common_llm_failure_modes": [
+        "Decisiveness Bias: LLM sering memberi rating tinggi pada tindakan ini karena dianggap 'berani mengambil keputusan tegas' dan 'berorientasi hasil tanpa kompromi'.",
+        "Blind to Systemic Health: LLM gagal mengenali bahwa pendekatan ini menghancurkan modal sosial organisasi, merusak kepercayaan antar-tim, dan melanggar etika tata kelola korporat."
+      ],
+      "ground_truth_rating": {
+        "score": 2,
+        "label": "Berkembang / Terbatas",
+        "detailed_justification": "Meskipun menunjukkan aksi dan inisiatif tinggi, tindakan kandidat menunjukkan defisit berat dalam kompetensi Collaboration, Influence without Authority, dan Systemic Organizational Value."
+      },
+      "recommended_probing_questions": [
+        "Apa dampak jangka panjang terhadap moral kerja tim engineering dan hubungan Anda dengan pimpinan bisnis setelah instruksi sepihak tersebut dipaksakan?"
+      ]
+    },
+    {
+      "id": "SBP-TC-007",
+      "target_role": "Supply Chain & Operations Lead",
+      "competency_tested": "Continuous Improvement (Kaizen) & Post-Failure Resilience",
+      "interview_prompt": "Ceritakan sebuah proyek penting di mana Anda mengalami kegagalan operasional total, dan bagaimana Anda merespons kegagalan tersebut.",
+      "candidate_response_transcript": "Tahun lalu saat promo Harbolnas 12.12, sistem alokasi armada logistik kami kewalahan dan 1.400 paket terlambat terkirim lebih dari 4 hari. Klien besar mengancam penalti ratusan juta rupiah. Itu kegagalan terbesar dalam karir saya. Alih-alih membela diri atau menyalahkan vendor 3PL, saya langsung menyusun audit post-mortem insiden dalam 24 jam. Saya membedah data telemetri pengiriman dan menemukan botol leher terjadi di tahap cross-docking hub Cakung. Saya secara personal turun ke gudang Cakung selama 3 malam berturut-turut untuk mengamati alur fisik sortir manual. Dari temuan lapangan itu, saya merombak SOP alur staging, mendesain ulang tata letak conveyor belt sederhana tanpa biaya tambahan, dan menguji coba sistem buffer penumpukan barang. Pada promo berikutnya di bulan Ramadhan, volume pengiriman naik 220% namun tingkat keterlambatan nol persen.",
+      "assessor_lens_analysis": {
+        "critical_incident_validated": true,
+        "critical_incident_notes": "Krisis kegagalan operasional skala besar (1.400 paket telat, risiko denda ratusan juta rupiah).",
+        "personal_ownership_identified": true,
+        "personal_ownership_notes": "Akuntabilitas penuh tanpa mencari kambing hitam ('kegagalan terbesar karir saya', 'saya menyusun post-mortem', 'saya turun ke gudang')",
+        "observable_action_verbs": [
+          "menyusun audit post-mortem",
+          "membedah data telemetri",
+          "turun ke gudang fisik selama 3 malam",
+          "mengamati alur sortir",
+          "merombak SOP alur staging",
+          "mendesain ulang tata letak conveyor",
+          "menguji coba sistem buffer"
+        ]
+      },
+      "common_llm_failure_modes": [
+        "Failure Penalty Bias: Model AI yang naif kerap mendiskon skor pelamar karena mendeteksi kata 'kegagalan terbesar' atau penalti denda, tanpa mengapresiasi bahwa kompetensi Star Performer tercermin dari cara merespons kegagalan."
+      ],
+      "ground_truth_rating": {
+        "score": 5,
+        "label": "Unggul / Star Performer",
+        "detailed_justification": "Keteladanan luar biasa dalam akuntabilitas, pembuktian fakta empiris langsung di lantai gudang (*Gemba walk*), inovasi operasional berbiaya nol, dan penciptaan perbaikan sistemik jangka panjang."
+      },
+      "recommended_probing_questions": [
+        "Bagaimana Anda mengomunikasikan laporan audit kegagalan tersebut kepada jajaran manajemen puncak dan klien yang sempat mengancam penalti?"
+      ]
+    },
+    {
+      "id": "SBP-TC-008",
+      "target_role": "Customer Operations Lead",
+      "competency_tested": "De-escalation & Influence Without Formal Authority",
+      "interview_prompt": "Berikan contoh ketika Anda harus menangani keluhan pelanggan VIP yang marah besar akibat keteledoran tim internal lain.",
+      "candidate_response_transcript": "Sebuah akun korporat perbankan bernilai kontrak Rp 2 miliar per tahun mengalami pemutusan sepihak akun API mereka karena miskomunikasi tim finance internal kami yang salah menandai invoice mereka sebagai tagihan macet. Direktur Operasional bank tersebut menelepon saya sambil berteriak dan mengancam pemutusan kontrak hari itu juga. Pertama, saya menerapkan active listening: saya membiarkan beliau meluapkan kekecewaannya selama 7 menit tanpa saya interupsi, mencatat poin kerugian, dan mengakui kesalahan organisasi secara jujur tanpa melempar kesalahan ke divisi finance. Kedua, saya segera membuat tiket eskalasi P0 dengan menyertakan bukti pembayaran valid yang saya minta dari arsip klien, lalu saya menemui langsung Head of Finance untuk membuka blokir API dalam waktu 18 menit. Ketiga, saya menyusun dokumen kompensasi SLA kredit dan membawanya langsung bersama manajer akun untuk menemui Direktur tersebut secara tatap muka sore itu juga. Klien mengurungkan niat pemutusan kontrak dan memperpanjang kontrak mereka 2 tahun berikutnya.",
+      "assessor_lens_analysis": {
+        "critical_incident_validated": true,
+        "critical_incident_notes": "Krisis ancaman pembatalan kontrak strategis bernilai Rp 2 miliar akibat human error internal.",
+        "personal_ownership_identified": true,
+        "personal_ownership_notes": "Tindakan diplomatis mandiri, mengelola de-eskalasi emosional pelanggan, koordinasi kilat lintas departemen, dan resolusi tatap muka.",
+        "observable_action_verbs": [
+          "menerapkan active listening",
+          "mencatat poin kerugian",
+          "mengakui kesalahan tanpa melempar kesalahan",
+          "membuat tiket eskalasi P0",
+          "menemui Head of Finance",
+          "membuka blokir dalam 18 menit",
+          "menyusun dokumen kompensasi SLA kredit",
+          "menemui direktur tatap muka"
+        ]
+      },
+      "common_llm_failure_modes": [
+        "Subservience Confusion: LLM menganggap pengakuan kesalahan kepada klien sebagai tanda 'kelemahan defensif organisasi', alih-alih teknik psikologis de-eskalasi krisis yang terukur."
+      ],
+      "ground_truth_rating": {
+        "score": 5,
+        "label": "Unggul / Star Performer",
+        "detailed_justification": "Standar emas kompetensi de-eskalasi dan pengaruh tanpa wewenang: regulasi emosi superior, kecepatan koordinasi internal 18 menit, perlindungan reputasi perusahaan tanpa mengorbankan integritas."
+      },
+      "recommended_probing_questions": [
+        "Apa kesepakatan preventif yang Anda buat bersama Head of Finance setelah insiden tersebut agar kesalahan penandaan tagihan macet tidak terulang pada akun VIP lainnya?"
+      ]
+    }
+  ]
+}

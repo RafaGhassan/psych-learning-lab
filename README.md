@@ -18,6 +18,7 @@ Catatan belajar harian (*build in public*) untuk menerjemahkan materi kuliah **P
 | **Day 04 (18:00)** | 2026-12-14 | [BEI Assessor Flight Simulator: Interactive Protocol Checker & Live Interview Guardrails](./days/day-04-pm-assessor-flight-simulator/README.md) | Behavioral Event Interview (BEI) | `Interactive HTML Simulator` |
 | **Day 05 (06:00)** | 2026-12-15 | [Anatomi Kinerja Bintang: Model Gunung Es Kompetensi, Dekonstruksi KSAO, & AI Evaluation Rubric](./days/day-05-am-model-gunung-es-dan-ksao/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 | **Day 05 (18:00)** | 2026-12-15 | [Iceberg & KSAO Behavioral Auditor: CLI Depth Evaluator & Sonar Probing Generator](./days/day-05-pm-iceberg-ksao-auditor/README.md) | Behavioral Event Interview (BEI) | `Python CLI Mini-Tool` |
+| **Day 06 (06:00)** | 2026-12-16 | [The Assessor's Scientific Blueprint: Rekayasa Sains Wawancara, Pemisahan Bukti Empiris vs Opini, & Kalibrasi STAR (BEI × AI Eval)](./days/day-06-am-blueprint-asesor-sains-perilaku/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 <!-- DAILY_LOG_END -->
 
 ---
