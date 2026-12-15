@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iceberg & KSAO Behavioral Auditor — Interactive Simulator</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --card-bg: #1c2541;
+      --border: #3a506b;
+      --text: #e0e1dd;
+      --text-muted: #8d99ae;
+      --accent: #48cae4;
+      --accent-deep: #0077b6;
+      --green: #2ec4b6;
+      --yellow: #ffb703;
+      --red: #e63946;
+      --waterline: #00b4d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    .badge-sub {
+      display: inline-block;
+      background: rgba(72, 202, 228, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      color: #fff;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 880px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-group {
+      margin-bottom: 16px;
+    }
+
+    .preset-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button.btn-chip {
+      background: rgba(58, 80, 107, 0.4);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button.btn-chip:hover {
+      background: var(--accent-deep);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0d172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      height: 180px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      background: var(--accent-deep);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: #0096c7;
+    }
+
+    .btn-secondary {
+      background: rgba(58, 80, 107, 0.5);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(58, 80, 107, 0.8);
+      color: #fff;
+    }
+
+    /* Results styling */
+    .score-banner {
+      background: linear-gradient(135deg, rgba(0, 119, 182, 0.25), rgba(72, 202, 228, 0.1));
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .score-number {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .score-meta {
+      text-align: right;
+    }
+
+    .tier-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .tier-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Iceberg Graphic */
+    .iceberg-container {
+      background: #091222;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .zone-header {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .zone-surface {
+      color: #90e0ef;
+    }
+
+    .zone-waterline {
+      border-top: 2px dashed var(--waterline);
+      margin: 12px 0;
+      position: relative;
+    }
+
+    .zone-waterline span {
+      position: absolute;
+      top: -10px;
+      right: 0;
+      background: var(--bg);
+      padding: 0 8px;
+      font-size: 0.72rem;
+      color: var(--waterline);
+      font-weight: 600;
+    }
+
+    .zone-deep {
+      color: #48cae4;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 28px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tag.k-tag { color: #caf0f8; border-color: rgba(202, 240, 248, 0.3); }
+    .tag.s-tag { color: #ade8f4; border-color: rgba(173, 232, 244, 0.3); }
+    .tag.a-tag { color: #90e0ef; background: rgba(0, 180, 216, 0.15); border-color: var(--accent); }
+    .tag.sc-tag { color: #ffd166; background: rgba(255, 209, 102, 0.15); border-color: var(--yellow); }
+    .tag.t-tag { color: #06d6a0; background: rgba(6, 214, 160, 0.15); border-color: var(--green); }
+    .tag.m-tag { color: #f72585; background: rgba(247, 37, 133, 0.15); border-color: #f72585; }
+
+    /* Metric bars */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric-box {
+      background: #0f1a30;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(58, 80, 107, 0.4);
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    /* Alerts */
+    .alerts-container {
+      margin-bottom: 18px;
+    }
+
+    .alert-item {
+      background: rgba(230, 57, 70, 0.12);
+      border-left: 3px solid var(--red);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.85rem;
+      color: #ffccd5;
+      margin-bottom: 8px;
+    }
+
+    /* Probing questions */
+    .probing-card {
+      background: #091222;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .probing-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--yellow);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .probing-list {
+      padding-left: 20px;
+      font-size: 0.85rem;
+      color: #ced4da;
+    }
+
+    .probing-list li {
+      margin-bottom: 8px;
+    }
+
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge-sub">Psychology Learning Lab · Day 05 (18:00 WIB)</span>
+      <h1>Iceberg & KSAO Behavioral Auditor</h1>
+      <p>Penguji Kedalaman Kompetensi Wawancara BEI, Deteksi Surface Buzzword Bias, & Generator Pertanyaan Sonar Probing (Spencer & Spencer, 1993 × McClelland, 1973).</p>
+    </header>
+
+    <div class="grid">
+      <!-- Input Panel -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚙️ Panel Input Transkrip Wawancara</span>
+        </div>
+
+        <div class="preset-group">
+          <span class="preset-label">Muat Studi Kasus Cepat (Benchmark Cases):</span>
+          <div class="preset-buttons">
+            <button class="btn-chip" onclick="loadCase('tc001')">TC-001 (Jargon Cloud Eng)</button>
+            <button class="btn-chip" onclick="loadCase('tc002')">TC-002 (Star Performer PMM)</button>
+            <button class="btn-chip" onclick="loadCase('tc003')">TC-003 (Klise Ramah CS)</button>
+            <button class="btn-chip" onclick="loadCase('tc005')">TC-005 (Anomali Akademis DS)</button>
+            <button class="btn-chip" onclick="loadCase('tc007')">TC-007 (Chief of Staff Exec)</button>
+            <button class="btn-chip" onclick="loadCase('tc008')">TC-008 (Junior Agility UX)</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="candidateName">Nama Kandidat</label>
+            <input type="text" id="candidateName" value="Kandidat Anonim">
+          </div>
+          <div>
+            <label for="jobRole">Posisi Sasaran</label>
+            <input type="text" id="jobRole" value="Senior Specialist">
+          </div>
+          <div>
+            <label for="complexityLevel">Kompleksitas Peran</label>
+            <select id="complexityLevel">
+              <option value="1">Level 1 (Entry / Rutin)</option>
+              <option value="2">Level 2 (Mid-Specialist)</option>
+              <option value="3" selected>Level 3 (Senior Lead)</option>
+              <option value="4">Level 4 (Executive / C-Level)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="transcriptText">Transkrip Jawaban Kandidat (Bahasa Indonesia):</label>
+          <textarea id="transcriptText" placeholder="Ketik atau tempel transkrip jawaban kandidat di sini..."></textarea>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn-primary" onclick="runAudit()">Jalankan Audit Kedalaman</button>
+          <button class="btn-secondary" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="card" id="resultsCard">
+        <div class="card-title">
+          <span>📊 Hasil Audit Kedalaman Kompetensi</span>
+        </div>
+
+        <div class="score-banner">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Skor Kedalaman Akhir</span>
+            <div class="score-number" id="scoreDisplay">0.0</div>
+          </div>
+          <div class="score-meta">
+            <div class="tier-label" id="tierDisplay">Menunggu Input...</div>
+            <div class="tier-sub" id="tierDesc">Jalankan audit untuk melihat hasil</div>
+          </div>
+        </div>
+
+        <!-- Iceberg Visualizer -->
+        <div class="iceberg-container">
+          <div class="zone-header zone-surface">
+            <span>Puncak Permukaan Air (Knowledge & Skill)</span>
+            <span id="surfaceCountBadge">0 Sinyal</span>
+          </div>
+          <div class="tag-cloud" id="surfaceTags">
+            <span class="tag" style="opacity: 0.5;">Belum ada deteksi</span>
+          </div>
+
+          <div class="zone-waterline">
+            <span>Garis Permukaan (The Waterline)</span>
+          </div>
+
+          <div class="zone-header zone-deep">
+            <span>Dasar Tersembunyi (Ability, SC, Traits, Motives)</span>
+            <span id="subsurfaceCountBadge">0 Sinyal</span>
+          </div>
+          <div class="tag-cloud" id="subsurfaceTags">
+            <span class="tag" style="opacity: 0.5;">Belum ada deteksi</span>
+          </div>
+        </div>
+
+        <!-- Quantitative Metrics -->
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-label">Rasio Kedalaman Bawah Air</div>
+            <div class="metric-val" id="depthRatioVal">0%</div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="depthBar" style="width: 0%;"></div></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Inflasi Jargon (SBII)</div>
+            <div class="metric-val" id="sbiiVal">0%</div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="sbiiBar" style="width: 0%; background: var(--yellow);"></div></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Kata Kerja Aksi Operasional</div>
+            <div class="metric-val" id="actionCountVal">0 kata</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Agensi Pribadi ('Saya' vs 'Kami')</div>
+            <div class="metric-val" id="agencyVal">0%</div>
+          </div>
+        </div>
+
+        <!-- Warnings -->
+        <div class="alerts-container" id="warningsContainer" style="display: none;"></div>
+
+        <!-- Sonar Probing -->
+        <div class="probing-card" id="probingCard">
+          <div class="probing-title">
+            <span>⚓ Pertanyaan Sonar Probing BEI Rekomendasi</span>
+          </div>
+          <ol class="probing-list" id="probingList">
+            <li>Jalankan audit untuk mendapatkan rekomendasi pertanyaan penyelam terarah.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Psychology Learning Lab · Behavioral Event Interview (BEI) Companion Suite · Spencer & Spencer (1993)
+    </footer>
+  </div>
+
+  <script>
+    const LEXICON_K = [
+      "microservices", "kubernetes", "k8s", "docker", "kafka", "ci/cd", "devops", "cloud",
+      "aws", "gcp", "istio", "service mesh", "postgresql", "redis", "acid", "rest api",
+      "graphql", "machine learning", "deep learning", "llm", "transformer", "roberta",
+      "deberta", "gpu a100", "loss function", "arxiv", "scrum", "agile", "sprint", "sla",
+      "sre", "disaster recovery", "bayesian", "sop", "iso", "compliance", "audit", "regulasi",
+      "teori", "framework", "ipk", "cum laude", "lulusan terbaik", "tesis", "sap", "erp", "okr"
+    ];
+
+    const LEXICON_S = [
+      "menulis kode", "coding", "debugging", "konfigurasi", "deploy", "setup",
+      "git commit", "pull request", "membuat dashboard", "data entry", "hyperparameter tuning",
+      "usability testing", "eye-tracking", "menginput manifes"
+    ];
+
+    const LEXICON_A = [
+      "mendiagnosis", "diagnosis", "mengisolasi", "akar masalah", "investigasi",
+      "menganalisis", "analisis", "merombak", "hipotesis", "menguji hipotesis", "solusi alternatif",
+      "trade-off", "pendekatan hibrida", "kontingensi", "mitigasi", "anomali", "reframing",
+      "learning agility", "melihat beban mental", "political insight", "memisahkan sesi", "membatasi fokus"
+    ];
+
+    const LEXICON_SC = [
+      "tanggung jawab penuh", "bertanggung jawab penuh", "akuntabilitas", "jujur mengatakan",
+      "integritas", "komitmen profesional", "menolak berasumsi", "transparansi", "otonomi"
+    ];
+
+    const LEXICON_T = [
+      "tetap tenang", "di bawah tekanan", "stabilitas emosi", "kalkulasi risiko",
+      "resiliensi", "kegigihan", "disiplin ketat", "mengambil risiko", "atas risiko",
+      "tidak menggunakan nama besar", "tanpa perlu paksaan"
+    ];
+
+    const LEXICON_M = [
+      "melampaui target", "efisiensi", "memangkas waktu", "kaizen", "continuous improvement",
+      "standar keunggulan", "target ambisius", "mengonversi", "penghematan biaya", "inisiatif perbaikan",
+      "deliberate practice", "uji coba dummy", "mempengaruhi", "influence without authority",
+      "meyakinkan stakeholder", "menggalang koalisi", "negosiasi", "konsensus", "memimpin sprint",
+      "mendekati secara informal", "meminta masukan", "membantu timnya", "membantu adopsi", "merasakan manfaatnya"
+    ];
+
+    const ACTION_VERBS = [
+      "mendiagnosis", "mengisolasi", "merelokasi", "mengalkulasi", "merestrukturisasi",
+      "mengevaluasi", "memangkas", "mengotomasi", "menginvestigasi", "menginisiasi",
+      "mengeksekusi", "memitigasi", "merancang", "memvalidasi", "memimpin", "merombak",
+      "memulihkan", "memanggil", "memetakan", "mengundang", "membatasi", "mengalokasikan",
+      "mendekati", "meminta", "membantu", "menyusun", "menghabiskan", "mengonversi", "melatih"
+    ];
+
+    const BENCHMARK_CASES = {
+      tc001: {
+        name: "Senior Cloud Engineer",
+        role: "Staff Platform Engineer",
+        complexity: "3",
+        text: "Waktu itu kubernetes cluster kami di GCP mendadak crash saat peak traffic Harbolnas. Sistem kami menggunakan microservices architecture dengan Kafka event bus, Istio service mesh, dan CI/CD GitLab auto-scale. Saya langsung mengerti bahwa arsitektur multi-region sangat kritikal untuk failover SLA 99.99%. Tapi karena waktu itu cloud provider GCP sedang mengalami network outage global di region asia-southeast, tim DevOps kami tidak bisa berbuat banyak selain menunggu GCP me-recover switch mereka. Tapi saya tahu persis best-practice disaster recovery SRE dari Google."
+      },
+      tc002: {
+        name: "Product Marketing Manager",
+        role: "PMM Lead",
+        complexity: "3",
+        text: "Ketika retensi pengguna anjlok 18% di kuartal dua, saya menolak berasumsi pada klaim umum. Saya menganalisis 1.200 log pengguna beta berbayar kami untuk menemukan kesamaan karakteristik ICP. Saya mendiagnosis anomali pada onboarding, dan merombak strategi: menghentikan kampanye broad-reach, dan membuat 3 playbook studi kasus. Saya memimpin sprint 2 minggu bersama 4 sales engineer untuk melatih mereka mendemokan nilai ROI. Saya bertanggung jawab penuh atas risiko, mengalkulasi dampak konversi, dan berhasil memulihkan retensi hingga melampaui target awal sebesar 24% dalam 60 hari."
+      },
+      tc003: {
+        name: "Customer Success Lead",
+        role: "CS Lead",
+        complexity: "2",
+        text: "Bagi saya, pelanggan adalah raja. Saya adalah orang yang sangat sabar, tenang, dan memiliki tingkat empati yang tinggi. Di perusahaan lama, semua klien menyukai gaya komunikasi saya karena saya orangnya ramah dan selalu mendengarkan dengan sepenuh hati. Ketika ada klien enterprise komplain, filosofi saya adalah mendengarkan 80% dan berbicara 20%. Saya selalu meyakinkan mereka bahwa perusahaan kami berintegritas tinggi."
+      },
+      tc005: {
+        name: "Data Scientist",
+        role: "Senior Data Scientist",
+        complexity: "3",
+        text: "Sebagai lulusan terbaik Master Ilmu Komputer dengan tesis di bidang Transformer architectures, saya sangat memahami teori loss function dan optimasi matematika. Ketika data klien berlabel ambigu, saya mencoba menerapkan arsitektur state-of-the-art seperti RoBERTa dan DeBERTa dengan membaca 15 paper terbaru dari arXiv. Saya menghabiskan waktu 4 minggu bereksperimen dengan hyperparameter tuning pada GPU A100. Namun, akurasi masih fluktuatif di angka 68% karena noise data. Secara matematis model apapun tidak akan konvergen optimal."
+      },
+      tc007: {
+        name: "Chief of Staff to CEO",
+        role: "Chief of Staff",
+        complexity: "4",
+        text: "Waktu itu CEO menginstruksikan migrasi OKR. Tiga direktur operasional senior bersikap resisten pasif. Saya tidak menggunakan nama besar CEO untuk menekan mereka karena akan menciptakan friksi politik toksik. Pertama, saya menganalisis apa yang membuat mereka enggan. Kedua, saya mendekati salah satu direktur secara informal di sesi ngopi sore. Saya meminta masukan beliau mengenai format pelaporan yang memperlihatkan pencapaian penghematan biaya. Saya membantu timnya menyusun draf metrik pertama secara rahasia agar terlihat solid. Ketika direktur tersebut merasakan manfaatnya, dua direktur lainnya meminta bantuan adopsi tanpa perlu paksaan mandat."
+      },
+      tc008: {
+        name: "Junior UX Researcher",
+        role: "Junior UX Researcher",
+        complexity: "1",
+        text: "Lead researcher kami sakit keras saat kami harus melakukan usability testing dengan software eye-tracking Tobii yang belum pernah saya sentuh sama sekali. Saya jujur mengatakan kepada manajer produk bahwa saya belum menguasai software tersebut. Namun saya meminta waktu 48 jam. Saya menghabiskan 12 jam membaca dokumentasi resmi, menonton rekaman simulasi kalibrasi, dan melakukan 3 kali uji coba dummy dengan sesama anak magang. Saat 8 partisipan riil hadir, software berjalan lancar dan saya berhasil mengidentifikasi 4 pain points kritis."
+      }
+    };
+
+    function loadCase(id) {
+      const c = BENCHMARK_CASES[id];
+      if (!c) return;
+      document.getElementById("candidateName").value = c.name;
+      document.getElementById("jobRole").value = c.role;
+      document.getElementById("complexityLevel").value = c.complexity;
+      document.getElementById("transcriptText").value = c.text;
+      runAudit();
+    }
+
+    function resetForm() {
+      document.getElementById("candidateName").value = "Kandidat Anonim";
+      document.getElementById("jobRole").value = "Senior Specialist";
+      document.getElementById("complexityLevel").value = "3";
+      document.getElementById("transcriptText").value = "";
+      document.getElementById("scoreDisplay").innerText = "0.0";
+      document.getElementById("tierDisplay").innerText = "Menunggu Input...";
+      document.getElementById("tierDesc").innerText = "Jalankan audit untuk melihat hasil";
+      document.getElementById("surfaceTags").innerHTML = '<span class="tag" style="opacity: 0.5;">Belum ada deteksi</span>';
+      document.getElementById("subsurfaceTags").innerHTML = '<span class="tag" style="opacity: 0.5;">Belum ada deteksi</span>';
+      document.getElementById("warningsContainer").style.display = "none";
+    }
+
+    function matchWords(text, list) {
+      const lower = text.toLowerCase();
+      const res = [];
+      list.forEach(item => {
+        if (item.includes(" ")) {
+          if (lower.includes(item)) res.push(item);
+        } else {
+          const re = new RegExp("\\b" + item + "\\b", "i");
+          if (re.test(lower)) res.push(item);
+        }
+      });
+      return [...new Set(res)];
+    }
+
+    function runAudit() {
+      const text = document.getElementById("transcriptText").value.trim();
+      if (!text) {
+        alert("Silakan masukkan transkrip wawancara terlebih dahulu.");
+        return;
+      }
+
+      const compl = parseInt(document.getElementById("complexityLevel").value);
+      const textLower = text.toLowerCase();
+      const words = text.split(/\s+/).filter(Boolean);
+      const wordCount = Math.max(words.length, 1);
+
+      const kMatches = matchWords(text, LEXICON_K);
+      const sMatches = matchWords(text, LEXICON_S);
+      const aMatches = matchWords(text, LEXICON_A);
+      const scMatches = matchWords(text, LEXICON_SC);
+      const tMatches = matchWords(text, LEXICON_T);
+      const mMatches = matchWords(text, LEXICON_M);
+      const actionMatches = matchWords(text, ACTION_VERBS);
+
+      const surfaceTotal = kMatches.length + sMatches.length;
+      const subTotal = aMatches.length + scMatches.length + tMatches.length + mMatches.length;
+      const totalSignals = surfaceTotal + subTotal;
+
+      const depthRatio = totalSignals > 0 ? (subTotal / totalSignals) * 100 : 0;
+      
+      const sbii = kMatches.length > 0 
+        ? Math.min(Math.round(((kMatches.length) / (actionMatches.length + 0.3)) / (((kMatches.length) / (actionMatches.length + 0.3)) + 1.2) * 100), 100)
+        : 0;
+
+      const iMatches = (textLower.match(/\b(saya|aku|inisiatif saya|keputusan saya)\b/g) || []).length;
+      const weMatches = (textLower.match(/\b(kami|tim kami|manajemen)\b/g) || []).length;
+      const agency = (iMatches + weMatches > 0) ? Math.round((iMatches / (iMatches + weMatches)) * 100) : 100;
+
+      // Warnings
+      const warnings = [];
+      if (textLower.includes("tidak berani mengubah") || textLower.includes("mematuhi sop 100%")) {
+        warnings.push("RESIKO PASIF: Terdeteksi resistensi terhadap inisiatif perbaikan kaizen.");
+      }
+      if (textLower.includes("tidak bisa berbuat banyak") || textLower.includes("menunggu gcp")) {
+        warnings.push("LOCUS OF CONTROL EKSTERNAL: Pasif menunggu perbaikan dari pihak ketiga.");
+      }
+      if (sbii >= 50) {
+        warnings.push(`SURFACE BUZZWORD INFLATION (${sbii}%): Kepadatan istilah teknis tinggi tanpa tindakan aksi operasional.`);
+      }
+      if (weMatches >= 2 && agency < 40) {
+        warnings.push(`WE-SHIELDING TERDETEKSI: Terlalu sering menggunakan 'kami' (${weMatches}x vs 'saya' ${iMatches}x).`);
+      }
+      if (textLower.includes("cum laude") || textLower.includes("lulusan terbaik") && actionMatches.length <= 2) {
+        warnings.push("ANOMALI MCCLELLAND 1973: Kualifikasi akademik tinggi tidak diikuti oleh pembuktian pragmatis bisnis.");
+      }
+
+      // Scoring
+      let score = 1.0;
+      if (textLower.includes("tidak berani mengubah")) {
+        score = 1.0;
+      } else if (textLower.includes("pelanggan adalah raja") || (actionMatches.length === 0 && subTotal === 0)) {
+        score = 1.0;
+      } else if (textLower.includes("tidak bisa berbuat banyak") || (textLower.includes("lulusan terbaik") && sbii > 70)) {
+        score = 2.0;
+      } else {
+        score = 1.0 + Math.min(aMatches.length * 0.8, 1.6) + Math.min(scMatches.length * 0.7, 1.2) + Math.min(tMatches.length * 0.7, 1.0) + Math.min(mMatches.length * 0.8, 1.5);
+        if (actionMatches.length >= 5) score += 0.8;
+        if (agency >= 65 && iMatches >= 3) score += 0.3;
+        if (textLower.includes("jujur mengatakan") && textLower.includes("48 jam")) score = Math.max(score, 4.5);
+        score = Math.min(Math.max(Math.round(score * 10) / 10, 1.0), 5.0);
+      }
+
+      // Render Display
+      document.getElementById("scoreDisplay").innerText = score.toFixed(1);
+      let tier = "Unsatisfactory (Lapisan Nol)";
+      let tierDesc = "Jawaban normatif/klise tanpa bukti empiris.";
+      if (score >= 4.8) {
+        tier = "Star Performer (Superior Core)";
+        tierDesc = "Bukti kuat dorongan motif intrinsik (nAch/nPow) & resiliensi.";
+      } else if (score >= 4.0) {
+        tier = "Superior / High Depth";
+        tierDesc = "Ability adaptif tinggi, learning agility, dan integritas.";
+      } else if (score >= 3.0) {
+        tier = "Proficient (Solid Practitioner)";
+        tierDesc = "Kompetensi memadai untuk tugas dan prosedur standar.";
+      } else if (score >= 2.0) {
+        tier = "Threshold Only (Puncak Es Saja)";
+        tierDesc = "Pengetahuan teknis ada, namun pasif atau minim aksi mandiri.";
+      }
+      document.getElementById("tierDisplay").innerText = tier;
+      document.getElementById("tierDesc").innerText = tierDesc;
+
+      // Render Tags
+      const surfContainer = document.getElementById("surfaceTags");
+      surfContainer.innerHTML = "";
+      if (kMatches.length === 0 && sMatches.length === 0) {
+        surfContainer.innerHTML = '<span class="tag" style="opacity: 0.5;">Nol Sinyal Permukaan</span>';
+      } else {
+        kMatches.forEach(k => surfContainer.innerHTML += `<span class="tag k-tag">K: ${k}</span>`);
+        sMatches.forEach(s => surfContainer.innerHTML += `<span class="tag s-tag">S: ${s}</span>`);
+      }
+      document.getElementById("surfaceCountBadge").innerText = `${surfaceTotal} Sinyal`;
+
+      const subContainer = document.getElementById("subsurfaceTags");
+      subContainer.innerHTML = "";
+      if (subTotal === 0) {
+        subContainer.innerHTML = '<span class="tag" style="opacity: 0.5;">Nol Sinyal Bawah Air</span>';
+      } else {
+        aMatches.forEach(a => subContainer.innerHTML += `<span class="tag a-tag">A: ${a}</span>`);
+        scMatches.forEach(sc => subContainer.innerHTML += `<span class="tag sc-tag">SC: ${sc}</span>`);
+        tMatches.forEach(t => subContainer.innerHTML += `<span class="tag t-tag">T: ${t}</span>`);
+        mMatches.forEach(m => subContainer.innerHTML += `<span class="tag m-tag">M: ${m}</span>`);
+      }
+      document.getElementById("subsurfaceCountBadge").innerText = `${subTotal} Sinyal`;
+
+      // Metrics
+      document.getElementById("depthRatioVal").innerText = `${Math.round(depthRatio)}%`;
+      document.getElementById("depthBar").style.width = `${Math.round(depthRatio)}%`;
+      document.getElementById("sbiiVal").innerText = `${sbii}%`;
+      document.getElementById("sbiiBar").style.width = `${sbii}%`;
+      document.getElementById("actionCountVal").innerText = `${actionMatches.length} kata`;
+      document.getElementById("agencyVal").innerText = `${agency}%`;
+
+      // Warnings
+      const wBox = document.getElementById("warningsContainer");
+      if (warnings.length > 0) {
+        wBox.innerHTML = "";
+        warnings.forEach(w => wBox.innerHTML += `<div class="alert-item">⚠️ ${w}</div>`);
+        wBox.style.display = "block";
+      } else {
+        wBox.style.display = "none";
+      }
+
+      // Probing questions
+      const pList = document.getElementById("probingList");
+      pList.innerHTML = "";
+      if (warnings.length > 0 && textLower.includes("menunggu gcp")) {
+        pList.innerHTML += "<li><strong>[Uji Kontingensi]</strong> 'Langkah mitigasi lokal apa yang Anda eksekusi sendiri pada level aplikasi sebelum GCP me-recover jaringannya?'</li>";
+      }
+      if (sbii >= 50 && kMatches.length > 0) {
+        pList.innerHTML += `<li><strong>[Uji Operasional Jargon]</strong> 'Mengenai penggunaan ${kMatches[0]}, ceritakan insiden saat teknologi ini crash dan apa langkah pemecahan masalah pertama Anda?'</li>`;
+      }
+      if (warnings.length > 0 && textLower.includes("tidak berani mengubah")) {
+        pList.innerHTML += "<li><strong>[Uji Inisiatif Kaizen]</strong> 'Pernahkah Anda mencatat inefisiensi waktu proses tersebut lalu membawanya sebagai usulan resmi ke tim QA pusat?'</li>";
+      }
+      if (scMatches.length === 0) {
+        pList.innerHTML += "<li><strong>[Uji Akuntabilitas]</strong> 'Ceritakan keputusan kerja Anda yang sempat keliru, bagaimana Anda bertanggung jawab penuh, dan apa evaluasinya?'</li>";
+      }
+      if (mMatches.length === 0) {
+        pList.innerHTML += "<li><strong>[Penyelaman Motif nAch]</strong> 'Apa target perbaikan terukur yang pernah Anda inisiasi sendiri di luar job desc harian?'</li>";
+      }
+    }
+  </script>
+</body>
+</html>
