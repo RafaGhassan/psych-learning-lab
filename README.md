@@ -21,6 +21,7 @@ Catatan belajar harian (*build in public*) untuk menerjemahkan materi kuliah **P
 | **Day 06 (06:00)** | 2026-12-16 | [The Assessor's Scientific Blueprint: Rekayasa Sains Wawancara, Pemisahan Bukti Empiris vs Opini, & Kalibrasi STAR (BEI × AI Eval)](./days/day-06-am-blueprint-asesor-sains-perilaku/README.md) | Behavioral Event Interview (BEI) | `Insight + LLM Eval Rubric` |
 | **Day 06 (18:00)** | 2026-12-16 | [Scientific Assessor Blueprint: CLI STAR Calibrator & Empirical Evidence Auditor](./days/day-06-pm-scientific-star-calibrator/README.md) | Behavioral Event Interview (BEI) | `Python CLI Mini-Tool + Interactive HTML Simulator` |
 | **Day 07 (06:00)** | 2026-12-17 | [Skrining Kognitif Berbasis Teori CHC: Dikotomi Inteligensi Kristalisasi (Gc) vs Fluida (Gf), Batasan Skrining 20 Menit, & Evaluasi Penalaran AI (KBIT-2 Revised × AI Benchmarking)](./days/day-07-am-skrining-kognitif-chc-kbit2/README.md) | KBIT-2 Revised (Psikometri & Asesmen Kognitif) | `Insight + LLM Eval Rubric` |
+| **Day 07 (18:00)** | 2026-12-17 | [CHC Cognitive Screener & Discrepancy Analyzer: Profiling Inteligensi Kristalisasi (Gc) vs Fluida (Gf), Deteksi Split Klinis, dan Guardrail Anti-Overclaim Evaluasi AI (KBIT-2 Revised)](./days/day-07-pm-chc-cognitive-analyzer/README.md) | KBIT-2 Revised (Psikometri & Asesmen Kognitif) | `Python CLI Mini-Tool + Interactive HTML Simulator` |
 <!-- DAILY_LOG_END -->
 
 ---
