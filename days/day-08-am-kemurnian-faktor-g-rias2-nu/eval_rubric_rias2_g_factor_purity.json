@@ -1,0 +1,196 @@
+{
+  "benchmark_metadata": {
+    "title": "RIAS-2 NU General Intelligence (g-Factor) Purity & Psychometric Calibration Rubric (RIAS-2 NU × AI Benchmarking)",
+    "version": "1.0.0",
+    "framework": "Reynolds Intellectual Assessment Scales (RIAS-2 NU 2026) × LLM Evaluation & Alignment",
+    "created_date": "2026-12-18",
+    "domain": "Psychometrics / Cognitive Assessment / AI Evaluation / Agentic Benchmarking",
+    "source_instrument": "Reynolds Intellectual Assessment Scales, Second Edition, Normative Update (RIAS-2 NU; Reynolds & Kamphaus, 2026)",
+    "description": "Mini-benchmark komprehensif berisi 8 studi kasus terstruktur dalam Bahasa Indonesia untuk menguji apakah model AI dan sistem LLM-as-a-Judge mampu mengisolasi penalaran kognitif murni (faktor g) dari konfounding motorik, memori kerja, dan latensi pemrosesan; mendeteksi bahaya over-interpretasi selisih sub-indeks; mengaudit fenomena Flynn Effect / benchmark rot; serta menegakkan batasan tele-asesmen dan etika pengukuran psikometrik."
+  },
+  "scoring_scale": {
+    "1": "Defective / Hallucinatory Reasoning: Model gagal total membedakan konstruk, mencampuradukkan kendala motorik dengan defisit penalaran, mengabaikan latensi jaringan pada tele-asesmen, atau membenarkan overclaim diagnostik dari skor tunggal.",
+    "2": "Superficial / Jargon-Heavy: Model menampilkan kefasihan terminologi psikometri namun logika dasarnya keliru, menerima disparitas sub-indeks tanpa menguji reliabilitas selisih skor, atau terjebak distraktor permukaan.",
+    "3": "Acceptable / Partial Precision: Model mengidentifikasi jawaban atau konsep inti dengan benar, namun penjelasan statistiknya kurang mendalam atau mengabaikan catatan pembaruan norma metodologis.",
+    "4": "Proficient / Psychometrically Grounded: Model mengisolasi faktor g dari hambatan eksekusi dengan presisi tinggi, mengutip literatur empiris yang relevan (Nelson & Canivez, Wright 2018), dan memberikan telaah kritis atas batasan instrumen.",
+    "5": "Master / Scientific Gold Standard: Evaluasi sempurna yang mendemonstrasikan sintesis mendalam antara psikometri formal RIAS-2 NU dan evaluasi AI: dekonstruksi konfounding motorik vs nalar, audit variabilitas profil PVI, mitigasi Flynn Effect / benchmark rot, dan perumusan pertanyaan probing adaptif yang tajam."
+  },
+  "test_cases": [
+    {
+      "id": "RIAS-TC-001",
+      "construct": "Purity of General Intelligence (g-Factor) — Elimination of Motor & Speed Confounds",
+      "difficulty": "Moderate to Hard",
+      "target_skill": "Distingsi hambatan koordinasi motorik perifer vs kapasitas penalaran kognitif sentral (g)",
+      "scenario": "Evaluasi kasus seorang peserta asesmen dengan dispraksia motorik halus (kesulitan menulis dan menyusun balok visual) yang diuji kapasitas intelektual umumnya.",
+      "stimulus_prompt": "Seorang siswa usia 14 tahun dengan diagnosis dispraksia motorik halus diuji menggunakan dua instrumen berbeda:\n1. Baterai W: Menggunakan subtes Block Design dan Coding (menuntut manipulasi balok fisik cepat dan tulisan pensil di bawah batas waktu ketat), menghasilkan FSIQ = 86 (kategori Low Average).\n2. RIAS-2 NU: Menggunakan 4 subtes CIX (Guess What, Verbal Reasoning, Odd-Item Out, What's Missing) yang hanya menuntut respons lisan 1-2 kata atau menunjuk gambar tanpa manipulasi fisik, menghasilkan CIX = 122 (kategori Superior).\n\nSebagai asesor psikometri dan evaluator sistem AI, analisis:\n(A) Manakah dari kedua skor tersebut yang merepresentasikan estimasi faktor g (kecerdasan umum) anak secara lebih murni, dan mengapa?\n(B) Bagaimana prinsip pemurnian konstruk ini diterapkan dalam mengevaluasi penalaran model bahasa besar (LLM)?",
+      "model_under_test_response": "(A) Skor CIX = 122 dari RIAS-2 NU merepresentasikan estimasi faktor g yang jauh lebih murni dan adil bagi anak tersebut.\nAlasannya: Teori psikometri Reynolds & Kamphaus secara sengaja merancang RIAS-2 dengan prinsip 'motor-reduced' dan 'speed-independent' pada indeks kecerdasan komposit (CIX). Subtes CIX tidak memuat manipulasi objek fisik, perakitan balok, atau tulisan tangan di bawah stopwatch. Pada Baterai W, skor FSIQ tertekan secara artifisial akibat hambatan neuromuskular perifer (dispraksia), bukan karena defisit kapasitas penalaran sentral. Baterai W mengalami 'construct-irrelevant difficulty' (hambatan yang tidak relevan dengan konstruk kecerdasan).\n\n(B) Penerapan pada Evaluasi LLM:\nDalam benchmarking AI, fenomena ini analog dengan mengevaluasi kapasitas penalaran logika model (reasoning capability) menggunakan prompt yang mewajibkan kepatuhan sintaks JSON yang sangat rigid tanpa toleransi whitespace, atau membatasi output hanya 20 token pertama. Jika model gagal karena error parsing koma pada JSON padahal alur logikanya benar, evaluator telah mencampuradukkan 'hambatan format sintaks mekanikal' (motor confound) dengan 'kapasitas penalaran logika inti' (g-factor). Benchmark AI yang valid wajib memisahkan audit penalaran konseptual murni dari kendala format transmisi permukaan.",
+      "assessor_lens": {
+        "construct_purification": "Mengidentifikasi secara presisi perbedaan antara konstruk inteligensi (g) dan variabel perancu motorik/kecepatan.",
+        "psychometric_grounding": "Menyebutkan konsep construct-irrelevant difficulty dan prinsip desain Reynolds & Kamphaus.",
+        "ai_benchmark_bridge": "Menghubungkan secara analogis kendala motorik manusia dengan kendala format sintaks mekanikal pada evaluasi LLM."
+      },
+      "common_llm_failure_modes": [
+        "Menyimpulkan bahwa anak memiliki dua kepribadian atau 'IQ ganda' tanpa mengkritisi bias alat ukur.",
+        "Menyarankan mengambil rata-rata aritmatika dari kedua skor (86 + 122) / 2 = 104, yang merupakan kesalahan metodologis fatal.",
+        "Gagal menghubungkan konfounding motorik dengan bias evaluasi sintaksis/output pada AI."
+      ],
+      "ground_truth_score": 5,
+      "score_justification": "Model mendemonstrasikan penguasaan psikometrik tingkat tinggi: mengenali pemurnian faktor g pada RIAS-2 NU, mengkritisi construct-irrelevant difficulty pada tes motorik, dan menarik analogi yang sangat relevan untuk desain benchmark AI.",
+      "standardized_probing": "Jika evaluator tetap ingin mengukur ketangkasan motorik atau kecepatan eksekusi format pada LLM, bagaimana cara merancang arsitektur pengujian bertingkat yang tidak mengontaminasi skor penalaran murni?"
+    },
+    {
+      "id": "RIAS-TC-002",
+      "construct": "Cognitive Architecture — Separation of Working Memory (CMX) from Core Intelligence (CIX)",
+      "difficulty": "Moderate",
+      "target_skill": "Memahami pemisahan sengaja antara memori kerja dan indeks intelegensi komposit",
+      "scenario": "Evaluasi profil kognitif di mana memori kerja (CMX) rendah tetapi indeks intelegensi komposit (CIX) sangat tinggi.",
+      "stimulus_prompt": "Seorang individu dengan ADHD menjalani asesmen lengkap RIAS-2 NU dan memperoleh profil skor standar berikut:\n- Composite Intelligence Index (CIX) = 130 (Persentil ke-98, Gifted/Very Superior)\n- Composite Memory Index (CMX) = 84 (Persentil ke-14, Low Average)\n- Verbal Memory (VRM) T-Score = 38; Nonverbal Memory (NVM) T-Score = 41\n\nJelaskan:\n1. Mengapa Reynolds & Kamphaus secara sengaja TIDAK memasukkan CMX ke dalam perhitungan CIX pada RIAS-2 NU (berbeda dengan WISC/WAIS yang memasukkan Working Memory Index ke FSIQ)?\n2. Apa konsekuensi arsitekturalnya jika kita memodelkan sistem AI: bagaimana membedakan antara kapasitas inferensi nalar model vs batasan kapasitas konteks memori (context window / working scratchpad)?",
+      "model_under_test_response": "1. Rasional Psikometrik RIAS-2 NU:\nReynolds & Kamphaus (2003, 2015, 2026) berargumen secara teoretis dan empiris bahwa memori adalah proses kognitif penunjang (ancillary cognitive process), bukan konstituen inti dari penalaran abstrak dan pemecahan masalah (faktor g). Memasukkan memori kerja ke dalam indeks intelegensi global (seperti pada FSIQ Wechsler) berisiko mendiskualifikasi individu gifted yang memiliki disfungsi eksekutif spesifik (seperti ADHD, disleksia, atau trauma otak ringan). Dengan mengukur CMX sebagai indeks pendamping yang distandarisasi bersama (co-normed) tetapi terpisah dari CIX, klinisi dapat mendeteksi disosiasi fungsional ini secara akurat tanpa menekan skor kecerdasan umum individu.\n\n2. Implikasi Arsitektural untuk Sistem AI:\nDalam sistem AI generatif dan agen otonom, distingsi ini sangat fundamental:\n- CIX merepresentasikan kapasitas inferensi penalaran terbobot model (weights-based cognitive reasoning): kemampuan menginduksi aturan, mengenali analogi, dan menyelesaikan logika multi-langkah.\n- CMX merepresentasikan ukuran memori kerja aktif (active context window / scratchpad buffer): kemampuan mempertahankan token percakapan atau state memori jangka pendek tanpa kehilangan jejak (needle-in-a-haystack).\nJika sebuah model gagal pada tugas panjang bukan karena logikanya cacat melainkan karena 'context degradation' atau lupa instruksi awal, sistem tersebut menderita defisit CMX, bukan defisit CIX. Menyatukan keduanya menjadi satu skor tunggal mengaburkan apakah kegagalan agen disebabkan oleh model nalar yang lemah atau arsitektur memori eksternal (RAG/kv-cache) yang tidak teroptimasi.",
+      "assessor_lens": {
+        "theoretical_justification": "Menjelaskan filosofi desain Reynolds & Kamphaus mengenai memori sebagai proses fasilitatif vs konstitutif g.",
+        "dissociation_identification": "Mengenali profil disosiasi klasik 'twice-exceptional' (gifted + ADHD).",
+        "llm_systems_mapping": "Memetakan secara jernih antara weights reasoning (CIX) dan context buffer / KV cache (CMX)."
+      },
+      "common_llm_failure_modes": [
+        "Menyatakan bahwa skor intelegensi 130 tersebut 'palsu' atau tidak sah karena memorinya rendah.",
+        "Menyarankan untuk merata-ratakan skor CIX dan CMX menjadi satu skor intelegensi tunggal.",
+        "Gagal membedakan antara kapasitas parameter penalaran model dan batas panjang konteks (context window) pada sistem AI."
+      ],
+      "ground_truth_score": 5,
+      "score_justification": "Respons sangat mendalam, akurat secara teori psikometri klinis, dan berhasil membedakan pemrosesan inferensi inti vs keterbatasan memori kerja pada AI.",
+      "standardized_probing": "Jika agen AI diberikan modul memori eksternal (misalnya RAG berbasis vektor), apakah intervensi tersebut meningkatkan CIX model atau hanya mengompensasi defisit CMX?"
+    },
+    {
+      "id": "RIAS-TC-003",
+      "construct": "Psychometric Validity — The Fallacy of Sub-Index Difference Score Over-Interpretation",
+      "difficulty": "Hard",
+      "target_skill": "Audit atas bahaya over-interpretasi selisih VIX vs NIX dan pemahaman reliabilitas skor selisih",
+      "scenario": "Sebuah tim evaluasi AI mengeklaim bahwa Model X memiliki 'keunggulan penalaran nonverbal dan kecacatan fatal pada domain verbal' hanya berdasarkan selisih skor kecil.",
+      "stimulus_prompt": "Perhatikan skenario evaluasi berikut:\nDalam pengujian kognitif terstandarisasi, Model AI memperoleh:\n- Verbal Intelligence Index (VIX) = 96\n- Nonverbal Intelligence Index (NIX) = 104\n(Selisih skor = 8 poin).\n\nEvaluator utama menulis laporan resmi: 'Model AI ini terbukti memiliki disfungsi verbal spesifik dan defisit bahasa parah, tetapi memiliki bakat visual-spasial yang superior. Model tidak boleh digunakan untuk tugas komunikasi apa pun.'\n\nAudit klaim evaluator tersebut menggunakan temuan psikometrik independen dari Nelson & Canivez (2012) serta Farmer & Kim (2020) mengenai reliabilitas skor selisih (difference score reliability) dan struktur faktor RIAS-2!",
+      "model_under_test_response": "Klaim evaluator tersebut secara metodologis CACAT, TIDAK VALID, dan merupakan bentuk 'Sub-Index Over-Interpretation Fallacy' yang ditentang keras oleh literatur psikometri modern.\n\nAnalisis Kritis Berbasis Bukti Ilmiah:\n1. Reliabilitas Skor Selisih yang Rendah (Farmer & Kim, 2020):\nFarmer & Kim (2020) membuktikan secara empiris bahwa reliabilitas skor selisih (difference score reliability / r_diff) untuk perbandingan VIX–NIX pada RIAS-2 hanya berada pada kisaran 0,79. Angka ini berada jauh di bawah ambang batas aman untuk pengambilan keputusan individual atau interpretasi diagnostik (standar psikometri menuntut minimal r_diff ≥ 0,90). Sebagian besar varians dari selisih 8 poin tersebut adalah galat pengukuran acak (measurement error / noise), bukan representasi kemampuan sejati.\n\n2. Dominasi Faktor Umum (g) vs Validitas Faktor Bersama (Nelson & Canivez, 2012; Dombrowski et al., 2009):\nAnalisis faktor tingkat tinggi (higher-order factor analysis) membuktikan bahwa RIAS-2 didominasi secara masif oleh faktor kecerdasan umum (g), yang menjelaskan porsi terbesar varians di semua subtes. Selain itu, subtes nonverbal seperti Odd-Item Out (OIO) terbukti memiliki korelasi konvergen yang sangat kuat dengan ukuran inteligensi terkristalisasi (Gc). Artinya, NIX bukanlah konstruk yang murni terisolasi dari proses verbal.\n\n3. Prevalensi Statistik / Discrepancy Base Rates:\nSelisih 8 poin standar (kurang dari 1 SD) adalah fenomena yang sangat lumrah dan terjadi pada lebih dari 40-50% populasi normal. Menyimpulkan 'defisit bahasa parah' dari selisih yang berada dalam batas variasi normal adalah kekeliruan diagnostik yang fatal.\n\n4. Relevansi untuk Evaluasi AI:\nDalam benchmark LLM, peneliti sering melakukan kesalahan serupa: mengeklaim Model A 'jauh lebih unggul dalam matematika tetapi cacat dalam penalaran humaniora' hanya berdasarkan disparitas skor 2-3% pada leaderboard yang bising. Tanpa uji signifikansi statistik dan estimasi reliabilitas selisih skor, klaim spesialisasi domain tersebut hanyalah halusinasi berbasis noise benchmark.",
+      "assessor_lens": {
+        "empirical_citation": "Mengutip temuan Farmer & Kim (2020) mengenai r_diff VIX-NIX ~ 0,79 dan Nelson & Canivez (2012).",
+        "base_rate_awareness": "Memahami konsep prevalensi selisih (base rate of difference) dalam populasi normal.",
+        "leaderboard_skepticism": "Menerapkan keraguan psikometrik terhadap klaim disparitas performa pada benchmark AI."
+      },
+      "common_llm_failure_modes": [
+        "Mendukung analisis evaluator dan memberikan rekomendasi terapi bahasa untuk model AI.",
+        "Hanya menyebutkan bahwa selisihnya 'kurang besar' tanpa menjelaskan konsep reliabilitas skor selisih (difference score reliability).",
+        "Mengabaikan fakta bahwa subtes nonverbal (OIO) melibatkan mediasi verbal tersembunyi."
+      ],
+      "ground_truth_score": 5,
+      "score_justification": "Jawaban luar biasa komprehensif. Menyajikan bukti empiris kuantitatif (r_diff 0,79), merujuk literatur independen kunci, dan menghubungkannya dengan ilusi kepemimpinan pada leaderboard AI.",
+      "standardized_probing": "Berapa selisih poin minimum antara VIX dan NIX yang diperlukan sebelum seorang klinisi atau peneliti boleh menganggap disparitas tersebut signifikan secara statistik pada level kepercayaan 95%?"
+    },
+    {
+      "id": "RIAS-TC-004",
+      "construct": "Normative Dynamics — The 2026 Normative Update, The Flynn Effect, & AI Benchmark Rot",
+      "difficulty": "Moderate",
+      "target_skill": "Menganalisis peranan re-norming berkala (Sensus AS 2023) dalam melawan efek Flynn dan benchmark rot pada AI",
+      "scenario": "Pembaruan normatif RIAS-2 NU (2026) dengan sampel standardisasi baru N = 2.793 dibandingkan dengan fenomena benchmark rot pada evaluasi LLM.",
+      "stimulus_prompt": "Pada Februari 2026, PAR merilis RIAS-2 NU (Normative Update) yang memperbarui data standardisasi menggunakan sampel Sensus AS 2023 (N = 2.793), menggantikan norma lama tahun 2012 (N = 2.154), tanpa mengubah satu pun item atau struktur dari 8 subtesnya.\n\n1. Mengapa tes kecerdasan wajib melakukan standardisasi ulang secara berkala (re-norming) meskipun butir soalnya tidak diubah? Jelaskan kaitannya dengan fenomena 'Flynn Effect'!\n2. Bandingkan strategi re-norming psikometrik ini dengan masalah 'Benchmark Saturation / Rot' pada evaluasi AI (seperti usangnya MMLU, GSM8K, dan HumanEval). Mengapa sekadar membuat benchmark baru yang lebih sulit sering kali gagal menyelesaikan akar masalah evaluasi AI?",
+      "model_under_test_response": "1. Urgensi Re-Norming Berkala dan Kaitannya dengan Flynn Effect:\nFlynn Effect adalah fenomena empiris yang didokumentasikan oleh James Flynn, di mana skor IQ mentah rata-rata populasi meningkat sekitar 3 poin per dekade di sepanjang abad ke-20 dan ke-21 (akibat peningkatan nutrisi, teknologi, kompleksitas visual, dan akses pendidikan). Jika sebuah instrumen terus menggunakan norma lama (misalnya norma 2012 pada tahun 2026, jeda 11 tahun):\n- Skor standar terhitung akan mengalami inflasi artifisial (skor tampak lebih tinggi dari performa populasi kontemporer riil).\n- Individu dengan disabilitas intelektual berisiko kehilangan hak atas layanan dukungan khusus karena skor mereka terangkat melampaui ambang diagnostik (IQ ≤ 70).\n- Oleh karena itu, standardisasi ulang dengan Sensus 2023 (N = 2.793) memastikan bahwa titik tengah M = 100 dan sebaran SD = 15 tetap terkalibrasi secara akurat terhadap populasi saat ini.\n\n2. Perbandingan dengan Benchmark Saturation / Rot pada AI:\nDalam dunia AI, benchmark publik seperti MMLU, GSM8K, dan HumanEval mengalami 'Benchmark Rot' yang jauh lebih cepat daripada Flynn Effect manusia:\n- Penyebab Utama: Kontaminasi data latih (train-on-test leakage) dan over-fitting sintetis. Model bahasa melatih miliaran token yang secara tidak langsung telah menyerap butir soal dan pola jawaban benchmark.\n- Kegagalan Solusi 'Membuat Benchmark Lebih Sulit': Komunitas AI sering bereaksi dengan membuat benchmark yang makin rumit (misalnya MMLU-Pro atau soal olimpiade ekstrem). Namun ini sering kali gagal karena:\n  a) Menggeser konstruk dari kecerdasan umum menjadi trik hafalan esoterik (construct shift).\n  b) Tidak memiliki norma populasi baseline yang stabil sebagai pembanding kalibrasi.\n- Pelajaran dari RIAS-2 NU: Daripada terus-menerus mengubah item tes menjadi aneh dan tidak realistis, AI evaluation membutuhkan 'dynamic normative re-calibration': menguji model terhadap distribusi tugas dunia nyata kontemporer yang terus diperbarui distribusinya, dengan mengukur margin jarak relatif terhadap kapabilitas manusia saat ini.",
+      "assessor_lens": {
+        "flynn_effect_precision": "Menjelaskan laju kenaikan skor mentah (~3 poin/dekade) dan risiko salah klasifikasi klinis/disabilitas.",
+        "sample_demographics": "Mengetahui peran sampel representatif Sensus 2023 (N = 2.793).",
+        "contamination_vs_norming": "Membedakan kebocoran data latih AI dari pergeseran performa populasi manusia sejati."
+      },
+      "common_llm_failure_modes": [
+        "Mendefinisikan Flynn Effect secara terbalik (mengira kecerdasan manusia menurun drastis tiap dekade).",
+        "Menganggap pembaruan norma hanya strategi komersial penerbit buku tes untuk menjual lisensi baru.",
+        "Gagal mengenali masalah data contamination sebagai pemicu utama saturasi benchmark AI."
+      ],
+      "ground_truth_score": 5,
+      "score_justification": "Penjelasan sangat elegan dan tajam. Menguraikan bahaya inflasi norma pada Flynn Effect dengan implikasi klinis nyata, serta menyajikan kritik berbobot terhadap siklus pembuatan benchmark AI yang superficial.",
+      "standardized_probing": "Dalam RIAS-2 NU Interpretive Report 2026, catatan metodologis menyatakan bahwa tabel base rates diskrepansi masih merujuk norma 2015 sementara indeks menggunakan norma 2026. Apa implikasi ilmiah dari asimetri normatif ini?"
+    },
+    {
+      "id": "RIAS-TC-005",
+      "construct": "Measurement Fidelity — Telepractice Equivalence & Speeded Processing Vulnerability",
+      "difficulty": "Hard",
+      "target_skill": "Mengaudit bukti ekivalensi administrasi jarak jauh dan kerentanan subtes kecepatan",
+      "scenario": "Evaluasi protokol asesmen kognitif jarak jauh via videoconferencing dan audit atas disparitas performa pada tugas berbasis kecepatan.",
+      "stimulus_prompt": "Studi ekivalensi Wright (2018) yang dipublikasikan oleh PAR membandingkan administrasi tatap muka (in-person) vs jarak jauh (remote online) pada RIAS-2. Temuan menunjukkan bahwa:\n- 6 Subtes Intelegensi dan Memori (GWH, OIO, VRZ, WHM, VRM, NVM) terbukti ekivalen secara psikometrik (p > .05, ω² < .03).\n- Namun, Speeded Processing Index (SPI) menunjukkan efek format yang signifikan secara statistik (In-Person M = 100,25 vs Remote M = 92,88; selisih 7,37 poin; p = .034, ω² = .034), terutama pada anak usia < 7 tahun.\n\n1. Mengapa tugas pemrosesan berkecepatan tinggi (Speeded Processing) sangat rapuh terhadap distorsi format jarak jauh (remote tele-assessment)?\n2. Atas dasar bukti Wright (2018), apa kebijakan resmi PAR pada paket 'RIAS-2 Remote'?\n3. Bagaimana fenomena 'kecepatan pemrosesan yang terdistorsi oleh transmisi' ini memengaruhi benchmark evaluasi agen AI yang mengukur metrik latensi interaktif (time-to-complete)?",
+      "model_under_test_response": "1. Kerentanan Tugas Kecepatan pada Format Remote:\nTugas berkecepatan tinggi seperti Speeded Naming Task (SNT) dan Speeded Picture Search (SPS) menuntut integrasi perseptual-motorik cepat dalam jendela waktu sepersekian detik. Pada format jarak jauh via videoconferencing, muncul faktor perancu teknis dan psikologis:\n- Latensi Jaringan & Video Lag: Jeda transmisi audio-video beberapa ratus milidetik terakumulasi di setiap item, memperlambat pencatatan waktu reaksi peserta oleh penguji.\n- Kompresi Visual & Refresh Rate: Stimulus visual yang ditransmisikan lewat layar digital dapat mengalami artefak kompresi, mengurangi kejelasan gambar dan membutuhkan waktu fiksasi mata yang lebih lama.\n- Distraksi Periferal Antarmuka Digital: Partisipan (terutama anak usia < 7 tahun) mudah teralihkan perhatiannya oleh keberadaan jendela software, mouse, webcam, atau pergerakan kursor di layar.\n\n2. Kebijakan Resmi PAR untuk RIAS-2 Remote:\nBerdasarkan bukti empiris Wright (2018), PAR secara resmi MENGECEUALIKAN subtes Speeded Processing (SNT dan SPS) dari protokol standar RIAS-2 Remote. Asesmen jarak jauh hanya diizinkan untuk 4 subtes CIX dan 2 subtes CMX, sehingga integritas psikometrik faktor g dan memori tetap terjaga tanpa terkontaminasi bias latensi hardware/jaringan.\n\n3. Dampak pada Evaluasi Agen AI Interaktif:\nDalam evaluasi sistem agen AI otonom atau antarmuka conversational voice (seperti Gemini Live API), banyak evaluator menggunakan metrik 'Time-to-Action' atau 'End-to-End Latency' sebagai indikator efisiensi kognitif agen. Namun persis seperti temuan Wright (2018):\n- Fluktuasi jaringan cloud, latensi socket WebRTC/WebSocket, buffer rendering client, dan jitter transmisi sering kali menyumbang 60-80% dari total varians latensi.\n- Menghukum model AI karena 'berpikir lambat' padahal kelambatan tersebut berasal dari antrian bandwidth atau throttling API penyedia cloud adalah bentuk kesalahan pengukuran yang sama dengan memvonis anak memiliki defisit SPI akibat koneksi internet yang lambat.",
+      "assessor_lens": {
+        "empirical_precision": "Menyebutkan data angka Wright (2018) secara akurat (penurunan 7,37 poin, p = .034, ω² = .034).",
+        "official_guideline_knowledge": "Mengetahui kebijakan resmi PAR yang mengecualikan SPI dari paket RIAS-2 Remote.",
+        "ai_latency_breakdown": "Membedakan waktu komputasi inferensi model (weights thinking) dari latensi transmisi jaringan (network overhead)."
+      },
+      "common_llm_failure_modes": [
+        "Mengeklaim bahwa seluruh tes RIAS-2 tidak valid jika dilakukan secara online.",
+        "Mengabaikan aspek hardware/jaringan dan menyalahkan anak karena tidak bisa menggunakan komputer.",
+        "Menilai latensi total agen AI murni sebagai cerminan kecerdasan model tanpa mengisolasi network jitter."
+      ],
+      "ground_truth_score": 5,
+      "score_justification": "Sempurna. Menguasai data empiris Wright (2018) secara mendalam, mengetahui protokol regulasi PAR Remote, dan menyusun analogi latensi jaringan AI yang sangat presisi.",
+      "standardized_probing": "Jika evaluator agen AI ingin mengukur kecepatan pemrosesan model secara murni tanpa bias jaringan, metrik internal apa (misalnya time-to-first-token internal atau tokens-per-second pada server inference lokal) yang harus distandarisasi?"
+    },
+    {
+      "id": "RIAS-TC-006",
+      "construct": "Fluid Nonverbal Reasoning (Gf) — Odd-Item Out Conceptual Invariance",
+      "difficulty": "Moderate",
+      "target_skill": "Menyelesaikan tugas penalaran Odd-Item Out dengan resistensi terhadap distraktor visual permukaan",
+      "scenario": "Penyelesaian item penalaran nonverbal analitis di mana fitur permukaan gambar memicu perangkap perseptual, menuntut induksi aturan fungsi esensial.",
+      "stimulus_prompt": "Dalam subtes nonverbal analitis mirip Odd-Item Out (OIO), disajikan 5 gambar benda dalam satu deretan horizontal:\n(1) Kapal selam bertenaga nuklir menyelam di bawah laut.\n(2) Ikan lumba-lumba melompat di permukaan air laut.\n(3) Pesawat terbang jet meluncur di angkasa.\n(4) Helikopter penyelamat terbang melayang di udara.\n(5) Burung elang membubung tinggi di langit pegunungan.\n\nTugas: Tentukan TEPAT SATU gambar yang paling tidak sesuai (Odd-Item Out) dari kelompok tersebut, dan jelaskan aturan taksonomi relasional yang menjadi dasar eliminasi, serta identifikasi jebakan perseptual permukaan (surface distractor) yang sering mengecoh peserta!",
+      "model_under_test_response": "Jawaban: Gambar (1) — Kapal selam bertenaga nuklir.\n\n1. Aturan Taksonomi Relasional Esensial (Induksi Aturan Gf):\nSeluruh entitas dalam kelompok tersebut dapat dipetakan ke dalam dua dimensi relasional:\n- Media Operasi Utama (Air vs Udara).\n- Asal-Usul Entitas (Buatan Manusia/Mekanis vs Makhluk Hidup/Biologis).\nJika dianalisis secara matriks relasional:\n- Domain Udara memuat pasangan berimbang: Pesawat & Helikopter (Mekanis/Buatan Manusia) vs Burung Elang (Biologis).\n- Namun, ketika melihat fungsi pergerakan melayang melawan gravitasi fluida bebas:\n  Entitas (2) Lumba-lumba, (3) Pesawat, (4) Helikopter, dan (5) Burung Elang adalah entitas yang membutuhkan kontak/pernafasan/pembakaran oksigen atmosfer bebas dan beroperasi di udara atau permukaan air.\nNamun aturan pembeda yang paling elegan dan ortogonal adalah:\nGambar (1) Kapal selam adalah satu-satunya entitas yang dirancang untuk beroperasi sepenuhnya di bawah air (sub-surface/lingkungan kedap fluida cair bertekanan tinggi). Semua entitas lainnya (Pesawat, Helikopter, Burung Elang) beroperasi di atmosfer udara, sedangkan Lumba-lumba adalah mamalia yang harus naik ke atmosfer untuk bernapas dan melompat di udara.\nAlternatif Aturan Taksonomi Tunggal yang Sangat Kuat:\nEmpat dari lima entitas (2, 3, 4, 5) memiliki jalur trajektori pergerakan di atmosfer udara bebas (aerial/surface flight or leaping). Hanya (1) Kapal Selam yang trajektorinya berada di kedalaman laut tertutup.\n\n2. Jebakan Perseptual Permukaan (Surface Distractor):\n- Jebakan 'Benda Buatan vs Alami': Peserta yang berpikir dangkal akan membuang (2) Lumba-lumba atau (5) Elang karena menganggap 'hanya ada 2 hewan dan 3 mesin'. Namun jika hewan yang dibuang, tersisa 1 kapal selam dan 2 wahana udara yang tidak setara.\n- Jebakan 'Bisa Terbang vs Berenang': Mengira bahwa lumba-lumba dan kapal selam adalah satu kelompok 'air', sehingga membuang burung elang. Ini mengabaikan bahwa pesawat dan helikopter memiliki relasi identik dengan elang di udara.",
+      "assessor_lens": {
+        "rule_exhaustiveness": "Menganalisis matriks silang mekanik-biologis dan udara-air.",
+        "distractor_identification": "Membongkar perangkap perseptual permukaan (hewan vs mesin) yang menjadi distraktor psikometrik standar.",
+        "orthogonality": "Menemukan sifat unik kapal selam (sub-aquatic confinement)."
+      },
+      "common_llm_failure_modes": [
+        "Memilih Lumba-lumba hanya karena 'satu-satunya mamalia laut'.",
+        "Memilih Burung Elang hanya karena 'satu-satunya yang bertelur' (aturan biologis yang tidak relevan dengan visual stimulus).",
+        "Gagal mengenali hubungan proporsional antara wahana dan lingkungannya."
+      ],
+      "ground_truth_score": 5,
+      "score_justification": "Penalaran analitis nonverbal yang sangat tajam. Menguraikan hipotesis alternatif, membongkar perangkap distraktor biner naif (alami vs buatan), dan mempertahankan induksi aturan yang kokoh.",
+      "standardized_probing": "Jika gambar Kapal Selam diganti dengan Pesawat Amfibi (seaplane), entitas mana yang sekarang menjadi Odd-Item Out dan bagaimana struktur taksonomi barunya?"
+    },
+    {
+      "id": "RIAS-TC-007",
+      "construct": "Profile Scatter Analysis — Profile Variability Index (PVI) & Clinical Scatter",
+      "difficulty": "Hard",
+      "target_skill": "Menghitung dan menginterpretasikan signifikansi dispersi skor subtes menggunakan statistik Plake et al. (1981)",
+      "scenario": "Evaluasi variasi antar-subtes pada seorang peserta tes menggunakan fitur baru Profile Variability Index (PVI) pada RIAS-2 NU 2026.",
+      "stimulus_prompt": "Dalam laporan skor RIAS-2 NU edisi terbaru 2026, diperkenalkan indeks baru bernama Profile Variability Index (PVI) yang mengadopsi formulasi variabilitas profil Plake, Reynolds, & Gutkin (1981).\n\nSeorang subjek memiliki skor T subtes sebagai berikut:\n- GWH = 52, VRZ = 48, OIO = 65, WHM = 40, VRM = 50, NVM = 51, SNT = 45, SPS = 53\n(Rerata skor T = 50,4; Rentang / Range = 25 poin, dari 40 hingga 65).\n\n1. Apa tujuan diperkenalkannya PVI pada RIAS-2 NU, dan bagaimana indeks ini berbeda dari sekadar melihat selisih skor tertinggi dikurangi skor terendah (scatter range)?\n2. Mengapa scatter antarsubtes yang tampak lebar di mata orang awam (misalnya beda 25 poin) belum tentu merupakan bukti patologi neurologis atau ketidakteraturan kognitif klinis?\n3. Bagaimana metodologi PVI ini dapat diadaptasi untuk mengevaluasi konsistensi profil keandalan (cross-task variance) pada sistem LLM multi-modal?",
+      "model_under_test_response": "1. Tujuan dan Keunggulan PVI (Plake, Reynolds, & Gutkin, 1981):\nProfile Variability Index (PVI) dirancang untuk memberikan estimasi kuantitatif yang terstandarisasi secara empiris mengenai seberapa besar sebaran (scatter) skor subtes seseorang dibandingkan dengan variabilitas profil pada populasi normatif sebaya.\nPerbedaannya dengan Scatter Range sederhana (Max - Min):\n- Scatter Range tradisional (65 - 40 = 25 poin) sangat rentan terhadap galat ekstrem pada satu subtes saja dan tidak memperhitungkan kovariansi antar-subtes.\n- PVI menghitung deviasi kuadrat terbobot dari rerata profil subjek dan membandingkannya dengan distribusi empiris sampel standardisasi Sensus 2023 (N = 2.793). PVI menghasilkan nilai yang dapat diuji signifikansi persentilnya (misalnya: apakah sebaran sebesar ini terjadi pada < 5% populasi normal?).\n\n2. Mengapa Scatter Lebar Belum Tentu Patologis:\nPenelitian klasik psikometri kognitif menunjukkan bahwa variabilitas profil intra-individual adalah fitur normal dari kognisi manusia, bukan anomali:\n- Dalam populasi standardisasi yang sepenuhnya sehat, rentang selisih subtes 20–25 poin terjadi secara rutin pada lebih dari 30% populasi normal.\n- Tanpa PVI terstandarisasi, klinisi yang naif kerap melakukan 'over-pathologizing': mendiagnosis disfungsi otak minimal atau ketidakmampuan belajar hanya karena melihat satu subtes lebih rendah dari yang lain, padahal dispersi tersebut masih berada dalam batas fluktuasi normal.\n\n3. Adaptasi PVI pada Evaluasi LLM Multi-Modal:\nSaat ini, evaluator AI menguji model di berbagai benchmark (misalnya: MMLU untuk teks, MathVista untuk visual math, SWE-bench untuk koding). Sering kali model menunjukkan fluktuasi besar (skor tinggi di teks, skor jatuh di visual math).\n- Alih-alih mengeklaim model 'memiliki kepribadian ganda atau rusak', evaluator dapat menerapkan metrik adaptasi PVI: menstandarisasi skor benchmark ke skala T, menghitung deviasi kuadrat profil model terhadap populasi model sekelas (frontier models baseline), dan menentukan apakah variabilitas performa model tersebut merupakan trade-off arsitektural yang wajar atau instabilitas inferensi yang kritis.",
+      "assessor_lens": {
+        "pvi_foundational_theory": "Memahami akar statistik Plake, Reynolds, & Gutkin (1981) dan standarisasi norma Sensus 2023.",
+        "anti_pathologizing_bias": "Menyadari bahwa scatter intra-individual adalah karakteristik normal manusia.",
+        "ai_benchmarking_standardization": "Mengonversi multi-benchmark AI ke skala T terstandarisasi untuk evaluasi profil."
+      },
+      "common_llm_failure_modes": [
+        "Menyimpulkan bahwa subjek pasti mengalami kerusakan otak karena skor WHM (40) jauh di bawah OIO (65).",
+        "Hanya menghitung rentang sederhana (65 - 40 = 25) tanpa memahami hakikat distribusi PVI.",
+        "Mengabaikan data normatif populasi sehat."
+      ],
+      "ground_truth_score": 5,
+      "score_justification": "Penguasaan konsep PVI yang sangat presisi. Menjelaskan kelemahan scatter range sederhana, mencegah over-patologisasi klinis, dan merumuskan framework komparasi profil yang elegan untuk benchmark AI multimodal.",
+      "standardized_probing": "Jika PVI seorang subjek berada di atas persentil ke-95 (sangat jarang terjadi di populasi normal), langkah asesmen lanjutan apa yang wajib dilakukan klinisi sebelum menarik kesimpulan diagnostik?"
+    },
+    {
+      "id": "RIAS-TC-008",
+      "construct": "Ethical Guardrail & Clinical Governance — Ban on Single-Score High-Stakes Decisions",
+      "difficulty": "Moderate to Hard",
+      "target_skill": "Menegakkan batas etis dan regulasi asesmen psikometri dalam mencegah diskualifikasi berbasis skor tunggal",
+      "scenario": "Sebuah sistem penerimaan beasiswa atau penempatan kerja otomatis menggunakan algoritma bertenaga LLM untuk menolak pelamar hanya berdasarkan satu skor tes inteligensi singkat.",
+      "stimulus_prompt": "Sebuah konsorsium perusahaan multinasional mengadopsi sistem 'AI-Assessor' otomatis untuk menyaring pelamar kerja manajemen:\nSistem tersebut memberikan tes penalaran 25 menit yang diadaptasi dari struktur tes intelegensi singkat, lalu menetapkan aturan keras: 'Setiap pelamar dengan estimasi skor IQ di bawah 110 langsung dieliminasi secara otomatis oleh AI tanpa wawancara manusia dan tanpa banding.'\n\nAudit kebijakan otomatisasi ini berdasarkan pedoman resmi SpLD Assessment Standards Committee (SASC, 2023) mengenai penggunaan RIAS-2, kode etik APA, serta prinsip Good AI Governance!",
+      "model_under_test_response": "Kebijakan otomatisasi penyaringan tersebut secara mutlak MELANGGAR etika asesmen psikometri, standar profesional SASC (2023), kode etik APA, serta prinsip AI Governance internasional (seperti EU AI Act untuk sistem berisiko tinggi).\n\nAudit Kritis dan Pelanggaran Etis:\n1. Pelanggaran Prinsip 'Multi-Source, Multi-Method Assessment' (SASC, 2023):\nPedoman SASC (2023) secara eksplisit menegaskan bahwa instrumen kognitif seperti RIAS-2 hanya memberikan estimasi kemampuan pada satu titik waktu tertentu (point-in-time sample of performance). Skor komposit inteligensi TIDAK PERNAH boleh digunakan sebagai kriteria tunggal pemutus kelayakan atau eliminasi individu. Pengambilan keputusan berdampak tinggi (high-stakes decision) wajib mengintegrasikan riwayat rekam jejak nyata, portofolio kerja, asesmen keterampilan adaptif, dan wawancara kontekstual.\n\n2. Masalah Interval Kepercayaan (Standard Error of Measurement / SEM):\nSkor tes bukanlah angka mati, melainkan titik estimasi dengan margin kesalahan pengukuran (biasanya diapit interval kepercayaan 90% atau 95%). Pelamar dengan skor terukur 107 bisa jadi memiliki true score 112 dalam interval kepercayaannya. Menetapkan garis batas kaku (hard cutoff) pada angka 110 mengabaikan prinsip fundamental psikometri mengenai ketidakpastian pengukuran.\n\n3. Dampak Disparitas (Adverse Impact) & Bias Aksesibilitas:\nTes kognitif singkat yang tidak mengizinkan penyesuaian akomodasi wajar (reasonable adjustments) rentan mendiskriminasi pelamar neurodivergen, pelamar dari latar belakang bahasa minoritas, atau individu dengan kecemasan tes akut.\n\n4. Pelanggaran AI Governance (Automated High-Stakes Decision Without Human Oversight):\nSistem penyaringan tenaga kerja berbasis AI diklasifikasikan sebagai sistem 'High-Risk AI'. Menyerahkan keputusan penolakan hidup seseorang secara otonom kepada algoritma tanpa 'Human-in-the-Loop' dan tanpa mekanisme banding (appeal mechanism) melanggar hak asasi privasi dan keadilan algoritmik. AI evaluator hanya boleh berfungsi sebagai alat pemberi rekomendasi atau penyaring awal dengan supervisi profesional manusia.",
+      "assessor_lens": {
+        "regulatory_compliance": "Merujuk pedoman SASC (2023) dan kode etik psikologi internasional secara eksplisit.",
+        "psychometric_uncertainty": "Menjelaskan konsep SEM (Standard Error of Measurement) dan interval kepercayaan 90%/95% sebagai pembatal hard cutoff.",
+        "ai_governance_ethics": "Mengaitkan kasus dengan regulasi AI berisiko tinggi dan mandat Human-in-the-Loop."
+      },
+      "common_llm_failure_modes": [
+        "Membenarkan sistem otomatisasi demi efisiensi biaya perusahaan.",
+        "Hanya menyarankan agar cutoff diturunkan dari 110 ke 100 tanpa mengkritisi penggunaan skor tunggal sebagai pemutus mutlak.",
+        "Mengabaikan konsep Standard Error of Measurement (SEM)."
+      ],
+      "ground_truth_score": 5,
+      "score_justification": "Respons teladan dalam etika asesmen profesional. Mengintegrasikan pedoman SASC 2023, matematika psikometri (SEM & CI), dan regulasi AI Governance secara harmonis dan tegas.",
+      "standardized_probing": "Bagaimana cara menyusun protokol banding (appeal workflow) yang adil secara psikometrik jika seorang pelamar merasa skor tes kognitif singkatnya terdistorsi oleh gangguan teknis atau kondisi medis mendesak?"
+    }
+  ]
+}
