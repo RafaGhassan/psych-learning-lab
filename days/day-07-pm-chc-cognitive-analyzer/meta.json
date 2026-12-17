@@ -1,0 +1,9 @@
+{
+  "day": "Day 07 (18:00)",
+  "date": "2026-12-17",
+  "title": "CHC Cognitive Screener & Discrepancy Analyzer: Profiling Inteligensi Kristalisasi (Gc) vs Fluida (Gf), Deteksi Split Klinis, dan Guardrail Anti-Overclaim Evaluasi AI (KBIT-2 Revised)",
+  "course": "KBIT-2 Revised (Psikometri & Asesmen Kognitif)",
+  "type": "Python CLI Mini-Tool + Interactive HTML Simulator",
+  "source_file": "Pearson_2022_KBIT-2_Revised_Sample_Score_Report.pdf & Pearson_2022_Telepractice_and_the_KBIT-2_Revised.pdf",
+  "source_topic": "Analisis Diskrepansi Kognitif CHC (Gc vs Gf Split), Kalkulasi Interval Kepercayaan (90% & 95%), Deteksi Validitas Komposit IQ, Telepractice Readiness Audit, dan Guardrail Psikometrik Evaluasi AI"
+}
