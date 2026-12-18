@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIAS-2 NU g-Factor Isolator & Profile Variability Simulator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --secondary: #818cf8;
+      --accent: #f43f5e;
+      --warning: #fbbf24;
+      --success: #34d399;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 12px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      background: #334155;
+      color: var(--primary);
+    }
+
+    .badge.accent {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+    }
+
+    .badge.success {
+      background: rgba(52, 211, 153, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 6px;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Preset bar */
+    .preset-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .preset-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button.preset-btn {
+      background: #334155;
+      border: 1px solid #475569;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button.preset-btn:hover {
+      background: #475569;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    button.preset-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Layout grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Sliders */
+    .subtest-group-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      background: rgba(15, 23, 42, 0.4);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .slider-info {
+      flex: 1;
+      padding-right: 12px;
+    }
+
+    .slider-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slider-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .slider-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 140px;
+      height: 6px;
+      background: #334155;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+    }
+
+    .slider-val {
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      width: 32px;
+      text-align: right;
+      color: #38bdf8;
+    }
+
+    /* Index cards grid */
+    .indexes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .index-stat {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .index-stat.primary-focus {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .index-stat .idx-name {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .index-stat .idx-score {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin: 4px 0;
+    }
+
+    .index-stat.primary-focus .idx-score {
+      color: var(--primary);
+    }
+
+    .index-stat .idx-percentile {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .index-stat .idx-ci {
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+
+    /* PVI Section */
+    .pvi-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .pvi-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pvi-card {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .pvi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pvi-score-big {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #f1f5f9;
+    }
+
+    .pvi-pill {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    .pill-green {
+      background: rgba(52, 211, 153, 0.2);
+      color: #34d399;
+    }
+
+    .pill-amber {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fbbf24;
+    }
+
+    .pill-red {
+      background: rgba(244, 63, 94, 0.2);
+      color: #f43f5e;
+    }
+
+    .pvi-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Discrepancy Table */
+    table.disc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    table.disc-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    table.disc-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    table.disc-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Scatter Plot SVG */
+    .scatter-svg-wrap {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      margin-top: 14px;
+    }
+
+    /* AI Evaluator Section */
+    .ai-box {
+      border: 1px solid #6366f1;
+      background: rgba(99, 102, 241, 0.06);
+    }
+
+    .ai-box-header {
+      color: #a5b4fc;
+    }
+
+    .ai-result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .ai-result-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .ai-verdict-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border-left: 4px solid #6366f1;
+      line-height: 1.4;
+    }
+
+    footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--card-border);
+      padding-top: 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge-bar">
+      <span class="badge">RIAS-2 NU (2026)</span>
+      <span class="badge">PAR, Inc. · Sensus 2023 (N = 2.793)</span>
+      <span class="badge accent">Profile Variability Index (PVI)</span>
+      <span class="badge success">AI Reasoning Calibrator</span>
+    </div>
+    <h1>RIAS-2 NU g-Factor Isolator & Profile Variability Simulator</h1>
+    <p class="subtitle">
+      Simulasi interaktif kemurnian faktor <em>g</em> (CIX), decoupling memori (CMX) & kecepatan (SPI),
+      kalkulasi PVI Plake et al. (1981), deteksi split klinis, serta guardrail evaluasi penalaran AI bebas-konfounding.
+    </p>
+  </header>
+
+  <!-- Preset Selector -->
+  <div class="preset-container">
+    <div class="preset-title">Pilih Kasus Benchmark / Preset Klinis:</div>
+    <div class="btn-group">
+      <button class="preset-btn active" onclick="loadPreset('par_sample')">
+        1. PAR 2026 Sample Report (14:3 Gifted)
+      </button>
+      <button class="preset-btn" onclick="loadPreset('twice_exceptional')">
+        2. Twice-Exceptional (2e: CIX 132, CMX 82)
+      </button>
+      <button class="preset-btn" onclick="loadPreset('motor_impaired')">
+        3. Motor-Impaired Gifted (Wechsler vs RIAS-2)
+      </button>
+      <button class="preset-btn" onclick="loadPreset('remote_mode')">
+        4. Telepractice Remote Case (Wright 2018)
+      </button>
+      <button class="preset-btn" onclick="loadPreset('ai_model')">
+        5. AI Agent Confounded Reasoner (OmniReasoner-70B)
+      </button>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Left Column: Subtest Input Sliders -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>🎛️</span>
+          <span>Subtest T-Scores (M = 50, SD = 10)</span>
+        </div>
+        <div>
+          <label style="font-size: 0.8rem; color: var(--text-muted); cursor: pointer;">
+            <input type="checkbox" id="remoteToggle" onchange="updateAll()"> Remote Telepractice Mode
+          </label>
+        </div>
+      </div>
+
+      <!-- Core Intelligence (CIX) Subtests -->
+      <div class="subtest-group-title">Core Intelligence (CIX - 4 Subtes / Faktor g Murni)</div>
+      
+      <div class="slider-row">
+        <div class="slider-info">
+          <div class="slider-label"><span>Guess What (GWH)</span> <span class="badge" style="font-size: 0.65rem;">VIX / Gc</span></div>
+          <div class="slider-desc">Tebak konsep dari petunjuk verbal deduktif (Lisan)</div>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="t_gwh" min="20" max="80" value="49" oninput="updateAll()">
+          <span class="slider-val" id="val_gwh">49</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-info">
+          <div class="slider-label"><span>Verbal Reasoning (VRZ)</span> <span class="badge" style="font-size: 0.65rem;">VIX</span></div>
+          <div class="slider-desc">Menyelesaikan analogi logika verbal (Lisan)</div>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="t_vrz" min="20" max="80" value="65" oninput="updateAll()">
+          <span class="slider-val" id="val_vrz">65</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-info">
+          <div class="slider-label"><span>Odd-Item Out (OIO)</span> <span class="badge" style="font-size: 0.65rem;">NIX / Gf</span></div>
+          <div class="slider-desc">Menemukan anomali visual kategori (Menunjuk)</div>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="t_oio" min="20" max="80" value="61" oninput="updateAll()">
+          <span class="slider-val" id="val_oio">61</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-info">
+          <div class="slider-label"><span>What's Missing (WHM)</span> <span class="badge" style="font-size: 0.65rem;">NIX</span></div>
+          <div class="slider-desc">Elemen gambar esensial yang hilang (Menunjuk/Lisan)</div>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="t_whm" min="20" max="80" value="51" oninput="updateAll()">
+          <span class="slider-val" id="val_whm">51</span>
+        </div>
+      </div>
+
+      <!-- Memory (CMX) Subtests -->
+      <div class="subtest-group-title">Composite Memory (CMX - Decoupled from g)</div>
+
+      <div class="slider-row">
+        <div class="slider-info">
+          <div class="slider-label"><span>Verbal Memory (VRM)</span> <span class="badge" style="font-size: 0.65rem;">CMX</span></div>
+          <div class="slider-desc">Mengingat cerita / kalimat verbal (Lisan)</div>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="t_vrm" min="20" max="95" value="88" oninput="updateAll()">
+          <span class="slider-val" id="val_vrm">88</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-info">
+          <div class="slider-label"><span>Nonverbal Memory (NVM)</span> <span class="badge" style="font-size: 0.65rem;">CMX</span></div>
+          <div class="slider-desc">Mengenali target gambar 5 detik di antara 6 distractor</div>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="t_nvm" min="20" max="80" value="60" oninput="updateAll()">
+          <span class="slider-val" id="val_nvm">60</span>
+        </div>
+      </div>
+
+      <!-- Speeded Processing (SPI) Subtests -->
+      <div class="subtest-group-title">Speeded Processing (SPI - Timed Tasks)</div>
+
+      <div class="slider-row">
+        <div class="slider-info">
+          <div class="slider-label"><span>Speeded Naming Task (SNT)</span> <span class="badge" style="font-size: 0.65rem;">SPI</span></div>
+          <div class="slider-desc">Menyebutkan nama warna/objek secepat mungkin di bawah stopwatch</div>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="t_snt" min="10" max="95" value="91" oninput="updateAll()">
+          <span class="slider-val" id="val_snt">91</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-info">
+          <div class="slider-label"><span>Speeded Picture Search (SPS)</span> <span class="badge" style="font-size: 0.65rem;">SPI</span></div>
+          <div class="slider-desc">Memindai target wajah visual berkecepatan tinggi (Pencil/Screen)</div>
+        </div>
+        <div class="slider-control">
+          <input type="range" id="t_sps" min="5" max="80" value="9" oninput="updateAll()">
+          <span class="slider-val" id="val_sps">9</span>
+        </div>
+      </div>
+
+      <!-- Telepractice Alert Box -->
+      <div id="telepracticeAlert" style="display:none; margin-top:14px; padding:12px; border-radius:8px; font-size:0.8rem; background:rgba(244,63,94,0.15); border:1px solid rgba(244,63,94,0.3); color:#fca5a5;">
+        ⚠️ <strong>Wright (2018) Telepractice Rule:</strong> Dalam administrasi jarak jauh, subtes SPI (SNT & SPS) WAJIB dieksklusikan dari interpretasi karena terbukti mengalami drop artifisial sebesar ~7 poin akibat latensi video/audio. Baterai remote hanya valid untuk CIX & CMX.
+      </div>
+    </div>
+
+    <!-- Right Column: Live Normative Profiler -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>📊</span>
+          <span>Live Normative Indices & Composite Scaling</span>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">
+          M = 100, SD = 15
+        </div>
+      </div>
+
+      <!-- Index Stat Cards -->
+      <div class="indexes-grid">
+        <div class="index-stat">
+          <div class="idx-name">VIX</div>
+          <div class="idx-score" id="res_vix">111</div>
+          <div class="idx-percentile" id="pct_vix">Persentil 77</div>
+          <div class="idx-ci" id="ci_vix">90% CI: [104-118]</div>
+        </div>
+
+        <div class="index-stat">
+          <div class="idx-name">NIX</div>
+          <div class="idx-score" id="res_nix">109</div>
+          <div class="idx-percentile" id="pct_nix">Persentil 73</div>
+          <div class="idx-ci" id="ci_nix">90% CI: [102-116]</div>
+        </div>
+
+        <div class="index-stat primary-focus">
+          <div class="idx-name" style="color:var(--primary);">🎯 CIX (Faktor g)</div>
+          <div class="idx-score" id="res_cix">112</div>
+          <div class="idx-percentile" id="pct_cix">Persentil 79</div>
+          <div class="idx-ci" id="ci_cix">90% CI: [106-118]</div>
+        </div>
+
+        <div class="index-stat">
+          <div class="idx-name">CMX (Memori)</div>
+          <div class="idx-score" id="res_cmx">146</div>
+          <div class="idx-percentile" id="pct_cmx">Persentil 99.9</div>
+          <div class="idx-ci" id="ci_cmx">90% CI: [139-153]</div>
+        </div>
+
+        <div class="index-stat">
+          <div class="idx-name">SPI (Speed)</div>
+          <div class="idx-score" id="res_spi">100</div>
+          <div class="idx-percentile" id="pct_spi">Persentil 50</div>
+          <div class="idx-ci" id="ci_spi">90% CI: [93-107]</div>
+        </div>
+
+        <div class="index-stat">
+          <div class="idx-name">TTB (Total)</div>
+          <div class="idx-score" id="res_ttb">121</div>
+          <div class="idx-percentile" id="pct_ttb">Persentil 92</div>
+          <div class="idx-ci" id="ci_ttb">90% CI: [116-126]</div>
+        </div>
+      </div>
+
+      <!-- PVI Display -->
+      <div class="pvi-container">
+        <div class="pvi-card">
+          <div class="pvi-header">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--primary);">CIX PVI (4 Subtes)</span>
+            <span class="pvi-pill pill-green" id="cix_pvi_pill">Unitary (>20%)</span>
+          </div>
+          <div class="pvi-score-big" id="cix_pvi_val">7</div>
+          <div class="pvi-desc" id="cix_pvi_text">
+            Variabilitas antar-subtes rendah. CIX merupakan estimasi faktor g yang kohesif dan terpadu.
+          </div>
+        </div>
+
+        <div class="pvi-card">
+          <div class="pvi-header">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--secondary);">TTB PVI (8 Subtes)</span>
+            <span class="pvi-pill pill-red" id="ttb_pvi_pill">Rare (1%)</span>
+          </div>
+          <div class="pvi-score-big" id="ttb_pvi_val">24</div>
+          <div class="pvi-desc" id="ttb_pvi_text">
+            Variabilitas seluruh baterai sangat langka (&lt;1% populasi). Menunjukkan polarisasi antar-domain kognitif.
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtest Profile SVG Scatter -->
+      <div class="scatter-svg-wrap">
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between;">
+          <span>Profil Subtes vs Garis Populasi (T = 50)</span>
+          <span id="mean_t_label" style="color:var(--primary);">Mean T: 59.3</span>
+        </div>
+        <svg id="scatterSvg" viewBox="0 0 480 140" style="width:100%; height:140px; display:block;"></svg>
+      </div>
+
+      <!-- Discrepancy Table -->
+      <div style="margin-top:16px;">
+        <div style="font-size:0.85rem; font-weight:600; color:#e2e8f0; margin-bottom:4px;">
+          Matriks Diskrepansi Indeks (Signifikansi & Prevalensi)
+        </div>
+        <table class="disc-table">
+          <thead>
+            <tr>
+              <th>Perbandingan</th>
+              <th>Arah & Selisih</th>
+              <th>Sig p<.05?</th>
+              <th>Sig p<.01?</th>
+              <th>Prevalensi</th>
+            </tr>
+          </thead>
+          <tbody id="discTableBody">
+            <!-- Injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Agent Cognitive Calibrator Section -->
+  <div class="card ai-box">
+    <div class="card-header">
+      <div class="card-title ai-box-header">
+        <span>🤖</span>
+        <span>AI Agent Reasoning Calibrator ($g_{\text{AI}}$ Engine)</span>
+      </div>
+      <span class="badge" style="background:#4338ca; color:#e0e7ff;">Psychometrics for LLMs</span>
+    </div>
+    <p style="font-size:0.85rem; color:#cbd5e1; margin-bottom:14px;">
+      Isolasi kapasitas penalaran murni model AI ($g_{\text{AI}}$) dari hambatan sintaks tool-calling (analogi motorik),
+      retensi context window (analogi memori/CMX), dan batas execution timeout (analogi kecepatan/SPI).
+    </p>
+
+    <div class="grid-2" style="margin-bottom:0;">
+      <div>
+        <div class="slider-row">
+          <div class="slider-info">
+            <div class="slider-label">Akurasi Logika Penalaran Murni (%)</div>
+            <div class="slider-desc">Kebenaran langkah deduksi / chain-of-thought internal</div>
+          </div>
+          <div class="slider-control">
+            <input type="range" id="ai_reasoning" min="30" max="100" value="88" oninput="updateAICalibrator()">
+            <span class="slider-val" id="val_ai_reasoning">88%</span>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-info">
+            <div class="slider-label">Retensi Konteks Panjang (CMX_AI)</div>
+            <div class="slider-desc">Skor needle-in-a-haystack pada token horizon 64k-128k</div>
+          </div>
+          <div class="slider-control">
+            <input type="range" id="ai_memory" min="30" max="100" value="72" oninput="updateAICalibrator()">
+            <span class="slider-val" id="val_ai_memory">72%</span>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-info">
+            <div class="slider-label">Tingkat Kesalahan Sintaks Tool (%) <span class="badge accent" style="font-size:0.65rem;">Motor Confound</span></div>
+            <div class="slider-desc">Kegagalan JSON quote escaping / regex parse mismatch</div>
+          </div>
+          <div class="slider-control">
+            <input type="range" id="ai_syntax" min="0" max="50" value="24" oninput="updateAICalibrator()">
+            <span class="slider-val" id="val_ai_syntax">24%</span>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-info">
+            <div class="slider-label">Penalti Latensi / Timeout (%) <span class="badge" style="font-size:0.65rem;">Speed Confound</span></div>
+            <div class="slider-desc">Eksekusi terpotong batas waktu stopwatch</div>
+          </div>
+          <div class="slider-control">
+            <input type="range" id="ai_speed" min="0" max="40" value="15" oninput="updateAICalibrator()">
+            <span class="slider-val" id="val_ai_speed">15%</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="ai-result-grid">
+          <div class="ai-result-item">
+            <div style="font-size:0.75rem; color:#94a3b8;">Skor Benchmark Naive</div>
+            <div style="font-size:1.6rem; font-weight:800; color:#f43f5e;" id="res_ai_naive">68.8%</div>
+            <div style="font-size:0.7rem; color:#cbd5e1;">Terdistorsi sintaks & timeout</div>
+          </div>
+
+          <div class="ai-result-item" style="border-color:#38bdf8; background:rgba(56,189,248,0.08);">
+            <div style="font-size:0.75rem; color:#38bdf8; font-weight:700;">🎯 Terisolasi: g_AI Index</div>
+            <div style="font-size:1.6rem; font-weight:800; color:#38bdf8;" id="res_ai_g">123.1</div>
+            <div style="font-size:0.7rem; color:#94a3b8;">Skala IQ Standar (M=100)</div>
+          </div>
+
+          <div class="ai-result-item">
+            <div style="font-size:0.75rem; color:#fbbf24;">Poin Hilang ke Confound</div>
+            <div style="font-size:1.6rem; font-weight:800; color:#fbbf24;" id="res_ai_loss">-19.7</div>
+            <div style="font-size:0.7rem; color:#cbd5e1;">Bukan defisit penalaran!</div>
+          </div>
+        </div>
+
+        <div class="ai-verdict-box" id="ai_verdict_text">
+          ⚠️ <strong>HIGH MOTOR/SYNTAX CONFOUND:</strong> Model tereliminasi pada benchmark akibat kegagalan sintaks tool-calling (JSON formatting), padahal deduksi logis internalnya mencapai 88%. Solusi tepat: perbaiki adapter skema API atau harness parsing, BUKAN merombak bobot penalaran model!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    RIAS-2 NU Psychometric Simulator · Psychological Assessment Resources (PAR, Inc. 2026) · Reynolds & Kamphaus · Lab Pembelajaran Psikologi & AI
+  </footer>
+</div>
+
+<script>
+  // Statistical CDF and Percentile Helpers
+  function normalCdf(z) {
+    return 0.5 * (1.0 + Math.erf(z / Math.SQRT2));
+  }
+
+  // Math.erf polyfill
+  if (!Math.erf) {
+    Math.erf = function(x) {
+      const a1 =  0.254829592;
+      const a2 = -0.284496736;
+      const a3 =  1.421413741;
+      const a4 = -1.453152027;
+      const a5 =  1.061405429;
+      const p  =  0.3275911;
+      const sign = x < 0 ? -1 : 1;
+      x = Math.abs(x);
+      const t = 1.0 / (1.0 + p * x);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return sign * y;
+    };
+  }
+
+  function zToPercentile(z) {
+    let p = normalCdf(z) * 100.0;
+    if (p < 0.1) return 0.1;
+    if (p > 99.9) return 99.9;
+    return Math.round(p * 10) / 10;
+  }
+
+  function calcPvi(scores) {
+    const k = scores.length;
+    if (k <= 1) return 0;
+    const mean = scores.reduce((a, b) => a + b, 0) / k;
+    const variance = scores.reduce((sum, s) => sum + Math.pow(s - mean, 2), 0) / k;
+    return Math.round(Math.sqrt(variance));
+  }
+
+  function getClassification(score) {
+    if (score >= 130) return "Very Superior";
+    if (score >= 120) return "Superior";
+    if (score >= 110) return "Above Average";
+    if (score >= 90) return "Average";
+    if (score >= 80) return "Below Average";
+    if (score >= 70) return "Borderline";
+    return "Significantly Below Average";
+  }
+
+  const PRESETS = {
+    par_sample: {
+      gwh: 49, vrz: 65, oio: 61, whm: 51,
+      vrm: 88, nvm: 60, snt: 91, sps: 9,
+      remote: false,
+      ai_reasoning: 88, ai_memory: 72, ai_syntax: 24, ai_speed: 15
+    },
+    twice_exceptional: {
+      gwh: 70, vrz: 74, oio: 68, whm: 72,
+      vrm: 42, nvm: 38, snt: 40, sps: 38,
+      remote: false,
+      ai_reasoning: 96, ai_memory: 45, ai_syntax: 10, ai_speed: 12
+    },
+    motor_impaired: {
+      gwh: 68, vrz: 72, oio: 70, whm: 70,
+      vrm: 65, nvm: 62, snt: 60, sps: 25,
+      remote: false,
+      ai_reasoning: 92, ai_memory: 85, ai_syntax: 35, ai_speed: 10
+    },
+    remote_mode: {
+      gwh: 58, vrz: 62, oio: 60, whm: 56,
+      vrm: 64, nvm: 58, snt: 50, sps: 50,
+      remote: true,
+      ai_reasoning: 82, ai_memory: 80, ai_syntax: 5, ai_speed: 5
+    },
+    ai_model: {
+      gwh: 60, vrz: 64, oio: 62, whm: 58,
+      vrm: 70, nvm: 65, snt: 85, sps: 20,
+      remote: false,
+      ai_reasoning: 90, ai_memory: 78, ai_syntax: 28, ai_speed: 20
+    }
+  };
+
+  function loadPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    document.getElementById('t_gwh').value = p.gwh;
+    document.getElementById('t_vrz').value = p.vrz;
+    document.getElementById('t_oio').value = p.oio;
+    document.getElementById('t_whm').value = p.whm;
+    document.getElementById('t_vrm').value = p.vrm;
+    document.getElementById('t_nvm').value = p.nvm;
+    document.getElementById('t_snt').value = p.snt;
+    document.getElementById('t_sps').value = p.sps;
+    document.getElementById('remoteToggle').checked = p.remote;
+
+    document.getElementById('ai_reasoning').value = p.ai_reasoning;
+    document.getElementById('ai_memory').value = p.ai_memory;
+    document.getElementById('ai_syntax').value = p.ai_syntax;
+    document.getElementById('ai_speed').value = p.ai_speed;
+
+    updateAll();
+    updateAICalibrator();
+  }
+
+  function updateAll() {
+    // Read subtests
+    const gwh = parseFloat(document.getElementById('t_gwh').value);
+    const vrz = parseFloat(document.getElementById('t_vrz').value);
+    const oio = parseFloat(document.getElementById('t_oio').value);
+    const whm = parseFloat(document.getElementById('t_whm').value);
+    const vrm = parseFloat(document.getElementById('t_vrm').value);
+    const nvm = parseFloat(document.getElementById('t_nvm').value);
+    const snt = parseFloat(document.getElementById('t_snt').value);
+    const sps = parseFloat(document.getElementById('t_sps').value);
+    const isRemote = document.getElementById('remoteToggle').checked;
+
+    // Update labels
+    document.getElementById('val_gwh').textContent = gwh;
+    document.getElementById('val_vrz').textContent = vrz;
+    document.getElementById('val_oio').textContent = oio;
+    document.getElementById('val_whm').textContent = whm;
+    document.getElementById('val_vrm').textContent = vrm;
+    document.getElementById('val_nvm').textContent = nvm;
+    document.getElementById('val_snt').textContent = snt;
+    document.getElementById('val_sps').textContent = sps;
+
+    // Telepractice Alert
+    document.getElementById('telepracticeAlert').style.display = isRemote ? 'block' : 'none';
+
+    // Compute composite scaled scores
+    // Empirical continuous norming scaling based on PAR 2026 report sample
+    const sum_vix = gwh + vrz;
+    const vix = Math.round(100 + (sum_vix - 100) * 0.7857);
+
+    const sum_nix = oio + whm;
+    const nix = Math.round(100 + (sum_nix - 100) * 0.7857);
+
+    const sum_cix = gwh + vrz + oio + whm;
+    const cix = Math.round(100 + (sum_cix - 200) * 0.4615);
+
+    const sum_cmx = vrm + nvm;
+    const cmx = Math.round(100 + (sum_cmx - 100) * 0.958);
+
+    const sum_spi = snt + sps;
+    const spi = isRemote ? 100 : Math.round(100 + (sum_spi - 100) * 0.85);
+
+    const sum_tvb = gwh + vrz + vrm + snt;
+    const tvb = Math.round(100 + (sum_tvb - 200) * 0.485);
+
+    const sum_tnb = oio + whm + nvm + sps;
+    const tnb = Math.round(100 + (sum_tnb - 200) * 0.485);
+
+    const sum_ttb = sum_cix + sum_cmx + sum_spi;
+    const ttb = Math.round(100 + (sum_ttb - 400) * 0.285);
+
+    // Update UI elements
+    updateIndexCard('vix', vix, 0.93);
+    updateIndexCard('nix', nix, 0.92);
+    updateIndexCard('cix', cix, 0.95);
+    updateIndexCard('cmx', cmx, 0.92);
+    updateIndexCard('spi', isRemote ? 100 : spi, 0.91);
+    updateIndexCard('ttb', ttb, 0.96);
+
+    if (isRemote) {
+      document.getElementById('res_spi').textContent = "EXCL";
+      document.getElementById('pct_spi').textContent = "Tidak Sah (Wright 2018)";
+      document.getElementById('ci_spi').textContent = "Eksklusi Jarak Jauh";
+    }
+
+    // PVI Calculations
+    const cixPvi = calcPvi([gwh, vrz, oio, whm]);
+    const ttbPvi = calcPvi([gwh, vrz, oio, whm, vrm, nvm, snt, sps]);
+
+    document.getElementById('cix_pvi_val').textContent = cixPvi;
+    document.getElementById('ttb_pvi_val').textContent = ttbPvi;
+
+    const cixPill = document.getElementById('cix_pvi_pill');
+    const cixText = document.getElementById('cix_pvi_text');
+    if (cixPvi <= 8) {
+      cixPill.className = 'pvi-pill pill-green';
+      cixPill.textContent = 'Unitary (>20%)';
+      cixText.textContent = 'Variabilitas antar-subtes rendah. CIX merupakan estimasi faktor g yang kohesif dan terpadu.';
+    } else if (cixPvi <= 12) {
+      cixPill.className = 'pvi-pill pill-amber';
+      cixPill.textContent = 'Moderate (10-15%)';
+      cixText.textContent = 'Variabilitas moderat. Disparitas subtes penalaran mulai melebar.';
+    } else {
+      cixPill.className = 'pvi-pill pill-red';
+      cixPill.textContent = 'High Scatter (<5%)';
+      cixText.textContent = 'Variabilitas CIX signifikan. CIX tidak lagi unitary; evaluasi subtes individual secara hati-hati.';
+    }
+
+    const ttbPill = document.getElementById('ttb_pvi_pill');
+    const ttbText = document.getElementById('ttb_pvi_text');
+    if (ttbPvi <= 13) {
+      ttbPill.className = 'pvi-pill pill-green';
+      ttbPill.textContent = 'Normal (>20%)';
+      ttbText.textContent = 'Sebaran profil seluruh baterai normal dan seimbang.';
+    } else if (ttbPvi <= 19) {
+      ttbPill.className = 'pvi-pill pill-amber';
+      ttbPill.textContent = 'Moderat (10-15%)';
+      ttbText.textContent = 'Divergensi moderat antara domain penalaran, memori, atau kecepatan.';
+    } else {
+      ttbPill.className = 'pvi-pill pill-red';
+      ttbPill.textContent = 'Rare (<1%)';
+      ttbText.textContent = 'Variabilitas seluruh baterai sangat langka (<1% populasi). Polarisasi tajam antar-kemampuan kognitif.';
+    }
+
+    // Render Discrepancies
+    renderDiscrepancies(vix, nix, cix, cmx, spi, tvb, tnb, vrm, nvm, snt, sps, isRemote);
+
+    // Render Scatter Chart
+    renderScatterChart([
+      { name: 'GWH', t: gwh, col: '#38bdf8' },
+      { name: 'VRZ', t: vrz, col: '#38bdf8' },
+      { name: 'OIO', t: oio, col: '#38bdf8' },
+      { name: 'WHM', t: whm, col: '#38bdf8' },
+      { name: 'VRM', t: vrm, col: '#818cf8' },
+      { name: 'NVM', t: nvm, col: '#818cf8' },
+      { name: 'SNT', t: snt, col: '#fbbf24' },
+      { name: 'SPS', t: sps, col: '#fbbf24' }
+    ]);
+  }
+
+  function updateIndexCard(key, score, rel) {
+    const z = (score - 100) / 15.0;
+    const pct = zToPercentile(z);
+    const sem = 15.0 * Math.sqrt(1.0 - rel);
+    const me = Math.round(1.645 * sem);
+
+    document.getElementById(`res_${key}`).textContent = score;
+    document.getElementById(`pct_${key}`).textContent = `Persentil ${pct}`;
+    document.getElementById(`ci_${key}`).textContent = `90% CI: [${score - me}-${score + me}]`;
+  }
+
+  function renderDiscrepancies(vix, nix, cix, cmx, spi, tvb, tnb, vrm, nvm, snt, sps, isRemote) {
+    const tbody = document.getElementById('discTableBody');
+    tbody.innerHTML = '';
+
+    const list = [
+      {
+        name: 'VIX vs NIX',
+        diff: Math.abs(vix - nix),
+        dir: vix >= nix ? 'VIX > NIX' : 'VIX < NIX',
+        crit05: 9, crit01: 12,
+        prev: Math.abs(vix - nix) <= 12 ? '>20%' : (Math.abs(vix - nix) <= 16 ? '15%' : '5%'),
+        note: 'Farmer & Kim (2020) r_diff ≈ 0.79'
+      },
+      {
+        name: 'CIX vs CMX',
+        diff: Math.abs(cix - cmx),
+        dir: cix >= cmx ? 'CIX > CMX' : 'CIX < CMX',
+        crit05: 9, crit01: 12,
+        prev: Math.abs(cix - cmx) <= 14 ? '>20%' : (Math.abs(cix - cmx) <= 34 ? '5%' : '1%'),
+        note: 'Pemisahan Memori dari Penalaran'
+      },
+      {
+        name: 'CIX vs SPI',
+        diff: isRemote ? '-' : Math.abs(cix - spi),
+        dir: isRemote ? 'Eksklusi Remote' : (cix >= spi ? 'CIX > SPI' : 'CIX < SPI'),
+        crit05: 9, crit01: 12,
+        prev: isRemote ? '-' : (Math.abs(cix - spi) <= 12 ? '>20%' : '10%'),
+        note: isRemote ? 'Wright (2018)' : 'Reflective vs Speed'
+      },
+      {
+        name: 'VRM vs NVM',
+        diff: Math.abs(Math.round(vrm) - Math.round(nvm)),
+        dir: vrm >= nvm ? 'VRM > NVM' : 'VRM < NVM',
+        crit05: 14, crit01: 18,
+        prev: Math.abs(vrm - nvm) <= 14 ? '>20%' : (Math.abs(vrm - nvm) <= 28 ? '5%' : '1%'),
+        note: 'Verbal vs Visual Memory'
+      },
+      {
+        name: 'SNT vs SPS',
+        diff: isRemote ? '-' : Math.abs(Math.round(snt) - Math.round(sps)),
+        dir: isRemote ? 'Eksklusi Remote' : (snt >= sps ? 'SNT > SPS' : 'SNT < SPS'),
+        crit05: 15, crit01: 20,
+        prev: isRemote ? '-' : (Math.abs(snt - sps) <= 25 ? '15%' : '1%'),
+        note: isRemote ? 'Wright (2018)' : 'Verbal vs Visual Speed'
+      },
+      {
+        name: 'TVB vs TNB',
+        diff: Math.abs(tvb - tnb),
+        dir: tvb >= tnb ? 'TVB > TNB' : 'TVB < TNB',
+        crit05: 10, crit01: 13,
+        prev: Math.abs(tvb - tnb) <= 18 ? '>20%' : (Math.abs(tvb - tnb) <= 32 ? '10%' : '1%'),
+        note: 'Total Verbal vs Nonverbal'
+      }
+    ];
+
+    list.forEach(item => {
+      const tr = document.createElement('tr');
+      const sig05 = item.diff !== '-' && item.diff >= item.crit05 ? '<span style="color:#34d399;">Ya</span>' : '<span style="color:#94a3b8;">Tidak</span>';
+      const sig01 = item.diff !== '-' && item.diff >= item.crit01 ? '<span style="color:#38bdf8; font-weight:700;">Ya (.01)</span>' : '<span style="color:#94a3b8;">Tidak</span>';
+      tr.innerHTML = `
+        <td style="font-weight:600; color:#f1f5f9;">${item.name}</td>
+        <td>${item.dir} (${item.diff})</td>
+        <td>${sig05}</td>
+        <td>${sig01}</td>
+        <td><span class="badge" style="font-size:0.7rem;">${item.prev}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderScatterChart(subtests) {
+    const svg = document.getElementById('scatterSvg');
+    const width = 480;
+    const height = 140;
+    const padX = 40;
+    const padY = 20;
+
+    const meanT = subtests.reduce((acc, s) => acc + s.t, 0) / subtests.length;
+    document.getElementById('mean_t_label').textContent = `Mean T: ${meanT.toFixed(1)}`;
+
+    const minT = 10;
+    const maxT = 95;
+    const scaleY = (t) => height - padY - ((t - minT) / (maxT - minT)) * (height - 2 * padY);
+    const stepX = (width - 2 * padX) / (subtests.length - 1);
+
+    let html = '';
+
+    // Population T=50 reference line
+    const y50 = scaleY(50);
+    html += `<line x1="${padX}" y1="${y50}" x2="${width - padX}" y2="${y50}" stroke="#475569" stroke-dasharray="3,3" stroke-width="1.5" />`;
+    html += `<text x="${padX - 8}" y="${y50 + 4}" fill="#64748b" font-size="10" text-anchor="end">T=50</text>`;
+
+    // Individual Mean T line
+    const yMean = scaleY(meanT);
+    html += `<line x1="${padX}" y1="${yMean}" x2="${width - padX}" y2="${yMean}" stroke="rgba(56, 189, 248, 0.4)" stroke-width="1" />`;
+
+    // Connect line
+    let pathD = '';
+    subtests.forEach((s, idx) => {
+      const x = padX + idx * stepX;
+      const y = scaleY(s.t);
+      if (idx === 0) pathD += `M ${x} ${y}`;
+      else pathD += ` L ${x} ${y}`;
+    });
+    html += `<path d="${pathD}" fill="none" stroke="#64748b" stroke-width="2" />`;
+
+    // Data points & Labels
+    subtests.forEach((s, idx) => {
+      const x = padX + idx * stepX;
+      const y = scaleY(s.t);
+      html += `<circle cx="${x}" cy="${y}" r="5" fill="${s.col}" stroke="#0f172a" stroke-width="2" />`;
+      html += `<text x="${x}" y="${y - 9}" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">${Math.round(s.t)}</text>`;
+      html += `<text x="${x}" y="${height - 4}" fill="#94a3b8" font-size="9" text-anchor="middle">${s.name}</text>`;
+    });
+
+    svg.innerHTML = html;
+  }
+
+  function updateAICalibrator() {
+    const rawReason = parseFloat(document.getElementById('ai_reasoning').value);
+    const memory = parseFloat(document.getElementById('ai_memory').value);
+    const syntax = parseFloat(document.getElementById('ai_syntax').value);
+    const speed = parseFloat(document.getElementById('ai_speed').value);
+
+    document.getElementById('val_ai_reasoning').textContent = rawReason + '%';
+    document.getElementById('val_ai_memory').textContent = memory + '%';
+    document.getElementById('val_ai_syntax').textContent = syntax + '%';
+    document.getElementById('val_ai_speed').textContent = speed + '%';
+
+    // Confounded Naive Benchmark: heavily penalizes formatting and timeouts
+    const syntaxLoss = syntax * 0.4;
+    const speedLoss = speed * 0.3;
+    const memoryLoss = (100.0 - memory) * 0.2;
+    const naiveScore = Math.max(0, rawReason - (syntaxLoss + speedLoss + memoryLoss));
+
+    // Isolated g_AI score on IQ scale (M=100, SD=15, 100% acc ≈ 130 IQ)
+    const gAiScore = 70.0 + (rawReason * 0.6);
+    const lostPoints = rawReason - naiveScore;
+
+    document.getElementById('res_ai_naive').textContent = naiveScore.toFixed(1) + '%';
+    document.getElementById('res_ai_g').textContent = gAiScore.toFixed(1);
+    document.getElementById('res_ai_loss').textContent = '-' + lostPoints.toFixed(1) + ' pts';
+
+    const verdictBox = document.getElementById('ai_verdict_text');
+    if (syntax > 20) {
+      verdictBox.innerHTML = `⚠️ <strong>HIGH MOTOR/SYNTAX CONFOUND:</strong> Model tereliminasi pada benchmark akibat kegagalan format sintaks tool-calling (${syntax}% eror parsing JSON), padahal deduksi logis internalnya mencapai ${rawReason}%. Solusi tepat: perbaiki adapter skema API atau harness parsing, BUKAN merombak bobot penalaran model!`;
+    } else if (speed > 25) {
+      verdictBox.innerHTML = `⚠️ <strong>HIGH SPEED/TIMEOUT CONFOUND:</strong> Model melakukan refleksi multi-step mendalam (test-time compute) tetapi terputus oleh batas execution timeout. Evaluasi kecepatan harus dipisahkan dari evaluasi penalaran induktif-deduktif.`;
+    } else if (memory < 60) {
+      verdictBox.innerHTML = `⚠️ <strong>MEMORY RETRIEVAL BOTTLENECK (Low CMX_AI):</strong> Model memiliki penalaran logis tinggi namun gagal mengambil fakta pada konteks panjang. Ini analog dengan sindrom Twice-Exceptional pada manusia.`;
+    } else {
+      verdictBox.innerHTML = `✅ <strong>UNITARY g_AI REASONING:</strong> Kapasitas penalaran model stabil, terpadu, dan terisolasi dengan baik dari hambatan eksekusi format JSON maupun latensi runtime.`;
+    }
+  }
+
+  // Initialize on load
+  window.addEventListener('DOMContentLoaded', () => {
+    updateAll();
+    updateAICalibrator();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "day": "Day 08 (18:00)",
+  "date": "2026-12-18",
+  "title": "RIAS-2 NU g-Factor Isolator & Profile Variability Analyzer: Diagnostic PVI Engine, Discrepancy Split Audit, & Motor-Confounding Guardrails for Human & AI Reasoning",
+  "course": "RIAS-2 NU (Psikometri & Asesmen Kognitif)",
+  "type": "Python CLI Mini-Tool + Interactive HTML Simulator",
+  "source_file": "PAR_2026_RIAS-2_NU_Score_Report_Sample.pdf, PAR_2026_RIAS-2_NU_Interpretive_Report_Sample.pdf, & 01_Sintesis_Riset_RIAS-2_NU_2026.md",
+  "source_topic": "Isolasi Kemurnian Faktor g (CIX) dari Hambatan Motorik/Memori, Kalkulasi Profile Variability Index (PVI; Plake et al., 1981), Matriks Diskrepansi Indeks (VIX-NIX, CIX-CMX, CIX-SPI), Audit Validitas Telepractice (Wright 2018), dan Kalibrasi Benchmark Bebas-Konfounding Evaluasi AI"
+}
