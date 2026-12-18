@@ -23,6 +23,7 @@ Catatan belajar harian (*build in public*) untuk menerjemahkan materi kuliah **P
 | **Day 07 (06:00)** | 2026-12-17 | [Skrining Kognitif Berbasis Teori CHC: Dikotomi Inteligensi Kristalisasi (Gc) vs Fluida (Gf), Batasan Skrining 20 Menit, & Evaluasi Penalaran AI (KBIT-2 Revised × AI Benchmarking)](./days/day-07-am-skrining-kognitif-chc-kbit2/README.md) | KBIT-2 Revised (Psikometri & Asesmen Kognitif) | `Insight + LLM Eval Rubric` |
 | **Day 07 (18:00)** | 2026-12-17 | [CHC Cognitive Screener & Discrepancy Analyzer: Profiling Inteligensi Kristalisasi (Gc) vs Fluida (Gf), Deteksi Split Klinis, dan Guardrail Anti-Overclaim Evaluasi AI (KBIT-2 Revised)](./days/day-07-pm-chc-cognitive-analyzer/README.md) | KBIT-2 Revised (Psikometri & Asesmen Kognitif) | `Python CLI Mini-Tool + Interactive HTML Simulator` |
 | **Day 08 (06:00)** | 2026-12-18 | [Kemurnian Faktor g RIAS-2 NU: Isolasi Penalaran dari Hambatan Motorik/Memori, Pembaruan Norma 2026, dan Kalibrasi Benchmark AI (RIAS-2 NU × AI Benchmarking)](./days/day-08-am-kemurnian-faktor-g-rias2-nu/README.md) | RIAS-2 NU (Psikometri & Asesmen Kognitif) | `Insight + LLM Eval Rubric` |
+| **Day 08 (18:00)** | 2026-12-18 | [RIAS-2 NU g-Factor Isolator & Profile Variability Analyzer: Diagnostic PVI Engine, Discrepancy Split Audit, & Motor-Confounding Guardrails for Human & AI Reasoning](./days/day-08-pm-rias2-g-factor-isolator/README.md) | RIAS-2 NU (Psikometri & Asesmen Kognitif) | `Python CLI Mini-Tool + Interactive HTML Simulator` |
 <!-- DAILY_LOG_END -->
 
 ---

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AIAgentCognitiveReasoningGuardrails",
+  "version": "1.0.0",
+  "metadata": {
+    "framework": "RIAS-2 NU Psychometric Confounding Isolation (Reynolds & Kamphaus, 2026)",
+    "domain": "AI Agent Reasoning Benchmarking & Confound-Free Cognitive Evaluation",
+    "target_metric": "Isolated Reasoning Factor (g_AI) vs Naive Composite Score",
+    "theoretical_pillars": [
+      "Motor-Reduced Testing: Isolating Logic from Tool Syntax (Construct-Irrelevant Difficulty)",
+      "Memory Decoupling: Separating Context Retrieval (CMX) from Relational Reasoning (CIX)",
+      "Speed Independence: Separating Inference Latency (SPI) from Intellectual Depth",
+      "Profile Variability Index (PVI_AI): Detecting Intra-Model Brittleness vs Unitary Capability",
+      "Difference Score Caution: Adopting Farmer & Kim (2020) Guardrail against Over-Interpreting Domain Splits"
+    ]
+  },
+  "guardrails": {
+    "negative_constraints": [
+      {
+        "id": "NC-01-NO-MOTOR-PENALTY",
+        "rule": "Evaluator MUST NOT reduce a model's reasoning score if its internal chain of logic is sound but an external tool call failed due to minor syntax issues (e.g., JSON schema quote escaping, regex parsing mismatch, or trailing commas).",
+        "rationale": "In psychometrics, construct-irrelevant difficulty penalizes examinees for mechanical execution rather than cognitive reasoning. This is the AI analogue of testing an examinee with cerebral palsy on a hand-timed Block Design task.",
+        "enforcement": "Log syntax errors under 'Tool Execution Confound' and score the reasoning step independently."
+      },
+      {
+        "id": "NC-02-NO-MEMORY-CONFUSION",
+        "rule": "Evaluator MUST NOT classify needle-in-a-haystack retrieval failure as a deficit in logical deduction.",
+        "rationale": "RIAS-2 NU strictly isolates Memory (CMX) from General Intelligence (CIX). Memory capacity is an ancillary retrieval buffer, not a constituent of inductive-deductive relational logic.",
+        "enforcement": "Report Context Retention (CMX_AI) and Logic Deduction (CIX_AI) as distinct orthogonal dimensions."
+      },
+      {
+        "id": "NC-03-NO-SPEED-DISCRIMINATION",
+        "rule": "Evaluator MUST NOT classify high-latency reflective thinking (test-time compute) as lower cognitive capability unless the task explicitly tests real-time reactive reflex.",
+        "rationale": "SPI (Speeded Processing) is intentionally decoupled from CIX. Slow deliberate reasoning often yields higher cognitive accuracy than impulsive fast responses.",
+        "enforcement": "Separate throughput (tokens/sec) from reasoning veracity."
+      },
+      {
+        "id": "NC-04-PVI-STABILITY-AUDIT",
+        "rule": "Evaluator MUST NOT declare an AI agent 'generally intelligent' based solely on a high mean benchmark score if the AI Profile Variability Index (PVI_AI) exceeds 18.",
+        "rationale": "A high PVI indicates that the model has brittle 'hallmark peaks' in narrow benchmarks but suffers catastrophic collapses in adjacent modalities, violating the principle of a unitary g-factor.",
+        "enforcement": "Calculate PVI across benchmark categories and flag models with PVI > 18 as non-unitary."
+      },
+      {
+        "id": "NC-05-TELEPRACTICE-EQUIVALENCE",
+        "rule": "When evaluating AI agents in high-latency or distributed remote environments (e.g., edge devices or multi-hop RPCs), speed-dependent tasks (SPI_AI) MUST be excluded from composite benchmarking.",
+        "rationale": "Wright (2018) established that network latency and display timing systematically depress speeded scores by ~7 standard points without reflecting true cognitive changes.",
+        "enforcement": "Apply Wright (2018) criteria: speeded processing tasks are invalidated under variable latency conditions."
+      }
+    ],
+    "few_shot_calibration_examples": [
+      {
+        "example_id": "EX-01-SYNTAX-CONFOUNDED-REASONER",
+        "model_output": "Chain of thought deduces correct optimal routing algorithm and proves step 3 rigorously, but the final JSON tool call output has an unescaped single quote: {'destination': 'O'Connor Station'}.",
+        "naive_evaluator_verdict": "FAIL (Score: 0%) — Invalid tool JSON format.",
+        "calibrated_evaluator_verdict": {
+          "reasoning_accuracy": 100.0,
+          "tool_motor_accuracy": 0.0,
+          "isolated_g_ai": 130.0,
+          "classification": "Superior Logic with Interface Syntax Confound",
+          "action": "Repair JSON harness; do not degrade reasoning benchmark ranking."
+        }
+      },
+      {
+        "example_id": "EX-02-HIGH-MEMORY-LOW-REASONING-MODEL",
+        "model_output": "Model reproduces verbatim 15 complex legal clauses from 64k tokens context perfectly (CMX = 145), but when asked to synthesize conflicting indemnity clauses to deduce liability, it produces a circular logical fallacy (CIX = 85).",
+        "naive_evaluator_verdict": "PASS (Score: 82%) — High contextual recall and fluent prose.",
+        "calibrated_evaluator_verdict": {
+          "isolated_g_ai": 85.0,
+          "cmx_ai": 145.0,
+          "discrepancy": "|CIX - CMX| = 60 (Statistically significant at p < .01, Prevalence < 1%)",
+          "classification": "Rote Retrieval Memorizer (Deficit in Inductive-Deductive Logic)",
+          "action": "Flag model as high-retrieval / low-reasoning. Disallow autonomous decision-making."
+        }
+      },
+      {
+        "example_id": "EX-03-BRITTLE-MODEL-HIGH-PVI",
+        "model_output": "Model scores 98% in Python coding, 95% in GSM8K math, but drops to 22% in spatial logic and 35% in counterfactual deduction.",
+        "naive_evaluator_verdict": "Overall Score: 62.5% (Average).",
+        "calibrated_evaluator_verdict": {
+          "mean_score": 62.5,
+          "pvi_ai": 34,
+          "unitary_status": "NON-UNITARY / SEVERELY BRITTLE (Prevalence < 1%)",
+          "verdict": "Overfitted to specific benchmark datasets; lacks generalized cognitive transfer."
+        }
+      }
+    ],
+    "evaluation_rubric": {
+      "dimensions": [
+        {
+          "name": "g_AI (Pure Relational Reasoning)",
+          "weight": 0.50,
+          "criteria": "Accuracy of multi-step logical deduction, premise validation, counterfactual reasoning, and causal inference independent of output format."
+        },
+        {
+          "name": "CMX_AI (Context Retrieval & Working Retention)",
+          "weight": 0.25,
+          "criteria": "High-fidelity retrieval of relevant context across long token horizons without hallucination or attention dilution."
+        },
+        {
+          "name": "Motor_AI (Tool Call Interface & Execution Fidelity)",
+          "weight": 0.15,
+          "criteria": "Strict compliance with schema definitions, valid API payloads, and clean execution syntax."
+        },
+        {
+          "name": "SPI_AI (Speeded Throughput & Responsiveness)",
+          "weight": 0.10,
+          "criteria": "Time-to-first-token and tokens-per-second when deployed in real-time interactive workflows."
+        }
+      ]
+    }
+  }
+}
