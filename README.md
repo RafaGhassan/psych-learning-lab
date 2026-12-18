@@ -24,6 +24,7 @@ Catatan belajar harian (*build in public*) untuk menerjemahkan materi kuliah **P
 | **Day 07 (18:00)** | 2026-12-17 | [CHC Cognitive Screener & Discrepancy Analyzer: Profiling Inteligensi Kristalisasi (Gc) vs Fluida (Gf), Deteksi Split Klinis, dan Guardrail Anti-Overclaim Evaluasi AI (KBIT-2 Revised)](./days/day-07-pm-chc-cognitive-analyzer/README.md) | KBIT-2 Revised (Psikometri & Asesmen Kognitif) | `Python CLI Mini-Tool + Interactive HTML Simulator` |
 | **Day 08 (06:00)** | 2026-12-18 | [Kemurnian Faktor g RIAS-2 NU: Isolasi Penalaran dari Hambatan Motorik/Memori, Pembaruan Norma 2026, dan Kalibrasi Benchmark AI (RIAS-2 NU × AI Benchmarking)](./days/day-08-am-kemurnian-faktor-g-rias2-nu/README.md) | RIAS-2 NU (Psikometri & Asesmen Kognitif) | `Insight + LLM Eval Rubric` |
 | **Day 08 (18:00)** | 2026-12-18 | [RIAS-2 NU g-Factor Isolator & Profile Variability Analyzer: Diagnostic PVI Engine, Discrepancy Split Audit, & Motor-Confounding Guardrails for Human & AI Reasoning](./days/day-08-pm-rias2-g-factor-isolator/README.md) | RIAS-2 NU (Psikometri & Asesmen Kognitif) | `Python CLI Mini-Tool + Interactive HTML Simulator` |
+| **Day 09 (06:00)** | 2026-12-19 | [Validitas Inkremental & Arsitektur Bifaktor RIAS-2: Pembuktian Dominasi Faktor g (Nelson & Canivez), Jebakan Kontaminasi Gc pada Penalaran Nonverbal, dan Kalibrasi Multi-Task Benchmark AI](./days/day-09-am-validitas-inkremental-bifaktor-rias2/README.md) | RIAS-2 NU (Psikometri & Asesmen Kognitif) | `Insight + LLM Eval Rubric` |
 <!-- DAILY_LOG_END -->
 
 ---
