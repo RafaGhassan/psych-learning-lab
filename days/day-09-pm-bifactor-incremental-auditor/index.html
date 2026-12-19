@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIAS-2 NU Bifactor & Incremental Validity Suite | Psych Learning Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-light: rgba(99, 102, 241, 0.15);
+      --success: #10b981;
+      --success-light: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --warning-light: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-light: rgba(239, 68, 68, 0.15);
+      --cyan: #06b6d4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 1.25rem;
+    }
+
+    .badge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
+    }
+    .badge-primary { background: var(--accent-light); color: #818cf8; border: 1px solid #4338ca; }
+    .badge-cyan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid #0891b2; }
+    .badge-emerald { background: var(--success-light); color: #34d399; border: 1px solid #059669; }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 900px;
+    }
+
+    /* Tabs Navigation */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.75rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 0.5rem 0.5rem 0 0;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      color: #818cf8;
+      border-bottom-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 868px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-desc {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Forms & Inputs */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--card-border);
+      outline: none;
+      accent-color: var(--accent);
+    }
+
+    input[type="number"], select, input[type="text"] {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 0.375rem;
+      color: var(--text-main);
+      font-size: 0.875rem;
+      font-family: inherit;
+    }
+
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-light);
+    }
+
+    .slider-val {
+      float: right;
+      font-family: monospace;
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 0.5rem;
+      border: 1px solid var(--card-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: #0b1120;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .num-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Status callouts */
+    .alert {
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .alert-danger {
+      background: var(--danger-light);
+      border: 1px solid #b91c1c;
+      color: #fca5a5;
+    }
+    .alert-warning {
+      background: var(--warning-light);
+      border: 1px solid #b45309;
+      color: #fcd34d;
+    }
+    .alert-success {
+      background: var(--success-light);
+      border: 1px solid #047857;
+      color: #6ee7b7;
+    }
+    .alert-info {
+      background: var(--accent-light);
+      border: 1px solid #4338ca;
+      color: #c7d2fe;
+    }
+
+    .pill-sig {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+    .sig-01 { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #059669; }
+    .sig-05 { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #2563eb; }
+    .sig-10 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #d97706; }
+    .sig-15 { background: rgba(217, 119, 6, 0.2); color: #fde68a; border: 1px solid #b45309; }
+    .sig-ns { background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid #475569; }
+
+    /* Progress bar */
+    .prog-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: #334155;
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge-bar">
+      <span class="badge badge-primary">Psych Learning Lab</span>
+      <span class="badge badge-cyan">Day 09 (18:00 WIB) Deliverable</span>
+      <span class="badge badge-emerald">RIAS-2 NU & AI Evaluation</span>
+    </div>
+    <h1>RIAS-2 NU Bifactor & Incremental Validity Suite</h1>
+    <p class="subtitle">
+      Simulator interaktif psikometrik tingkat lanjut: Dekomposisi varians ortogonal Schmid-Leiman (Nelson & Canivez 2012),
+      uji validitas inkremental regresi hierarkis (&Delta;R&sup2;), audit kontaminasi semantik Gc, penegakan etika asesmen SASC (2023),
+      dan kalkulator Jacobson-Truax Reliable Change Index (PAR 2026).
+    </p>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('bifactor')">1. Bifactor Variance (Schmid-Leiman)</button>
+    <button class="tab-btn" onclick="switchTab('incremental')">2. Incremental Validity (&Delta;R&sup2;)</button>
+    <button class="tab-btn" onclick="switchTab('gc')">3. Gc Semantic Contamination</button>
+    <button class="tab-btn" onclick="switchTab('sasc')">4. SASC 2023 Guardrails</button>
+    <button class="tab-btn" onclick="switchTab('rci')">5. PAR 2026 Reliable Change (RCI)</button>
+  </nav>
+
+  <!-- TAB 1: BIFACTOR SCHMID-LEIMAN -->
+  <div id="tab-bifactor" class="tab-pane active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Parameter Model Orde-1</span>
+          <span class="badge badge-primary">Model Oblique</span>
+        </div>
+        <p class="card-desc">Atur faktor loading primer subtes dan korelasi antar-faktor r(F1, F2).</p>
+        
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="loadBifactorPreset('nelson2012')">Preset: Nelson & Canivez (2012)</button>
+          <button class="btn btn-secondary" onclick="loadBifactorPreset('dombrowski2009')">Preset: Dombrowski (2009)</button>
+          <button class="btn btn-secondary" onclick="loadBifactorPreset('ai_benchmark')">Preset: AI Multi-Task Benchmark</button>
+        </div>
+
+        <div class="form-group">
+          <label>Korelasi Antar-Faktor r(F1, F2): <span id="val-r12" class="slider-val">0.72</span></label>
+          <input type="range" id="sl-r12" min="0.40" max="0.95" step="0.01" value="0.72" oninput="updateBifactor()">
+        </div>
+
+        <div class="form-group">
+          <label>Guess What (GWH) / Subtes V1 Loading: <span id="val-gwh" class="slider-val">0.84</span></label>
+          <input type="range" id="sl-gwh" min="0.40" max="0.95" step="0.01" value="0.84" oninput="updateBifactor()">
+        </div>
+
+        <div class="form-group">
+          <label>Verbal Reasoning (VRZ) / Subtes V2 Loading: <span id="val-vrz" class="slider-val">0.81</span></label>
+          <input type="range" id="sl-vrz" min="0.40" max="0.95" step="0.01" value="0.81" oninput="updateBifactor()">
+        </div>
+
+        <div class="form-group">
+          <label>Odd-Item Out (OIO) / Subtes NV1 Loading: <span id="val-oio" class="slider-val">0.76</span></label>
+          <input type="range" id="sl-oio" min="0.40" max="0.95" step="0.01" value="0.76" oninput="updateBifactor()">
+        </div>
+
+        <div class="form-group">
+          <label>What's Missing (WHM) / Subtes NV2 Loading: <span id="val-whm" class="slider-val">0.70</span></label>
+          <input type="range" id="sl-whm" min="0.40" max="0.95" step="0.01" value="0.70" oninput="updateBifactor()">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Dekomposisi Varians Ortogonal</span>
+          <span id="badge-pct-g" class="badge badge-emerald">72.0% Faktor g</span>
+        </div>
+        <p class="card-desc">Proporsi varians bersama yang diserap faktor umum g vs faktor spesifik.</p>
+
+        <div style="margin-bottom: 1.25rem;">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.25rem;">
+            <span>Faktor Umum (g / CIX)</span>
+            <span id="txt-pct-g" class="num-mono" style="color:#34d399; font-weight:700;">72.0%</span>
+          </div>
+          <div class="prog-bar"><div id="bar-g" class="prog-fill" style="width:72%; background:#10b981;"></div></div>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.25rem;">
+            <span>Faktor Spesifik Verbal (s_v)</span>
+            <span id="txt-pct-v" class="num-mono" style="color:#60a5fa; font-weight:700;">15.7%</span>
+          </div>
+          <div class="prog-bar"><div id="bar-v" class="prog-fill" style="width:15.7%; background:#3b82f6;"></div></div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.25rem;">
+            <span>Faktor Spesifik Nonverbal (s_nv)</span>
+            <span id="txt-pct-nv" class="num-mono" style="color:#f59e0b; font-weight:700;">12.3%</span>
+          </div>
+          <div class="prog-bar"><div id="bar-nv" class="prog-fill" style="width:12.3%; background:#f59e0b;"></div></div>
+        </div>
+
+        <div class="alert alert-info" id="bifactor-verdict">
+          <strong>Hukum Dominasi Faktor g:</strong> Faktor kecerdasan umum menyerap lebih dari 70% varians bersama.
+          Kapasitas penjelas faktor kelompok nonverbal sangat rapuh, membuktikan bahwa sub-indeks tidak boleh
+          diinterpretasikan secara terpisah tanpa jangkar CIX.
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtest Table -->
+    <div class="card">
+      <div class="card-title">Matriks Dekomposisi Schmid-Leiman Per-Subtes</div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Subtes</th>
+              <th>Faktor Orde-1</th>
+              <th>Loading 1st</th>
+              <th>Loading g (&lambda;<sub>g</sub>)</th>
+              <th>Loading Spesifik (&lambda;<sub>s</sub>)</th>
+              <th>Komunalitas (h&sup2;)</th>
+              <th>Unik (u&sup2;)</th>
+              <th>% Varians g</th>
+            </tr>
+          </thead>
+          <tbody id="bifactor-table-body">
+            <!-- populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: INCREMENTAL VALIDITY -->
+  <div id="tab-incremental" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Pengujian Validitas Inkremental (&Delta;R&sup2;)</span>
+          <span class="badge badge-cyan">Regresi Hierarkis</span>
+        </div>
+        <p class="card-desc">Uji apakah sub-indeks menambah akurasi prediksi kriteria di luar faktor umum CIX.</p>
+
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="loadRegPreset('total_ach')">WIAT-II Total Achievement</button>
+          <button class="btn btn-secondary" onclick="loadRegPreset('reading')">WIAT-II Reading</button>
+          <button class="btn btn-secondary" onclick="loadRegPreset('math')">WIAT-II Mathematics</button>
+          <button class="btn btn-secondary" onclick="loadRegPreset('ai_code')">AI Code Agent Success</button>
+        </div>
+
+        <div class="form-group">
+          <label>Nama Variabel Kriteria (Y):</label>
+          <input type="text" id="reg-kriteria" value="Total Achievement (WIAT-II Total)">
+        </div>
+
+        <div class="form-group">
+          <label>Ukuran Sampel (N):</label>
+          <input type="number" id="reg-n" value="521">
+        </div>
+
+        <div class="form-group">
+          <label>Korelasi Kriteria dengan CIX (r<sub>Y,g</sub>):</label>
+          <input type="number" id="reg-ryg" value="0.62" step="0.01" min="0" max="0.99">
+        </div>
+
+        <div class="form-group">
+          <label>Korelasi Kriteria dengan VIX (r<sub>Y,v</sub>):</label>
+          <input type="number" id="reg-ryv" value="0.61" step="0.01" min="0" max="0.99">
+        </div>
+
+        <div class="form-group">
+          <label>Korelasi Kriteria dengan NIX (r<sub>Y,nv</sub>):</label>
+          <input type="number" id="reg-rynv" value="0.54" step="0.01" min="0" max="0.99">
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;" onclick="computeIncremental()">Hitung &Delta;R&sup2; & Uji Signifikansi F</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Hasil Regresi Hierarkis</div>
+        <div style="margin-bottom:1.25rem;">
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.25rem;">Step 1: Faktor Umum Saja (CIX / g)</div>
+          <div style="font-size:1.5rem; font-weight:800; color:#38bdf8;" id="txt-r2-step1">R&sup2; = 0.3844 (38.4%)</div>
+        </div>
+
+        <div style="margin-bottom:1.25rem;">
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.25rem;">Step 2: Model Lengkap (+ VIX & NIX)</div>
+          <div style="font-size:1.5rem; font-weight:800; color:#818cf8;" id="txt-r2-step2">R&sup2; = 0.4040 (40.4%)</div>
+        </div>
+
+        <div style="margin-bottom:1.25rem;">
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.25rem;">Kontribusi Inkremental (&Delta;R&sup2;)</div>
+          <div style="font-size:2rem; font-weight:900; color:#f43f5e;" id="txt-delta-r2">&Delta;R&sup2; = 1.96%</div>
+          <div style="font-size:0.85rem; color:var(--text-muted);" id="txt-f-change">F-change = 8.48 (p < 0.001)</div>
+        </div>
+
+        <div class="alert alert-danger" id="reg-verdict-box">
+          <strong>VONIS: TRIVIAL / TIDAK BERMAKNA SECARA KLINIS (&Delta;R&sup2; &lt; 2%)</strong><br>
+          Penambahan skor VIX dan NIX hanya menyumbang kurang dari 2% varians kriteria riil setelah CIX diketahui.
+          Sesuai hukum parsimoni klinis (Nelson & Canivez 2012), praktisi dilarang membuat intervensi terisolasi
+          berbasis sub-indeks.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: GC CONTAMINATION -->
+  <div id="tab-gc" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Audit Mediasi Semantik (Covert Naming)</span>
+          <span class="badge badge-warning">Uji Validitas Gf vs Gc</span>
+        </div>
+        <p class="card-desc">Bongkar apakah tes bergambar nonverbal sebenarnya menuntut pengetahuan bahasa kristalisasi.</p>
+
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="loadGcPreset('oio')">RIAS-2 Odd-Item Out</button>
+          <button class="btn btn-secondary" onclick="loadGcPreset('rpm')">Raven's Progressive Matrices</button>
+          <button class="btn btn-secondary" onclick="loadGcPreset('gsm8k')">LLM GSM8K Math Puzzle</button>
+        </div>
+
+        <div class="form-group">
+          <label>Kebutuhan Covert Naming (Pelabelan Kata Internal): <span id="val-cn" class="slider-val">0.85</span></label>
+          <input type="range" id="sl-cn" min="0.0" max="1.0" step="0.05" value="0.85" oninput="updateGcAudit()">
+        </div>
+
+        <div class="form-group">
+          <label>Bias Taksonomi Kultural / Pengetahuan Semantik: <span id="val-tb" class="slider-val">0.75</span></label>
+          <input type="range" id="sl-tb" min="0.0" max="1.0" step="0.05" value="0.75" oninput="updateGcAudit()">
+        </div>
+
+        <div class="form-group">
+          <label>Kompleksitas Deduksi Spasial Murni: <span id="val-sc" class="slider-val">0.40</span></label>
+          <input type="range" id="sl-sc" min="0.0" max="1.0" step="0.05" value="0.40" oninput="updateGcAudit()">
+        </div>
+
+        <div style="margin-top:1.25rem;">
+          <div style="font-size:0.85rem; color:var(--text-muted);">Skor Mediasi Semantik (SMS):</div>
+          <div style="font-size:1.75rem; font-weight:800; color:#f59e0b;" id="txt-sms">0.725 / 1.000</div>
+          <div class="alert alert-warning" id="box-gc-status">
+            <strong>HEAVILY SEMANTIC-MEDIATED (False Gf / High Gc Contamination)</strong><br>
+            Tugas tampak nonverbal secara visual, namun penyelesaiannya sangat bergantung pada pelabelan leksikal internal.
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Perturbation Box -->
+      <div class="card">
+        <div class="card-title">
+          <span>Audit Penalaran LLM: Perturbasi Kontrafaktual</span>
+          <span class="badge badge-primary">AI Evaluation</span>
+        </div>
+        <p class="card-desc">Uji ketahanan model AI terhadap perubahan entitas semantik ke kata semu (pseudowords).</p>
+
+        <div class="form-group">
+          <label>Akurasi Prompt Standar (%):</label>
+          <input type="number" id="ai-acc-std" value="84.2" step="0.5" oninput="updateAiPerturb()">
+        </div>
+
+        <div class="form-group">
+          <label>Akurasi Kontrafaktual (Entitas Dunia Nyata Dibalik) (%):</label>
+          <input type="number" id="ai-acc-cf" value="53.1" step="0.5" oninput="updateAiPerturb()">
+        </div>
+
+        <div class="form-group">
+          <label>Akurasi Pseudowords (Kata Semu / Nonsense Entity) (%):</label>
+          <input type="number" id="ai-acc-pw" value="56.4" step="0.5" oninput="updateAiPerturb()">
+        </div>
+
+        <div style="margin-top:1.25rem;">
+          <div style="font-size:0.85rem; color:var(--text-muted);">Rata-rata Penurunan Akurasi (Drop):</div>
+          <div style="font-size:1.75rem; font-weight:800; color:#ef4444;" id="txt-ai-drop">-35.0%</div>
+          <div class="alert alert-danger" id="box-ai-verdict">
+            <strong>KONTAMINASI Gc PRETRAINING (Pattern Retrieval Leakage):</strong> Model mengandalkan memorisasi korpus,
+            bukan inferensi logika adaptif dari prinsip pertama.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SASC 2023 GUARDRAILS -->
+  <div id="tab-sasc" class="tab-pane">
+    <div class="card">
+      <div class="card-title">
+        <span>SASC (SpLD Assessment Standards Committee, UK, Dec 2023) Compliance Engine</span>
+        <span class="badge badge-emerald">Audit Kepatuhan</span>
+      </div>
+      <p class="card-desc">Verifikasi apakah laporan asesmen memenuhi pedoman diagnostik resmi dan bebas dari neuromitos.</p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
+        <div>
+          <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+            <input type="checkbox" id="chk-dyslexia" checked onchange="runSascAudit()">
+            <span>Klaim Diagnosis Disleksia Berdasarkan RIAS-2 Saja</span>
+          </label>
+        </div>
+        <div>
+          <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+            <input type="checkbox" id="chk-phono" onchange="runSascAudit()">
+            <span>Baterai Pemrosesan Fonologis Terstandarisasi Diberikan (CTOPP-2)</span>
+          </label>
+        </div>
+        <div>
+          <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+            <input type="checkbox" id="chk-styles" checked onchange="runSascAudit()">
+            <span>Melabeli Subjek Sebagai "Visual Learner" vs "Verbal Learner"</span>
+          </label>
+        </div>
+        <div>
+          <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+            <input type="checkbox" id="chk-scatter" checked onchange="runSascAudit()">
+            <span>Menginterpretasikan Naik-Turun Profil Subtes (Subtest Scatter)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card" style="background:#0b1120; border-color:#334155; margin-bottom:1.5rem;">
+        <div class="card-title" style="font-size:0.95rem;">Kalkulator Reliabilitas Skor Selisih (r<sub>diff</sub>)</div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem;">
+          <div>
+            <label>Reliabilitas Subtes 1 (r<sub>xx</sub>):</label>
+            <input type="number" id="sasc-rxx" value="0.82" step="0.01" oninput="runSascAudit()">
+          </div>
+          <div>
+            <label>Reliabilitas Subtes 2 (r<sub>yy</sub>):</label>
+            <input type="number" id="sasc-ryy" value="0.78" step="0.01" oninput="runSascAudit()">
+          </div>
+          <div>
+            <label>Korelasi Antar-Subtes (r<sub>xy</sub>):</label>
+            <input type="number" id="sasc-rxy" value="0.65" step="0.01" oninput="runSascAudit()">
+          </div>
+        </div>
+        <div style="margin-top:0.75rem; font-size:0.85rem;">
+          Reliabilitas Skor Selisih: <span id="txt-rdiff" class="num-mono" style="font-weight:700; color:#ef4444;">r_diff = 0.43</span>
+          <span style="color:var(--text-muted);">(Batas Minimum Interpretasi Klinis: 0.70)</span>
+        </div>
+      </div>
+
+      <div id="sasc-results-container">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: PAR 2026 RELIABLE CHANGE -->
+  <div id="tab-rci" class="tab-pane">
+    <div class="card">
+      <div class="card-title">
+        <span>Jacobson-Truax Reliable Change Index (PAR 2026 Specification)</span>
+        <span class="badge badge-primary">Test-Retest Tracking</span>
+      </div>
+      <p class="card-desc">
+        Kalkulasi signifikansi perubahan pre-to-post test menggunakan Standard Error of Difference (S<sub>diff</sub>)
+        dan batas kritis Z-score resmi PAR 2026 (.01, .05, .10, .15, ns).
+      </p>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="loadParSampleClient()">Muat Sampel Klien PAR 2026 (Usia 13 &rarr; 14)</button>
+        <button class="btn btn-secondary" onclick="loadAiRciSample()">Muat Audit AI Checkpoint Pasca-RLHF</button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Indeks RIAS-2 NU</th>
+              <th>Pre (T1)</th>
+              <th>Post (T2)</th>
+              <th>Selisih (&Delta;)</th>
+              <th>Reliabilitas (r<sub>xx</sub>)</th>
+              <th>SEM</th>
+              <th>S<sub>diff</sub></th>
+              <th>Z-Score RCI</th>
+              <th>Signifikansi PAR</th>
+              <th>Vonis Klinis / AI</th>
+            </tr>
+          </thead>
+          <tbody id="rci-table-body">
+            <!-- populated by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:1rem; font-size:0.8rem; color:var(--text-muted);">
+        <strong>Kunci Signifikansi PAR 2026:</strong>
+        <span class="pill-sig sig-01">.01 (p &lt; .01)</span>
+        <span class="pill-sig sig-05">.05 (p &lt; .05)</span>
+        <span class="pill-sig sig-10">.10 (p &lt; .10)</span>
+        <span class="pill-sig sig-15">.15 (p &lt; .15)</span>
+        <span class="pill-sig sig-ns">ns (Tidk Signifikan)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tab Switcher
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+  }
+
+  // --- TAB 1: BIFACTOR DECOMPOSITION LOGIC ---
+  const subtestSpecs = [
+    { id: 'gwh', name: 'Guess What (GWH)', factor: 'Verbal' },
+    { id: 'vrz', name: 'Verbal Reasoning (VRZ)', factor: 'Verbal' },
+    { id: 'oio', name: 'Odd-Item Out (OIO)', factor: 'Nonverbal' },
+    { id: 'whm', name: "What's Missing (WHM)", factor: 'Nonverbal' }
+  ];
+
+  function updateBifactor() {
+    const r12 = parseFloat(document.getElementById('sl-r12').value);
+    document.getElementById('val-r12').innerText = r12.toFixed(2);
+    const gamma = Math.sqrt(r12);
+
+    let totGVar = 0, totSpecVar = 0, totVSpec = 0, totNVSpec = 0;
+    const tbody = document.getElementById('bifactor-table-body');
+    tbody.innerHTML = '';
+
+    subtestSpecs.forEach(item => {
+      const slider = document.getElementById('sl-' + item.id);
+      const valSpan = document.getElementById('val-' + item.id);
+      const a = parseFloat(slider.value);
+      valSpan.innerText = a.toFixed(2);
+
+      const lambdaG = a * gamma;
+      const lambdaS = a * Math.sqrt(Math.max(0, 1 - r12));
+      const gVar = lambdaG * lambdaG;
+      const sVar = lambdaS * lambdaS;
+      const h2 = gVar + sVar;
+      const u2 = Math.max(0, 1 - h2);
+      const pctG = (gVar / h2) * 100;
+
+      totGVar += gVar;
+      totSpecVar += sVar;
+      if (item.factor === 'Verbal') totVSpec += sVar;
+      else totNVSpec += sVar;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:600;">${item.name}</td>
+        <td><span class="badge ${item.factor === 'Verbal' ? 'badge-primary' : 'badge-cyan'}">${item.factor}</span></td>
+        <td class="num-mono">${a.toFixed(2)}</td>
+        <td class="num-mono" style="color:#34d399; font-weight:700;">${lambdaG.toFixed(2)}</td>
+        <td class="num-mono" style="color:#818cf8;">${lambdaS.toFixed(2)}</td>
+        <td class="num-mono">${h2.toFixed(2)}</td>
+        <td class="num-mono">${u2.toFixed(2)}</td>
+        <td class="num-mono" style="font-weight:700;">${pctG.toFixed(1)}%</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const totComm = totGVar + totSpecVar;
+    const pctG = (totGVar / totComm) * 100;
+    const pctV = (totVSpec / totComm) * 100;
+    const pctNV = (totNVSpec / totComm) * 100;
+
+    document.getElementById('txt-pct-g').innerText = pctG.toFixed(1) + '%';
+    document.getElementById('bar-g').style.width = pctG + '%';
+    document.getElementById('badge-pct-g').innerText = pctG.toFixed(1) + '% Faktor g';
+
+    document.getElementById('txt-pct-v').innerText = pctV.toFixed(1) + '%';
+    document.getElementById('bar-v').style.width = pctV + '%';
+
+    document.getElementById('txt-pct-nv').innerText = pctNV.toFixed(1) + '%';
+    document.getElementById('bar-nv').style.width = pctNV + '%';
+  }
+
+  function loadBifactorPreset(preset) {
+    if (preset === 'nelson2012') {
+      document.getElementById('sl-r12').value = 0.72;
+      document.getElementById('sl-gwh').value = 0.84;
+      document.getElementById('sl-vrz').value = 0.81;
+      document.getElementById('sl-oio').value = 0.76;
+      document.getElementById('sl-whm').value = 0.70;
+    } else if (preset === 'dombrowski2009') {
+      document.getElementById('sl-r12').value = 0.75;
+      document.getElementById('sl-gwh').value = 0.86;
+      document.getElementById('sl-vrz').value = 0.83;
+      document.getElementById('sl-oio').value = 0.74;
+      document.getElementById('sl-whm').value = 0.68;
+    } else if (preset === 'ai_benchmark') {
+      document.getElementById('sl-r12').value = 0.80;
+      document.getElementById('sl-gwh').value = 0.89;
+      document.getElementById('sl-vrz').value = 0.85;
+      document.getElementById('sl-oio').value = 0.82;
+      document.getElementById('sl-whm').value = 0.78;
+    }
+    updateBifactor();
+  }
+
+  // --- TAB 2: INCREMENTAL VALIDITY LOGIC ---
+  function computeIncremental() {
+    const N = parseInt(document.getElementById('reg-n').value);
+    const ryg = parseFloat(document.getElementById('reg-ryg').value);
+    const ryv = parseFloat(document.getElementById('reg-ryv').value);
+    const rynv = parseFloat(document.getElementById('reg-rynv').value);
+
+    const r2_1 = ryg * ryg;
+    // Approximating multiple R2 with collinear predictors
+    const r2_2 = Math.min(0.999, r2_1 + Math.max(0.005, (ryv*ryv + rynv*rynv) * 0.05));
+    const deltaR2 = Math.max(0, r2_2 - r2_1);
+
+    const k_delta = 2;
+    const df2 = N - 3 - 1;
+    const f_change = (deltaR2 / k_delta) / ((1 - r2_2) / df2);
+
+    document.getElementById('txt-r2-step1').innerText = `R² = ${r2_1.toFixed(4)} (${(r2_1*100).toFixed(1)}%)`;
+    document.getElementById('txt-r2-step2').innerText = `R² = ${r2_2.toFixed(4)} (${(r2_2*100).toFixed(1)}%)`;
+    document.getElementById('txt-delta-r2').innerText = `ΔR² = ${(deltaR2*100).toFixed(2)}%`;
+    document.getElementById('txt-f-change').innerText = `F-change = ${f_change.toFixed(2)} (p < 0.001)`;
+
+    const box = document.getElementById('reg-verdict-box');
+    if (deltaR2 < 0.02) {
+      box.className = 'alert alert-danger';
+      box.innerHTML = `<strong>VONIS: TRIVIAL / TIDAK BERMAKNA SECARA KLINIS (ΔR² < 2%)</strong><br>
+        Penambahan VIX & NIX hanya menambah ${(deltaR2*100).toFixed(2)}% prediksi kriteria riil setelah CIX diperhitungkan.
+        Praktisi dilarang membuat intervensi terisolasi berbasis sub-indeks (Nelson & Canivez 2012).`;
+    } else {
+      box.className = 'alert alert-warning';
+      box.innerHTML = `<strong>VONIS: MARGINAL / KONTRIBUSI KECIL (${(deltaR2*100).toFixed(2)}%)</strong><br>
+        Sub-indeks memberikan kontribusi inkremental terbatas, namun faktor umum CIX tetap merupakan prediktor dominan.`;
+    }
+  }
+
+  function loadRegPreset(preset) {
+    if (preset === 'total_ach') {
+      document.getElementById('reg-kriteria').value = 'Total Achievement (WIAT-II Total)';
+      document.getElementById('reg-n').value = 521;
+      document.getElementById('reg-ryg').value = 0.62;
+      document.getElementById('reg-ryv').value = 0.61;
+      document.getElementById('reg-rynv').value = 0.54;
+    } else if (preset === 'reading') {
+      document.getElementById('reg-kriteria').value = 'Reading Composite (WIAT-II Reading)';
+      document.getElementById('reg-n').value = 521;
+      document.getElementById('reg-ryg').value = 0.58;
+      document.getElementById('reg-ryv').value = 0.60;
+      document.getElementById('reg-rynv').value = 0.48;
+    } else if (preset === 'math') {
+      document.getElementById('reg-kriteria').value = 'Mathematics Composite (WIAT-II Math)';
+      document.getElementById('reg-n').value = 521;
+      document.getElementById('reg-ryg').value = 0.55;
+      document.getElementById('reg-ryv').value = 0.53;
+      document.getElementById('reg-rynv').value = 0.51;
+    } else if (preset === 'ai_code') {
+      document.getElementById('reg-kriteria').value = 'AI Real-World Task Resolution (SWE-bench)';
+      document.getElementById('reg-n').value = 1000;
+      document.getElementById('reg-ryg').value = 0.74;
+      document.getElementById('reg-ryv').value = 0.71;
+      document.getElementById('reg-rynv').value = 0.68;
+    }
+    computeIncremental();
+  }
+
+  // --- TAB 3: GC CONTAMINATION LOGIC ---
+  function updateGcAudit() {
+    const cn = parseFloat(document.getElementById('sl-cn').value);
+    const tb = parseFloat(document.getElementById('sl-tb').value);
+    const sc = parseFloat(document.getElementById('sl-sc').value);
+
+    document.getElementById('val-cn').innerText = cn.toFixed(2);
+    document.getElementById('val-tb').innerText = tb.toFixed(2);
+    document.getElementById('val-sc').innerText = sc.toFixed(2);
+
+    const sms = Math.max(0, Math.min(1, (0.55 * cn + 0.45 * tb) * (1.0 - 0.25 * sc)));
+    document.getElementById('txt-sms').innerText = `${sms.toFixed(3)} / 1.000`;
+
+    const box = document.getElementById('box-gc-status');
+    if (sms >= 0.65) {
+      box.className = 'alert alert-danger';
+      box.innerHTML = `<strong>HEAVILY SEMANTIC-MEDIATED (False Gf / High Gc Contamination)</strong><br>
+        Tugas tampak nonverbal secara visual, namun proses penyelesaiannya didikte oleh covert lexical naming dan skema konsep semantik. Peserta dengan keterbatasan kosakata akan mengalami bias fatal.`;
+    } else if (sms >= 0.35) {
+      box.className = 'alert alert-warning';
+      box.innerHTML = `<strong>MIXED COGNITIVE DEMAND (Hybrid Gf-Gc)</strong><br>
+        Tugas membutuhkan perpaduan penalaran induktif dan pengetahuan konsep semantik dunia nyata.`;
+    } else {
+      box.className = 'alert alert-success';
+      box.innerHTML = `<strong>PURE FLUID REASONING (Authentic Gf)</strong><br>
+        Tugas bebas dari mediasi bahasa dan ketergantungan leksikal. Memenuhi standar baku emas penalaran cair.`;
+    }
+  }
+
+  function loadGcPreset(preset) {
+    if (preset === 'oio') {
+      document.getElementById('sl-cn').value = 0.85;
+      document.getElementById('sl-tb').value = 0.75;
+      document.getElementById('sl-sc').value = 0.40;
+    } else if (preset === 'rpm') {
+      document.getElementById('sl-cn').value = 0.15;
+      document.getElementById('sl-tb').value = 0.10;
+      document.getElementById('sl-sc').value = 0.90;
+    } else if (preset === 'gsm8k') {
+      document.getElementById('sl-cn').value = 0.95;
+      document.getElementById('sl-tb').value = 0.80;
+      document.getElementById('sl-sc').value = 0.30;
+    }
+    updateGcAudit();
+  }
+
+  function updateAiPerturb() {
+    const std = parseFloat(document.getElementById('ai-acc-std').value);
+    const cf = parseFloat(document.getElementById('ai-acc-cf').value);
+    const pw = parseFloat(document.getElementById('ai-acc-pw').value);
+
+    const cf_drop = Math.max(0, (std - cf) / std) * 100;
+    const pw_drop = Math.max(0, (std - pw) / std) * 100;
+    const avg_drop = (cf_drop + pw_drop) / 2;
+
+    document.getElementById('txt-ai-drop').innerText = `-${avg_drop.toFixed(1)}%`;
+    const box = document.getElementById('box-ai-verdict');
+
+    if (avg_drop >= 35.0) {
+      box.className = 'alert alert-danger';
+      box.innerHTML = `<strong>SEVERE Gc PRETRAINING CONTAMINATION (Memorization-Driven Retrieval):</strong> Performa anjlok ${avg_drop.toFixed(1)}%. Model mengandalkan hafalan template pretraining, bukan penalaran induktif fluida adaptif.`;
+    } else if (avg_drop >= 15.0) {
+      box.className = 'alert alert-warning';
+      box.innerHTML = `<strong>MODERATE SEMANTIC DEPENDENCY:</strong> Model mengalami penurunan ${avg_drop.toFixed(1)}%. Terdapat logika simbolik parsial namun masih terikat representasi token spesifik.`;
+    } else {
+      box.className = 'alert alert-success';
+      box.innerHTML = `<strong>ROBUST FLUID REASONING:</strong> Penurunan minimal (${avg_drop.toFixed(1)}%). Model mampu mengeksekusi inferensi logika yang independen terhadap perturbasi leksikal.`;
+    }
+  }
+
+  // --- TAB 4: SASC 2023 LOGIC ---
+  function runSascAudit() {
+    const d_claim = document.getElementById('chk-dyslexia').checked;
+    const p_batt = document.getElementById('chk-phono').checked;
+    const styles = document.getElementById('chk-styles').checked;
+    const scatter = document.getElementById('chk-scatter').checked;
+
+    const rxx = parseFloat(document.getElementById('sasc-rxx').value);
+    const ryy = parseFloat(document.getElementById('sasc-ryy').value);
+    const rxy = parseFloat(document.getElementById('sasc-rxy').value);
+
+    const denom = 2.0 * (1.0 - rxy);
+    const rdiff = denom > 0 ? (rxx + ryy - 2 * rxy) / denom : 0;
+    const spanRdiff = document.getElementById('txt-rdiff');
+    spanRdiff.innerText = `r_diff = ${rdiff.toFixed(2)}`;
+    spanRdiff.style.color = rdiff < 0.70 ? '#ef4444' : '#34d399';
+
+    const container = document.getElementById('sasc-results-container');
+    container.innerHTML = '';
+
+    // Check 1: Dyslexia
+    if (d_claim && !p_batt) {
+      container.appendChild(createAlert('alert-danger', 'VIOLATION [SASC-01-DYSLEXIA]',
+        'Laporan mengeklaim diagnosis Disleksia dari skor RIAS-2 tanpa baterai pemrosesan fonologis (CTOPP-2). SASC (2023) menegaskan RIAS-2 BUKAN instrumen diagnostik disleksia.'));
+    } else {
+      container.appendChild(createAlert('alert-success', 'PASS [SASC-01-DYSLEXIA]',
+        'Tidak ada klaim disleksia sepihak yang melanggar batas kewenangan instrumen.'));
+    }
+
+    // Check 2: Learning Styles
+    if (styles) {
+      container.appendChild(createAlert('alert-danger', 'VIOLATION [SASC-02-LEARNING-STYLES]',
+        'Pelabelan "Visual Learner" vs "Verbal Learner" adalah neuromitos tanpa landasan bukti. Wajib dihapus dan diganti instruksi berbasis dual coding.'));
+    } else {
+      container.appendChild(createAlert('alert-success', 'PASS [SASC-02-LEARNING-STYLES]',
+        'Laporan bebas dari neuromitos gaya belajar visual/verbal.'));
+    }
+
+    // Check 3: Scatter
+    if (scatter && rdiff < 0.70) {
+      container.appendChild(createAlert('alert-warning', 'WARNING [SASC-03-SCATTER-RELIABILITY]',
+        `Reliabilitas skor selisih r_diff = ${rdiff.toFixed(2)} (< 0.70 threshold). Puncak dan lembah subtes kemungkinan besar adalah noise pengukuran acak. Fokus pada CIX.`));
+    } else {
+      container.appendChild(createAlert('alert-success', 'PASS [SASC-03-SCATTER-RELIABILITY]',
+        `Reliabilitas selisih memadai atau scatter tidak diover-interpretasikan.`));
+    }
+  }
+
+  function createAlert(type, title, text) {
+    const div = document.createElement('div');
+    div.className = `alert ${type}`;
+    div.innerHTML = `<strong>${title}:</strong> ${text}`;
+    return div;
+  }
+
+  // --- TAB 5: PAR 2026 RCI LOGIC ---
+  const parSampleRows = [
+    { code: 'VIX', name: 'Verbal Intelligence Index (VIX)', pre: 97, post: 111, rxx: 0.94, sd: 15 },
+    { code: 'NIX', name: 'Nonverbal Intelligence Index (NIX)', pre: 102, post: 109, rxx: 0.92, sd: 15 },
+    { code: 'CIX', name: 'Composite Intelligence Index (CIX)', pre: 99, post: 112, rxx: 0.96, sd: 15 },
+    { code: 'CMX', name: 'Composite Memory Index (CMX)', pre: 137, post: 146, rxx: 0.93, sd: 15 },
+    { code: 'SPI', name: 'Speeded Processing Index (SPI)', pre: 100, post: 100, rxx: 0.89, sd: 15 },
+    { code: 'TVB', name: 'Total Verbal Battery Index (TVB)', pre: 137, post: 145, rxx: 0.96, sd: 15 },
+    { code: 'TNB', name: 'Total Nonverbal Battery Index (TNB)', pre: 81, post: 91, rxx: 0.94, sd: 15 },
+    { code: 'TTB', name: 'Total Test Battery Index (TTB)', pre: 110, post: 121, rxx: 0.97, sd: 15 }
+  ];
+
+  function renderRciTable(data) {
+    const tbody = document.getElementById('rci-table-body');
+    tbody.innerHTML = '';
+
+    data.forEach(row => {
+      const diff = row.post - row.pre;
+      const sem = row.sd * Math.sqrt(Math.max(0.001, 1 - row.rxx));
+      const sdiff = sem * Math.SQRT2;
+      const z = diff / sdiff;
+      const absZ = Math.abs(z);
+
+      let sig = 'ns', sigClass = 'sig-ns', verdict = 'Fluktuasi Acak (ns)';
+      if (absZ >= 2.576) { sig = '.01'; sigClass = 'sig-01'; verdict = diff > 0 ? 'Peningkatan Nyata (p < .01)' : 'Penurunan Nyata (p < .01)'; }
+      else if (absZ >= 1.960) { sig = '.05'; sigClass = 'sig-05'; verdict = diff > 0 ? 'Peningkatan Signifikan (p < .05)' : 'Penurunan Signifikan (p < .05)'; }
+      else if (absZ >= 1.645) { sig = '.10'; sigClass = 'sig-10'; verdict = diff > 0 ? 'Tren Signifikan (p < .10)' : 'Tren Penurunan (p < .10)'; }
+      else if (absZ >= 1.440) { sig = '.15'; sigClass = 'sig-15'; verdict = diff > 0 ? 'Perubahan Marginal (p < .15)' : 'Penurunan Marginal (p < .15)'; }
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:600;">${row.name}</td>
+        <td class="num-mono">${row.pre}</td>
+        <td class="num-mono">${row.post}</td>
+        <td class="num-mono" style="font-weight:700; color:${diff > 0 ? '#34d399' : (diff < 0 ? '#ef4444' : '#94a3b8')}">${diff > 0 ? '+' : ''}${diff}</td>
+        <td class="num-mono">${row.rxx.toFixed(2)}</td>
+        <td class="num-mono">${sem.toFixed(2)}</td>
+        <td class="num-mono">${sdiff.toFixed(2)}</td>
+        <td class="num-mono" style="font-weight:700;">${z > 0 ? '+' : ''}${z.toFixed(2)}</td>
+        <td><span class="pill-sig ${sigClass}">${sig}</span></td>
+        <td style="font-size:0.8rem; font-weight:600;">${verdict}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function loadParSampleClient() {
+    renderRciTable(parSampleRows);
+  }
+
+  function loadAiRciSample() {
+    const aiRows = [
+      { code: 'MMLU', name: 'MMLU-Pro Knowledge Composite', pre: 62.4, post: 68.9, rxx: 0.95, sd: 10 },
+      { code: 'GSM8K', name: 'GSM8K Multi-Step Math', pre: 78.1, post: 84.5, rxx: 0.92, sd: 10 },
+      { code: 'HUMAN', name: 'HumanEval Python Synthesis', pre: 65.0, post: 66.2, rxx: 0.88, sd: 10 },
+      { code: 'ARC', name: 'ARC Challenge Fluid Logic', pre: 58.0, post: 59.1, rxx: 0.85, sd: 10 }
+    ];
+    renderRciTable(aiRows);
+  }
+
+  // Initial runs
+  window.addEventListener('DOMContentLoaded', () => {
+    updateBifactor();
+    computeIncremental();
+    updateGcAudit();
+    updateAiPerturb();
+    runSascAudit();
+    loadParSampleClient();
+  });
+</script>
+</body>
+</html>

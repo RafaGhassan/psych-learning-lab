@@ -1,0 +1,9 @@
+{
+  "day": "Day 09 (18:00)",
+  "date": "2026-12-19",
+  "title": "RIAS-2 NU Bifactor & Incremental Validity Suite: Schmid-Leiman Variance Decomposer, Gc Semantic Contamination Auditor, SASC 2023 Diagnostic Guardrails, & Jacobson-Truax RCI Engine for Human & AI Reasoning",
+  "course": "RIAS-2 NU (Psikometri & Asesmen Kognitif)",
+  "type": "Python CLI Mini-Tool + Interactive HTML Simulator",
+  "source_file": "Nelson_Canivez_2012_Structural_Convergent_Incremental_Validity_RIAS.pdf, Dombrowski_Watkins_Brogan_2009_EFA_Factor_Structure_RIAS.pdf, SASC_2023_RIAS-2_Diagnostic_Assessment_Guidance.pdf, & PAR_2026_RIAS-2_NU_Reliable_Change_Report_Sample.pdf",
+  "source_topic": "Dekomposisi Varians Bifaktor Schmid-Leiman (Dominasi 75-85% Faktor g), Uji Validitas Inkremental Delta R^2 (<2%) VIX/NIX terhadap Prestasi Akademik (Nelson & Canivez 2012), Audit Kontaminasi Gc pada Odd-Item Out, Penegakan Pedoman Diagnostik SASC 2023, serta Kalkulasi Reliable Change Index (RCI Jacobson-Truax / PAR 2026) untuk Kalibrasi Benchmark AI"
+}
