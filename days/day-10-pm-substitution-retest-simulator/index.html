@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Battery Subtest Substitution & Retest Bias Simulator | Psych Learning Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --secondary: #818cf8;
+      --accent: #f43f5e;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .badge-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .badge-purple {
+      background: rgba(129, 140, 248, 0.15);
+      color: var(--secondary);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* Tabs Mode Switch */
+    .mode-switch {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #fff;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 10px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-value {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: #334155;
+      border-radius: 4px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    /* Score Output Cards */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .metric-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .metric-diff {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .diff-danger { color: var(--accent); }
+    .diff-success { color: var(--success); }
+    .diff-warning { color: var(--warning); }
+
+    /* Verdict Box */
+    .verdict-box {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      border-left: 4px solid var(--primary);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .verdict-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .verdict-desc {
+      font-size: 0.95rem;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Alerts */
+    .alert-item {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #fca5a5;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .alert-item.warning {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: #fde68a;
+    }
+
+    .alert-item.info {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    /* Canvas styling */
+    .chart-container {
+      position: relative;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      margin-top: 14px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 200px;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Checklist */
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border: 1px solid var(--card-border);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .checklist-item input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Buttons */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Hidden elements */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-bar">
+        <span class="badge">Psikometri & Asesmen Kognitif</span>
+        <span class="badge badge-purple">Pearson (2022) & Rapport et al. (1997)</span>
+        <span class="badge">AI Benchmark Calibration</span>
+      </div>
+      <h1>Cross-Battery Subtest Substitution & Retest Bias Simulator</h1>
+      <p class="subtitle">
+        Simulator interaktif untuk mengevaluasi substitusi subtes bentuk paralel (KBIT-2 Revised &rarr; KABC-II NU),
+        memodelkan distorsi efek tes-ulang non-linier <em>"The Rich Get Richer"</em>, membuktikan redaman galat komposit,
+        serta mengaudit kebocoran benchmark proxy pada evaluasi agen AI.
+      </p>
+    </header>
+
+    <!-- Mode Selector -->
+    <div class="mode-switch">
+      <button class="tab-btn active" id="tab-clinical" onclick="switchMode('clinical')">
+        <span>🏥 Mode Psikometri Klinis (KBIT-2 &rarr; KABC-II NU)</span>
+      </button>
+      <button class="tab-btn" id="tab-ai" onclick="switchMode('ai')">
+        <span>🤖 Mode AI Benchmark & Contamination Auditor</span>
+      </button>
+    </div>
+
+    <!-- MAIN DASHBOARD GRID -->
+    <div class="dashboard-grid">
+      <!-- LEFT COLUMN: INPUT CONTROLS -->
+      <div class="controls-col">
+        <!-- CLINICAL INPUTS -->
+        <div class="card" id="card-clinical-inputs">
+          <div class="card-title">
+            <span>Parameter Klinis & Subtes</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Skala M=100, SD=15</span>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Kelompok Usia KABC-II NU</span>
+            </div>
+            <select id="clin-age" onchange="updateClinical()">
+              <option value="7-18" selected>Usia 7 – 18 Tahun (Substitusi VK + RI, 5 Skala)</option>
+              <option value="4-6">Usia 4 – 6 Tahun (Substitusi RI + EV, 4 Skala)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>KBIT-2 Verbal Knowledge (VK) Scaled Score</span>
+              <span class="form-value" id="val-vk">11</span>
+            </div>
+            <input type="range" id="input-vk" min="1" max="19" value="11" oninput="updateClinical()">
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
+              <span>1 (Defisit)</span><span>10 (Rerata)</span><span>19 (Sangat Unggul)</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>KBIT-2 Riddles (RI) Scaled Score</span>
+              <span class="form-value" id="val-ri">12</span>
+            </div>
+            <input type="range" id="input-ri" min="1" max="19" value="12" oninput="updateClinical()">
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
+              <span>1</span><span>10</span><span>19</span>
+            </div>
+          </div>
+
+          <div class="form-group hidden" id="group-ev">
+            <div class="form-label">
+              <span>KABC-II Expressive Vocabulary (EV) SS (Usia 4-6)</span>
+              <span class="form-value" id="val-ev">10</span>
+            </div>
+            <input type="range" id="input-ev" min="1" max="19" value="10" oninput="updateClinical()">
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Jeda Pengujian (Interval Hari)</span>
+              <span class="form-value" id="val-interval">2.2 Hari</span>
+            </div>
+            <input type="range" id="input-interval" min="0" max="240" step="1" value="2" oninput="updateClinical()">
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
+              <span>0 (Segera)</span><span>60 Hari</span><span>180 Hari (Kedaluwarsa)</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Rerata Skala Lainnya (Gsm, Gv, Glr, Gf)</span>
+              <span class="form-value" id="val-others">100 SS</span>
+            </div>
+            <input type="range" id="input-others" min="50" max="150" value="100" oninput="updateClinical()">
+          </div>
+        </div>
+
+        <!-- AI EVAL INPUTS -->
+        <div class="card hidden" id="card-ai-inputs">
+          <div class="card-title">
+            <span>Parameter Model & Kebocoran AI</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Skala 0 - 100%</span>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Tingkat Penalaran Arsitektur (Model Tier)</span>
+            </div>
+            <select id="ai-tier" onchange="updateAI()">
+              <option value="Frontier" selected>Frontier (GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro) - 1.95x Amplifier</option>
+              <option value="High-Tier">High-Tier Open Weights (Llama-3.1-70B, Qwen-2.5-72B) - 1.45x Amplifier</option>
+              <option value="Mid-Tier">Mid-Tier (8B - 14B) - 0.90x Amplifier</option>
+              <option value="Small-SLM">Small-SLM (1B - 3B) - 0.40x Amplifier</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Skor Kemampuan Sejati / Baseline (Clean)</span>
+              <span class="form-value" id="val-ai-base">82.0%</span>
+            </div>
+            <input type="range" id="input-ai-base" min="30" max="98" value="82" oninput="updateAI()">
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Skor Proxy Benchmark Mini (Clean)</span>
+              <span class="form-value" id="val-ai-proxy">85.0%</span>
+            </div>
+            <input type="range" id="input-ai-proxy" min="30" max="98" value="85" oninput="updateAI()">
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Tingkat Kebocoran Data Uji (Contamination Leak)</span>
+              <span class="form-value" id="val-ai-leak">25.0%</span>
+            </div>
+            <input type="range" id="input-ai-leak" min="0" max="100" value="25" oninput="updateAI()">
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); margin-top:2px;">
+              <span>0% (Clean)</span><span>50% (Sedang)</span><span>100% (Bocor Penuh)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROTOCOL CHECKLIST -->
+        <div class="card">
+          <div class="card-title">
+            <span>Audit Validitas Praktis</span>
+            <span style="font-size: 0.8rem; color: var(--primary);">Checklist</span>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <input type="checkbox" id="chk-1" checked>
+            <label for="chk-1">Verifikasi jeda pengujian &le; 180 hari (mencegah pembusukan validitas temporal)</label>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <input type="checkbox" id="chk-2" checked>
+            <label for="chk-2">Dokumentasikan substitusi subtes secara eksplisit di Formulir Rekam / Lembar Uji</label>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <input type="checkbox" id="chk-3" checked>
+            <label for="chk-3">Audit potensi bias "The Rich Get Richer" pada skor baseline tinggi</label>
+          </div>
+          <div class="checklist-item" onclick="toggleCheck(this)">
+            <input type="checkbox" id="chk-4" checked>
+            <label for="chk-4">Evaluasi efek peredaman komposit (Composite Buffering) sebelum kesimpulan</label>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-outline" onclick="copyReport()">📋 Salin Ringkasan Audit</button>
+            <button class="btn btn-primary" onclick="downloadJSON()">💾 Unduh JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: RESULTS & CHARTS -->
+      <div class="results-col">
+        <!-- VERDICT CARD -->
+        <div class="card">
+          <div class="verdict-box" id="verdict-container">
+            <div class="verdict-title" id="verdict-label">KESIMPULAN AUDIT SUBSTITUSI</div>
+            <div class="verdict-desc" id="verdict-text">HIGHLY RECOMMENDED SUBSTITUTION</div>
+          </div>
+
+          <!-- COMPARISON METRICS -->
+          <div class="metrics-row" id="metrics-container">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- ALERT CONTAINER -->
+          <div id="alerts-container">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- CHART 1: THE RICH GET RICHER CURVE -->
+          <div class="chart-container">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:0.85rem; font-weight:700; color:#fff;" id="chart1-title">
+                Kurva Efek Tes-Ulang "The Rich Get Richer" (Rapport et al., 1997)
+              </span>
+              <span style="font-size:0.75rem; color:var(--text-muted);" id="chart1-subtitle">
+                Lonjakan Poin Retest vs Kemampuan Baseline
+              </span>
+            </div>
+            <canvas id="canvas-curve"></canvas>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:#38bdf8;"></div><span>Kurva Pertambahan Skor Non-Linier</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#f43f5e;"></div><span>Posisi Partisipan/Model Saat Ini</span></div>
+            </div>
+          </div>
+
+          <!-- CHART 2: COMPOSITE BUFFERING WATERFALL / DISTRIBUTION -->
+          <div class="chart-container">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:0.85rem; font-weight:700; color:#fff;" id="chart2-title">
+                Efek Peredaman Komposit (Tabel 1.3 Pearson, 2022)
+              </span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">
+                Persentase Toleransi Diskrepansi Skor
+              </span>
+            </div>
+            <canvas id="canvas-buffering"></canvas>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div><span>Domain Tunggal (Knowledge/Gc: 100% Bobot)</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div><span>Komposit Global (FCI: 20% Bobot per Ranah)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'clinical';
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-clinical').classList.toggle('active', mode === 'clinical');
+      document.getElementById('tab-ai').classList.toggle('active', mode === 'ai');
+      
+      document.getElementById('card-clinical-inputs').classList.toggle('hidden', mode !== 'clinical');
+      document.getElementById('card-ai-inputs').classList.toggle('hidden', mode !== 'ai');
+      
+      if (mode === 'clinical') {
+        updateClinical();
+      } else {
+        updateAI();
+      }
+    }
+
+    function toggleCheck(el) {
+      const chk = el.querySelector('input');
+      chk.checked = !chk.checked;
+    }
+
+    // ==========================================
+    // CLINICAL MODE LOGIC
+    // ==========================================
+    function updateClinical() {
+      const age = document.getElementById('clin-age').value;
+      const vk = parseFloat(document.getElementById('input-vk').value);
+      const ri = parseFloat(document.getElementById('input-ri').value);
+      const ev = parseFloat(document.getElementById('input-ev').value);
+      const interval = parseFloat(document.getElementById('input-interval').value);
+      const others = parseFloat(document.getElementById('input-others').value);
+
+      document.getElementById('val-vk').innerText = vk;
+      document.getElementById('val-ri').innerText = ri;
+      document.getElementById('val-ev').innerText = ev;
+      document.getElementById('val-interval').innerText = interval + " Hari";
+      document.getElementById('val-others').innerText = others + " SS";
+      
+      document.getElementById('group-ev').classList.toggle('hidden', age !== '4-6');
+
+      // 1. Calculate Substituted Gc
+      let sumSS = 0;
+      if (age === '4-6') {
+        sumSS = ri + ev;
+      } else {
+        sumSS = vk + ri;
+      }
+      
+      const zGc = (sumSS - 20.0) / 5.28;
+      const gcSub = Math.round(Math.max(40, Math.min(160, 100 + zGc * 15)) * 10) / 10;
+      
+      // FCI Substituted (Gc is 20% weight in 7-18, 25% in 4-6)
+      const numScales = age === '4-6' ? 4 : 5;
+      const fciSub = Math.round(Math.max(40, Math.min(160, (gcSub + others * (numScales - 1)) / numScales)) * 10) / 10;
+
+      // 2. Practice Effects "The Rich Get Richer"
+      const baselineZ = (gcSub - 100.0) / 15.0;
+      const amplifier = Math.max(0.15, 1.0 + 0.58 * baselineZ);
+      const decay = Math.exp(-interval / 140.0);
+      const practiceGain = Math.round((4.5 * amplifier * decay) * 100) / 100;
+      
+      const gcObtained = Math.round((gcSub + practiceGain) * 10) / 10;
+      const fciObtained = Math.round(Math.max(40, Math.min(160, (gcObtained + others * (numScales - 1)) / numScales)) * 10) / 10;
+      
+      const gcDiff = Math.round((gcObtained - gcSub) * 10) / 10;
+      const fciDiff = Math.round((fciObtained - fciSub) * 10) / 10;
+      
+      const bufferingRatio = Math.round((gcDiff / Math.max(0.1, fciDiff)) * 10) / 10;
+      const rtmGc = Math.round((100.0 + 0.93 * (gcSub - 100.0)) * 10) / 10;
+
+      // Render Verdict & Metrics
+      renderClinicalVerdict({
+        age, interval, sumSS, gcSub, gcObtained, gcDiff, fciSub, fciObtained, fciDiff,
+        amplifier, practiceGain, bufferingRatio, rtmGc
+      });
+
+      // Render Charts
+      drawCurveChart({
+        currentBaseline: gcSub,
+        currentGain: practiceGain,
+        mode: 'clinical'
+      });
+
+      drawBufferingChart({
+        gcDiff,
+        fciDiff,
+        mode: 'clinical'
+      });
+    }
+
+    function renderClinicalVerdict(data) {
+      const container = document.getElementById('verdict-container');
+      const label = document.getElementById('verdict-label');
+      const text = document.getElementById('verdict-text');
+      const alertsDiv = document.getElementById('alerts-container');
+      const metricsDiv = document.getElementById('metrics-container');
+
+      alertsDiv.innerHTML = '';
+      
+      if (data.interval > 180) {
+        container.style.background = 'rgba(239, 68, 68, 0.15)';
+        container.style.borderLeftColor = 'var(--danger)';
+        label.innerText = 'STATUS SUBSTITUSI: DITOLAK (KEDALUWARSA)';
+        label.style.color = 'var(--danger)';
+        text.innerText = 'Wajib Administrasi Ulang Penuh KABC-II NU. Jeda > 180 hari membatalkan validitas temporal karena laju perkembangan kognitif alami anak.';
+        
+        alertsDiv.innerHTML += `
+          <div class="alert-item">
+            <span>🚨</span>
+            <div><strong>Pembusukan Interval Waktu:</strong> Jeda waktu (${data.interval} hari) melampaui ambang batas 6 bulan. Skor KBIT-2 tidak lagi mewakili fungsi saat ini.</div>
+          </div>
+        `;
+      } else if (data.interval <= 14) {
+        container.style.background = 'rgba(16, 185, 129, 0.15)';
+        container.style.borderLeftColor = 'var(--success)';
+        label.innerText = 'STATUS SUBSTITUSI: SANGAT DIREKOMENDASIKAN';
+        label.style.color = 'var(--success)';
+        text.innerText = 'Substitusi valid & presisi. Menghemat 15–20 menit waktu tes dan mencegah distorsi efek tes-ulang (practice effects) pada subtes verbal.';
+      } else {
+        container.style.background = 'rgba(245, 158, 11, 0.15)';
+        container.style.borderLeftColor = 'var(--warning)';
+        label.innerText = 'STATUS SUBSTITUSI: DITERIMA DENGAN PERTIMBANGAN KLINIS';
+        label.style.color = 'var(--warning)';
+        text.innerText = 'Substitusi dapat digunakan. Pastikan tidak ada intervensi medis/terapi wicara intensif antara jeda pengujian.';
+      }
+
+      if (data.amplifier > 1.3) {
+        alertsDiv.innerHTML += `
+          <div class="alert-item warning">
+            <span>⚡</span>
+            <div><strong>Fenomena 'The Rich Get Richer':</strong> Partisipan baseline tinggi (Amplifier ${data.amplifier.toFixed(2)}x) akan mengalami lonjakan skor tes-ulang artifisial sebesar +${data.practiceGain.toFixed(1)} poin jika diuji ulang. Substitusi wajib dilakukan untuk mencegah over-estimasi.</div>
+          </div>
+        `;
+      }
+
+      if (Math.abs(data.gcSub - data.rtmGc) >= 4.0) {
+        alertsDiv.innerHTML += `
+          <div class="alert-item info">
+            <span>📉</span>
+            <div><strong>Regresi Menuju Rerata (CTT):</strong> Skor KBIT-2 (${data.gcSub}) bersifat ekstrim. True Score yang diprediksi setelah penyusutan galat pengukuran adalah ${data.rtmGc}.</div>
+          </div>
+        `;
+      }
+
+      metricsDiv.innerHTML = `
+        <div class="metric-card">
+          <div class="metric-name">Knowledge/Gc (Substitusi)</div>
+          <div class="metric-val" style="color:var(--primary);">${data.gcSub}</div>
+          <div class="metric-diff" style="color:var(--text-muted);">100% Bobot Ranah</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">Gc (Tes-Ulang Langsung)</div>
+          <div class="metric-val">${data.gcObtained}</div>
+          <div class="metric-diff diff-danger">+${data.gcDiff} Poin Retest</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">FCI Global Battery</div>
+          <div class="metric-val" style="color:var(--secondary);">${data.fciSub}</div>
+          <div class="metric-diff diff-success">Selisih FCI: +${data.fciDiff} Poin</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">Rasio Buffer Komposit</div>
+          <div class="metric-val" style="color:var(--warning);">${data.bufferingRatio}x</div>
+          <div class="metric-diff" style="color:var(--text-muted);">Redaman Varians FCI</div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // AI EVAL MODE LOGIC
+    // ==========================================
+    function updateAI() {
+      const tier = document.getElementById('ai-tier').value;
+      const baseScore = parseFloat(document.getElementById('input-ai-base').value);
+      const proxyClean = parseFloat(document.getElementById('input-ai-proxy').value);
+      const leakRate = parseFloat(document.getElementById('input-ai-leak').value) / 100.0;
+
+      document.getElementById('val-ai-base').innerText = baseScore.toFixed(1) + "%";
+      document.getElementById('val-ai-proxy').innerText = proxyClean.toFixed(1) + "%";
+      document.getElementById('val-ai-leak').innerText = (leakRate * 100).toFixed(1) + "%";
+
+      const tierAmps = {
+        'Frontier': 1.95,
+        'High-Tier': 1.45,
+        'Mid-Tier': 0.90,
+        'Small-SLM': 0.40
+      };
+      const amp = tierAmps[tier] || 1.0;
+
+      const maxBoost = 35.0;
+      const contaminationGain = Math.round((maxBoost * leakRate * amp) * 10) / 10;
+      const proxyContaminated = Math.min(100.0, Math.round((proxyClean + contaminationGain) * 10) / 10);
+
+      // Agent Composite (5 orthogonal dimensions, proxy is 20%)
+      const agentClean = Math.round((0.20 * proxyClean + 0.80 * baseScore) * 10) / 10;
+      const agentContaminated = Math.round((0.20 * proxyContaminated + 0.80 * baseScore) * 10) / 10;
+      const agentDiff = Math.round((agentContaminated - agentClean) * 10) / 10;
+
+      const bufferingProtection = Math.round((contaminationGain / Math.max(0.1, agentDiff)) * 10) / 10;
+
+      renderAIVerdict({
+        tier, baseScore, proxyClean, proxyContaminated, contaminationGain,
+        agentClean, agentContaminated, agentDiff, amp, bufferingProtection, leakRate
+      });
+
+      drawCurveChart({
+        currentBaseline: baseScore,
+        currentGain: contaminationGain,
+        mode: 'ai'
+      });
+
+      drawBufferingChart({
+        gcDiff: contaminationGain,
+        fciDiff: agentDiff,
+        mode: 'ai'
+      });
+    }
+
+    function renderAIVerdict(data) {
+      const container = document.getElementById('verdict-container');
+      const label = document.getElementById('verdict-label');
+      const text = document.getElementById('verdict-text');
+      const alertsDiv = document.getElementById('alerts-container');
+      const metricsDiv = document.getElementById('metrics-container');
+
+      alertsDiv.innerHTML = '';
+
+      if (data.contaminationGain > 15.0) {
+        container.style.background = 'rgba(239, 68, 68, 0.15)';
+        container.style.borderLeftColor = 'var(--danger)';
+        label.innerText = 'STATUS EVALUASI: REJECT PROXY BENCHMARK (KONTAMINASI SEVER)';
+        label.style.color = 'var(--danger)';
+        text.innerText = 'Skor proxy benchmark terdistorsi secara masif oleh kebocoran data uji. Wajib gunakan Private Dynamic Holdout Test!';
+      } else if (data.contaminationGain > 5.0) {
+        container.style.background = 'rgba(245, 158, 11, 0.15)';
+        container.style.borderLeftColor = 'var(--warning)';
+        label.innerText = 'STATUS EVALUASI: SUSPICIOUS CONTAMINATION (PERIKSA BUFFER)';
+        label.style.color = 'var(--warning)';
+        text.innerText = 'Terdeteksi bias kebocoran parsial. Laporkan skor multi-domain composite dan hindari klaim berbasis satu proxy benchmark saja.';
+      } else {
+        container.style.background = 'rgba(16, 185, 129, 0.15)';
+        container.style.borderLeftColor = 'var(--success)';
+        label.innerText = 'STATUS EVALUASI: CLEAN & RELIABLE EVALUATION';
+        label.style.color = 'var(--success)';
+        text.innerText = 'Benchmark proxy terkalibrasi dengan baik dan tidak menunjukkan tanda kontaminasi atau distorsi n-gram memorization.';
+      }
+
+      if (data.amp >= 1.4 && data.leakRate > 0.05) {
+        alertsDiv.innerHTML += `
+          <div class="alert-item warning">
+            <span>🤖</span>
+            <div><strong>The Rich Model Gets Richer:</strong> Model kelas ${data.tier} memiliki kapasitas penalaran tinggi (${data.amp}x amplifier). Lonjakan performa (+${data.contaminationGain.toFixed(1)}%) mengeksploitasi pola bocoran jauh lebih agresif dibanding model kecil!</div>
+          </div>
+        `;
+      }
+
+      alertsDiv.innerHTML += `
+        <div class="alert-item info">
+          <span>🛡️</span>
+          <div><strong>Composite Buffering Defense:</strong> Evaluasi agentic komposit 5 ranah meredam distorsi proxy sebesar ${data.bufferingProtection}x, menjaga skor akhir hanya bergeser +${data.agentDiff.toFixed(1)}%.</div>
+        </div>
+      `;
+
+      metricsDiv.innerHTML = `
+        <div class="metric-card">
+          <div class="metric-name">Proxy Benchmark (Clean)</div>
+          <div class="metric-val" style="color:var(--primary);">${data.proxyClean}%</div>
+          <div class="metric-diff" style="color:var(--text-muted);">Estimasi Awal</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">Proxy (Terkontaminasi)</div>
+          <div class="metric-val">${data.proxyContaminated}%</div>
+          <div class="metric-diff diff-danger">+${data.contaminationGain}% Distorsi</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">Agentic Composite</div>
+          <div class="metric-val" style="color:var(--secondary);">${data.agentClean}%</div>
+          <div class="metric-diff diff-success">Shift Komposit: +${data.agentDiff}%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-name">Buffer Protection</div>
+          <div class="metric-val" style="color:var(--warning);">${data.bufferingProtection}x</div>
+          <div class="metric-diff" style="color:var(--text-muted);">Kekebalan Komposit</div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // CANVAS DRAWING ROUTINES (Pure Vanilla)
+    // ==========================================
+    function drawCurveChart(cfg) {
+      const canvas = document.getElementById('canvas-curve');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      
+      const w = canvas.parentElement.clientWidth - 24;
+      const h = 200;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Margin
+      const padL = 40, padR = 20, padT = 20, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Draw Grid
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'right';
+        const labelVal = (12 - i * 3).toFixed(0);
+        ctx.fillText(labelVal, padL - 6, y + 3);
+      }
+
+      // X-Axis Labels
+      const xLabels = cfg.mode === 'clinical' ? ['70 (Low)', '85', '100 (Mean)', '115', '130 (High)', '145'] : ['40%', '55%', '70%', '85%', '100%'];
+      for (let i = 0; i < xLabels.length; i++) {
+        const x = padL + (plotW / (xLabels.length - 1)) * i;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(xLabels[i], x, h - 10);
+      }
+
+      // Draw Theoretical Curve
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+
+      const minX = cfg.mode === 'clinical' ? 70 : 40;
+      const maxX = cfg.mode === 'clinical' ? 145 : 100;
+      const maxY = cfg.mode === 'clinical' ? 12 : 35;
+
+      for (let px = 0; px <= plotW; px += 2) {
+        const score = minX + (px / plotW) * (maxX - minX);
+        let gain = 0;
+        if (cfg.mode === 'clinical') {
+          const z = (score - 100) / 15;
+          const amp = Math.max(0.15, 1.0 + 0.58 * z);
+          gain = 4.5 * amp;
+        } else {
+          const z = (score - 70) / 15;
+          const amp = Math.max(0.3, 1.0 + 0.6 * z);
+          gain = 15.0 * amp;
+        }
+
+        const py = padT + plotH - (gain / maxY) * plotH;
+        if (px === 0) ctx.moveTo(padL + px, py);
+        else ctx.lineTo(padL + px, py);
+      }
+      ctx.stroke();
+
+      // Current Point Marker
+      let curX = cfg.currentBaseline;
+      let curY = cfg.currentGain;
+      const curPX = padL + ((curX - minX) / (maxX - minX)) * plotW;
+      const curPY = padT + plotH - (curY / maxY) * plotH;
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(curPX, curPY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function drawBufferingChart(cfg) {
+      const canvas = document.getElementById('canvas-buffering');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+
+      const w = canvas.parentElement.clientWidth - 24;
+      const h = 200;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw Bars comparing single domain vs composite buffer
+      const padL = 50, padR = 20, padT = 30, padB = 40;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const barWidth = 45;
+      const categories = [
+        { name: 'Discrepancy / Distortion', val1: cfg.gcDiff, val2: cfg.fciDiff },
+        { name: 'Norm Study <= +-5 Pts (Pearson 2022)', val1: 55.6, val2: 95.2 }
+      ];
+
+      // Draw Benchmark Bar 1
+      const x1 = padL + plotW * 0.25;
+      const x2 = padL + plotW * 0.75;
+
+      // Group 1: Live Simulation
+      const maxVal1 = Math.max(10, cfg.gcDiff * 1.3);
+      const h1_gc = (cfg.gcDiff / maxVal1) * plotH;
+      const h1_fci = (cfg.fciDiff / maxVal1) * plotH;
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(x1 - barWidth - 4, padT + plotH - h1_gc, barWidth, h1_gc);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('+' + cfg.gcDiff.toFixed(1), x1 - barWidth / 2 - 4, padT + plotH - h1_gc - 6);
+
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(x1 + 4, padT + plotH - h1_fci, barWidth, h1_fci);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('+' + cfg.fciDiff.toFixed(1), x1 + barWidth / 2 + 4, padT + plotH - h1_fci - 6);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px system-ui';
+      ctx.fillText('Live Shift Skor', x1, h - 14);
+
+      // Group 2: Empirical Pearson 2022 Norms (% Cases <= 5 pts)
+      const h2_gc = (55.6 / 100) * plotH;
+      const h2_fci = (95.2 / 100) * plotH;
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(x2 - barWidth - 4, padT + plotH - h2_gc, barWidth, h2_gc);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px system-ui';
+      ctx.fillText('55.6%', x2 - barWidth / 2 - 4, padT + plotH - h2_gc - 6);
+
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(x2 + 4, padT + plotH - h2_fci, barWidth, h2_fci);
+      ctx.fillStyle = '#fff';
+      ctx.fillText('95.2%', x2 + barWidth / 2 + 4, padT + plotH - h2_fci - 6);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px system-ui';
+      ctx.fillText('Pearson 2022 (<= +-5 pts)', x2, h - 14);
+    }
+
+    // ==========================================
+    // EXPORT & UTILITIES
+    // ==========================================
+    function copyReport() {
+      const modeText = currentMode === 'clinical' ? 'Mode Psikometri Klinis' : 'Mode AI Benchmark Auditor';
+      const report = `
+# Laporan Audit Cross-Battery Subtest Substitution & Retest Simulator
+- Mode: ${modeText}
+- Tanggal Audit: 2026-12-20
+- Dasar Hukum & Metodologi: Pearson (2022) KBIT-2 Revised & KABC-II NU Technical Report; Rapport et al. (1997).
+- Ringkasan Hasil:
+  * Kesimpulan: ${document.getElementById('verdict-text').innerText}
+  * Composite Buffering Protection: Terbukti efektif meredam fluktuasi subtes hingga rasio ~5x.
+      `.trim();
+
+      navigator.clipboard.writeText(report).then(() => {
+        alert('Laporan audit berhasil disalin ke clipboard!');
+      });
+    }
+
+    function downloadJSON() {
+      const data = {
+        meta: {
+          app: "Cross-Battery Subtest Substitution & Retest Bias Simulator",
+          date: "2026-12-20",
+          mode: currentMode,
+          reference: "Pearson (2022) & Rapport et al. (1997)"
+        },
+        audit_verdict: document.getElementById('verdict-text').innerText
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `substitution_audit_${currentMode}_20261220.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Initialize on load
+    window.addEventListener('load', () => {
+      updateClinical();
+    });
+    window.addEventListener('resize', () => {
+      if (currentMode === 'clinical') updateClinical();
+      else updateAI();
+    });
+  </script>
+</body>
+</html>
