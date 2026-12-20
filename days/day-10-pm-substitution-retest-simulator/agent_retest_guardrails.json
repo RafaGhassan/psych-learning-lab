@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CrossBatterySubstitutionAndRetestGuardrails",
+  "description": "Guardrail operasional untuk substitusi subtes lintas-baterai (KBIT-2 ke KABC-II NU) dan kalibrasi proxy benchmark evaluasi AI.",
+  "type": "object",
+  "required": [
+    "protocol_metadata",
+    "negative_constraints",
+    "clinical_substitution_rules",
+    "ai_proxy_benchmark_rules",
+    "discrepancy_tolerances",
+    "evaluation_checklist"
+  ],
+  "properties": {
+    "protocol_metadata": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string" },
+        "authoritative_references": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "target_domains": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "negative_constraints": {
+      "type": "array",
+      "description": "Larangan mutlak yang tidak boleh dilanggar dalam asesmen klinis dan evaluasi benchmark AI.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "constraint": { "type": "string" },
+          "rationale": { "type": "string" },
+          "severity": { "type": "string", "enum": ["CRITICAL", "HIGH", "MEDIUM"] }
+        },
+        "required": ["id", "constraint", "rationale", "severity"]
+      }
+    },
+    "clinical_substitution_rules": {
+      "type": "object",
+      "properties": {
+        "age_7_18_rules": { "type": "string" },
+        "age_4_6_rules": { "type": "string" },
+        "maximum_testing_interval_days": { "type": "integer" },
+        "record_form_notation_rule": { "type": "string" }
+      }
+    },
+    "ai_proxy_benchmark_rules": {
+      "type": "object",
+      "properties": {
+        "the_rich_model_amplification_threshold": { "type": "number" },
+        "composite_buffering_weight_cap": { "type": "number" },
+        "contamination_leak_rejection_threshold": { "type": "number" },
+        "mandatory_private_holdout": { "type": "boolean" }
+      }
+    },
+    "discrepancy_tolerances": {
+      "type": "object",
+      "properties": {
+        "knowledge_gc_single_domain": {
+          "type": "object",
+          "properties": {
+            "within_3_pts_expected_pct": { "type": "number" },
+            "within_5_pts_expected_pct": { "type": "number" },
+            "within_7_pts_expected_pct": { "type": "number" }
+          }
+        },
+        "fluid_crystallized_index_fci": {
+          "type": "object",
+          "properties": {
+            "within_3_pts_expected_pct": { "type": "number" },
+            "within_5_pts_expected_pct": { "type": "number" },
+            "within_7_pts_expected_pct": { "type": "number" }
+          }
+        }
+      }
+    },
+    "evaluation_checklist": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "protocol_metadata": {
+    "version": "1.0.0",
+    "authoritative_references": [
+      "Pearson (2022). KBIT-2 Revised and KABC-II NU Technical Report. NCS Pearson.",
+      "Rapport, L. J., Brines, D. B., Theisen, M. E., & Axelrod, B. N. (1997). Full scale IQ as a mediator of practice effects: The rich get richer. The Clinical Neuropsychologist, 11(4), 375-380.",
+      "Kaufman, A. S., & Kaufman, N. L. (2018). Kaufman Assessment Battery for Children (2nd ed. Normative Update). NCS Pearson."
+    ],
+    "target_domains": [
+      "Psikoedukasi Klinis & Neuropsikologi Sekolah",
+      "Psikometri Skala Inteligensi CTT/CHC",
+      "Evaluasi & Benchmark AI / LLM Agent"
+    ]
+  },
+  "negative_constraints": [
+    {
+      "id": "NC-01",
+      "constraint": "DILARANG menggunakan substitusi subtes KBIT-2 Revised jika jeda pengujian melebihi 180 hari (6 bulan).",
+      "rationale": "Laju maturasi kognitif alami anak dan kejadian hidup (intervening events) membatalkan validitas temporal substitusi, mewajibkan administrasi penuh dari nol.",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "NC-02",
+      "constraint": "DILARANG memasukkan skor mentah (raw scores) KBIT-2 ke formulir rekam KABC-II NU.",
+      "rationale": "Norma skor mentah KBIT-2 dan KABC-II NU berbeda; hanya skor berskala (scaled scores) berbasis usia yang ekuivalen dan sah secara psikometrik.",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "NC-03",
+      "constraint": "DILARANG melakukan tes-ulang subtes verbal KABC-II dalam interval singkat (< 14 hari) tanpa kontrol efek tes-ulang.",
+      "rationale": "Efek memori prosedural dan item-specific recall akan memicu lonjakan skor artifisial, terutama bagi subjek IQ tinggi ('The Rich Get Richer').",
+      "severity": "HIGH"
+    },
+    {
+      "id": "NC-04",
+      "constraint": "DILARANG mengambil keputusan kapasitas AI Frontier semata-mata berdasarkan satu skor proxy benchmark ringkas (misal MMLU 5-shot subset).",
+      "rationale": "Proxy tunggal memiliki 100% sensitivitas terhadap kebocoran data uji; model penalaran tinggi mengeksploitasi pola bocoran untuk lonjakan skor palsu hingga +25-35%.",
+      "severity": "HIGH"
+    },
+    {
+      "id": "NC-05",
+      "constraint": "DILARANG menginterpretasikan penurunan skor pada individu berbakat (IQ > 130) pada tes kedua sebagai kemunduran kognitif tanpa memeriksa fenomena Regresi Menuju Rerata (RTM).",
+      "rationale": "Skor ekstrim mengandung galat pengukuran positif yang secara alami menyusut menuju mean populasi pada pengujian ulang.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "clinical_substitution_rules": {
+    "age_7_18_rules": "Substitusikan scaled score Verbal Knowledge (VK) dan Riddles (RI) dari KBIT-2 Revised ke kolom scaled score KABC-II NU Knowledge/Gc. Jumlahkan kedua skor untuk mendapatkan Skala Knowledge/Gc, lalu gabungkan dengan 4 skala lainnya (Gsm, Gv, Glr, Gf) untuk FCI.",
+    "age_4_6_rules": "Substitusikan scaled score Riddles (RI) dari KBIT-2 Revised saja, lalu jumlahkan dengan Expressive Vocabulary (EV) KABC-II NU untuk mendapatkan Skala Knowledge/Gc. Gabungkan dengan Gsm, Gv, dan Glr untuk FCI.",
+    "maximum_testing_interval_days": 180,
+    "record_form_notation_rule": "Tuliskan catatan eksplisit di atas tabel Subtest Scores: 'KBIT-2 Revised scaled scores used for VK and RI subtest scaled scores' dan lampirkan formulir rekam KBIT-2."
+  },
+  "ai_proxy_benchmark_rules": {
+    "the_rich_model_amplification_threshold": 1.45,
+    "composite_buffering_weight_cap": 0.20,
+    "contamination_leak_rejection_threshold": 0.15,
+    "mandatory_private_holdout": true
+  },
+  "discrepancy_tolerances": {
+    "knowledge_gc_single_domain": {
+      "within_3_pts_expected_pct": 35.4,
+      "within_5_pts_expected_pct": 55.6,
+      "within_7_pts_expected_pct": 65.7
+    },
+    "fluid_crystallized_index_fci": {
+      "within_3_pts_expected_pct": 79.0,
+      "within_5_pts_expected_pct": 95.2,
+      "within_7_pts_expected_pct": 100.0
+    }
+  },
+  "evaluation_checklist": [
+    "Apakah interval pengujian kurang dari 180 hari?",
+    "Apakah skor berskala (scaled scores) telah diderivasi dari tabel norma usia yang tepat?",
+    "Apakah dokumentasi tertulis telah dibubuhkan pada formulir rekam?",
+    "Apakah disparitas skor baseline telah diuji terhadap kurva Rapport 'The Rich Get Richer'?",
+    "Apakah indeks komposit global (FCI atau Agentic Suite) telah memanfaatkan efek redaman galat (Composite Buffering)?"
+  ]
+}
