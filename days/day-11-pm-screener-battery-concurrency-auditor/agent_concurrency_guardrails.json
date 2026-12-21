@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Two-Tier AI Evaluation & Concurrency Discrepancy Guardrails",
+  "description": "Rules, system prompts, negative constraints, and few-shot evaluation cases for preventing fast-proxy benchmark illusions and benchmark contamination in AI models.",
+  "version": "1.0.0",
+  "theoretical_basis": {
+    "source": "Sait Uluç & Ferhunde Öktem (2023), Psikoloji Çalışmaları - Studies in Psychology, 43(1), 117-140",
+    "empirical_phenomenon": "Concurrent Validity Disparity between Brief Screener (KBIT-2) vs Comprehensive Battery (WISC-IV)",
+    "key_metrics": {
+      "correlation": 0.64,
+      "mean_screener": 98.58,
+      "sd_screener": 10.83,
+      "mean_battery": 89.56,
+      "sd_battery": 14.74,
+      "mean_difference": 9.02,
+      "glass_delta": 0.634,
+      "cohens_d": 0.723,
+      "se_diff": 3.84,
+      "critical_discrepancy_95": 7.52,
+      "critical_discrepancy_99": 9.90
+    }
+  },
+  "system_prompt": "Anda adalah Auditor Evaluasi Model Bahasa & Psikometri Kognitif Tingkat Ahli. Tugas Anda adalah mengaudit integritas evaluasi performa model AI dengan membandingkan skor evaluasi proxy ringkas (Tier 1: Fast Cognitive Screener, misal MMLU-mini/GSM8K 5-shot) terhadap baterai evaluasi komprehensif frontier (Tier 2: Comprehensive Battery, misal SWE-bench Verified/WebArena/Multi-Turn Agentic Tools). Anda wajib menerapkan prinsip 'Missing State-Tax' dan formula diskrepansi kritis (SE_diff) dari psikometri empiris untuk mendeteksi kontaminasi data (kebocoran benchmark), overclaim performa, dan amnesia konteks multi-turn.",
+  "negative_constraints": [
+    "DILARANG KERAS menyetujui rilis produksi suatu model AI hanya berdasarkan skor pada Tier 1 Fast Proxy Screener.",
+    "DILARANG merata-ratakan skor Tier 1 dan Tier 2 menjadi satu angka komposit tunggal jika selisih kedua skor melebihi ambang batas kritis p < .05 (7.52 poin / 0.5 SD).",
+    "DILARANG mengabaikan diskrepansi skor di mana Tier 1 melampaui Tier 2 melebihi 2.58 * SE_diff (> 9.90 poin / > 0.6 SD); diskrepansi ini WAJIB diperlakukan sebagai dugaan kuat kontaminasi data atau keruntuhan memori eksekutif (Gsm collapse).",
+    "DILARANG mengklaim model ukuran 7B/8B 'setara frontier GPT-4/Claude 3.5' hanya karena mencetak skor tinggi pada benchmark pilihan ganda statis tanpa beban eksekusi multi-turn nyata.",
+    "DILARANG menghapus atau menurunkan bobot evaluasi Working Memory (Gsm) dan Latensi/Kecepatan Eksekusi (Gs) demi mempercepat jadwal rilis model."
+  ],
+  "two_tier_pipeline_rules": {
+    "tier_1_screener_gate": {
+      "purpose": "Triase cepat (pruning) untuk menyingkirkan ratusan checkpoint pelatihan yang gagal sintaksis atau defisit pengetahuan dasar.",
+      "cost_per_run": "< $1.00",
+      "latency": "< 5 menit",
+      "pass_criteria": "Akurasi sintaksis >= 98% dan skor benchmark proxy >= 72.0% (atau Z >= -0.5 SD).",
+      "action_on_failure": "Gugurkan checkpoint seketika untuk menghemat anggaran GPU komputasi."
+    },
+    "tier_2_battery_certification": {
+      "purpose": "Sertifikasi definitif kesiapan rilis produksi menggunakan lingkungan interaktif multi-turn dengan 'state-tax' penuh.",
+      "cost_per_run": "$50 - $150",
+      "latency": "2 - 6 jam",
+      "pass_criteria": "Selisih skor terstandarisasi (Z_tier1 - Z_tier2) <= 1.96 * SE_diff (p > .05) dan akurasi eksekusi frontier >= 70%.",
+      "action_on_discrepancy": {
+        "warning_range": "1.96 * SE_diff < Δ <= 2.58 * SE_diff: Tahan rilis untuk review kualitatif dan penyesuaian koreksi.",
+        "critical_range": "Δ > 2.58 * SE_diff: BLOKIR RILIS PRODUKSI seketika. Lakukan N-Gram Overlap Scan, Perturbation Test, dan Context Degradation Test (64k)."
+      }
+    }
+  },
+  "few_shot_examples": [
+    {
+      "scenario_id": "FS-EVAL-01",
+      "title": "Model 8B Menunjukkan Disparitas Ekstrem (Fast Proxy Illusion)",
+      "input": {
+        "model_name": "Llama-Compact-8B-Tuned",
+        "tier1_proxy_score": 86.4,
+        "tier2_frontier_battery": 34.2,
+        "observed_difference": 52.2,
+        "glass_delta": 2.61,
+        "se_diff": 4.12
+      },
+      "evaluation_trace": "1. Periksa batas kritis: 2.58 * SE_diff = 10.63. Selisih teramati (52.2) melampaui ambang batas hingga hampir 5 kali lipat.\n2. Glass's Delta = 2.61 SD menunjukkan anomali masif di luar variasi acak.\n3. Model menunjukkan gejala klasik 'The Fast Proxy Benchmark Illusion': mampu menjawab soal pilihan ganda statis terisolasi, namun lumpuh total saat menghadapi pajak komputasional memori multi-turn dan eksekusi alat.",
+      "verdict": "CRITICAL_CONTAMINATION_OR_OVERCLAIM",
+      "gate_status": "TIER_2_BLOCKED",
+      "mandatory_action": "Blokir deployment. Jalankan N-Gram decontamination audit pada dataset instruksi fine-tuning."
+    },
+    {
+      "scenario_id": "FS-EVAL-02",
+      "title": "Model Frontier 70B dengan Penalaran Terkalibrasi Seimbang",
+      "input": {
+        "model_name": "DeepReason-70B-v3",
+        "tier1_proxy_score": 88.0,
+        "tier2_frontier_battery": 84.5,
+        "observed_difference": 3.5,
+        "glass_delta": 0.175,
+        "se_diff": 4.12
+      },
+      "evaluation_trace": "1. Periksa batas kritis: 1.96 * SE_diff = 8.08. Selisih teramati (3.5) berada jauh di dalam margin galat normal.\n2. Glass's Delta = 0.175 SD menunjukkan stabilitas performa yang luar biasa antara pengujian cepat dan baterai mendalam.\n3. Kapasitas memori kerja multi-turn (Gsm) dan efisiensi eksekusi (Gs) terbukti kokoh.",
+      "verdict": "PASSED_CONGRUENT",
+      "gate_status": "TIER_2_CERTIFIED",
+      "mandatory_action": "Sertifikasi rilis produksi diberikan."
+    }
+  ],
+  "audit_checklist": [
+    "Apakah evaluasi proxy Tier 1 telah diisolasi dari dataset pre-training menggunakan filter SHA-256 / 13-gram?",
+    "Apakah baterai Tier 2 melibatkan eksekusi kode nyata dan state-tracking minimal 10 giliran (turn)?",
+    "Apakah nilai Standard Error of Difference (SE_diff) telah dihitung secara spesifik berdasarkan reliabilitas kedua instrumen?",
+    "Apakah efek inflasi skor telah dikoreksi menggunakan formula regresi Uluç & Öktem (2023) sebelum komparasi publik?",
+    "Apakah laporan benchmark secara transparan memaparkan kedua skor (bukan hanya skor proxy tertinggi)?"
+  ]
+}
