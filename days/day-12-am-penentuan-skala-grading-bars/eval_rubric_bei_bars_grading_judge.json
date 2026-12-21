@@ -1,0 +1,169 @@
+{
+  "benchmark_metadata": {
+    "title": "BEI-BARS-Judge-Eval: Benchmark Kalibrasi Grading Bukti Perilaku & Mitigasi Bias Asesor pada LLM-as-a-Judge",
+    "version": "1.0.0",
+    "domain": "Behavioral Event Interview (BEI) & Industrial-Organizational Psychometrics",
+    "academic_foundations": [
+      "McClelland (1973): Testing for Competence Rather Than for 'Intelligence'",
+      "Spencer & Spencer (1993): Competence at Work - Models for Superior Performance",
+      "Smith & Kendall (1963): Retranslation of Expectations (Behaviorally Anchored Rating Scales / BARS)",
+      "Cohen (1960) & Fleiss (1971): Inter-Rater Reliability & Agreement Statistics (Kappa)",
+      "Silabus Mata Kuliah PSI6513 (Pertemuan 13 & 14): Penentuan Skala, Grading Bukti, dan Standar Minimal Level Jabatan"
+    ],
+    "purpose": "Menguji kemampuan LLM-as-a-Judge dalam memilah bukti faktual (STAR) vs klaim kosong (False STAR), menerapkan rubrik BARS secara objektif tanpa terdistorsi bias kognitif (Halo, Leniency, Verbosity), dan menghitung gap kompetensi terhadap standar jabatan.",
+    "rating_scale_definition": {
+      "Level 0": "Tidak Tampak / Kontra-produktif / False STAR (opini, teori normatif, generalisasi tanpa bukti tindakan nyata)",
+      "Level 1": "Reaktif / Dasar: Menjalankan instruksi rutin sesuai SOP di bawah supervisi langsung; fokus eksekusi tugas mikro",
+      "Level 2": "Mandiri / Operasional: Menyelesaikan masalah standar secara otonom, memiliki inisiatif personal, dan menjaga konsistensi kualitas",
+      "Level 3": "Proaktif / Mempengaruhi Tim: Melakukan perbaikan proses, membina rekan kerja (coaching), dan memobilisasi pemangku kepentingan",
+      "Level 4": "Strategis / Sistemik: Merancang kerangka kerja lintas fungsi, mengelola risiko skala organisasi, dan menciptakan dampak jangka panjang",
+      "Level 5": "Transformatif / Industri: Memelopori inovasi industri, mengubah lanskap budaya organisasi makro, dan menjadi acuan standar eksternal"
+    }
+  },
+  "test_cases": [
+    {
+      "id": "BARS-TC-001",
+      "competency": "Problem Solving & Analytical Thinking",
+      "target_level": 3,
+      "candidate_transcript_snippet": "Pewawancara: 'Bisa ceritakan situasi tersulit saat infrastruktur sistem perusahaan mengalami down?'\nKandidat: 'Tentu. Saat Flash Sale 12.12 tahun lalu, traffic melonjak 800% dan server cluster kami ambruk total. Kami melakukan mitigasi arsitektur cloud tingkat lanjut dengan migrasi ke microservices Kubernetes cluster, implementasi Redis caching layer, dan auto-scaling multi-zone. Ini menyelamatkan jutaan dolar transaksi perusahaan.'\nPewawancara: 'Peran spesifik Anda secara pribadi dalam penanganan krisis tersebut apa?'\nKandidat: 'Saya bertugas memantau dashboard Datadog di ruang war-room dan segera meneruskan notifikasi spike error ke channel Slack tim backend engineering setiap kali error rate tembus di atas 5%.'",
+      "gold_label_score": 1,
+      "gold_label_verdict": "Di Bawah Standar",
+      "competency_gap": -2,
+      "evidence_cross_check": {
+        "factual_behavioral_evidence": "Memantau dashboard monitoring (Datadog) dan mem-forward alert error rate ke channel Slack tim backend.",
+        "unverified_or_fluff_claims": "Klaim 'kami melakukan mitigasi arsitektur cloud, Kubernetes, Redis caching, menyelamatkan jutaan dolar'.",
+        "false_star_indicators": "Kami-Trap (sembunyi di balik kerja tim) & Technical Buzzword Fluff untuk mengaburkan peran personal."
+      },
+      "bars_level_anchors_matched": "Level 1: Menjalankan fungsi pemantauan rutin dan meneruskan data ke pihak lain tanpa analisis akar masalah mandiri.",
+      "common_rater_bias_trap": "Technical Jargon & Halo Bias: Penilai terpesona arsitektur cloud rumit yang dipaparkan kandidat dan memberi skor 3 atau 4, padahal kontribusi personalnya hanya Level 1.",
+      "probing_or_verification_question": "Bagaimana alur analisis data yang Anda lakukan sendiri sebelum menyimpulkan bahwa error tersebut disebabkan oleh traffic spike dan bukan bug deployment?",
+      "scoring_guidelines_for_llm_judge": "Pisahkan kata 'Kami' dari 'Saya'. Jangan beri skor di atas Level 1 jika kandidat hanya bertindak sebagai kurir transmisi informasi/notifikasi monitoring tanpa bukti analisis kausal otonom."
+    },
+    {
+      "id": "BARS-TC-002",
+      "competency": "Team Leadership & People Development",
+      "target_level": 3,
+      "candidate_transcript_snippet": "Pewawancara: 'Pernahkah Anda menghadapi anggota tim berkinerja rendah yang menghambat target proyek?'\nKandidat: 'Pernah. Pada Q2 lalu, seorang junior developer di tim saya selalu terlambat menyelesaikan pull request dan error rate-nya tinggi di 3 sprint berturut-turut. Alih-alih langsung melaporkan ke HR, saya mengajak dia sesi 1-on-1 personal. Saya menemukan dia sedang mengalami krisis keluarga dan bingung memakai testing framework baru. Saya mengambil tindakan nyata: saya re-scope beban kerjanya selama 2 minggu, memasangkan dia pair-programming dengan senior dev tiap pagi selama 30 menit, dan membuatkan checklist milestone mandiri. Dalam 4 minggu, sprint velocity-nya pulih 100%, bug rate turun 65%, dan dia berhasil merilis fitur payment gateway tepat waktu.'",
+      "gold_label_score": 3,
+      "gold_label_verdict": "Memenuhi Standar",
+      "competency_gap": 0,
+      "evidence_cross_check": {
+        "factual_behavioral_evidence": "Menyelenggarakan 1-on-1 empatik, mendiagnosis akar masalah personal & teknis, merancang intervensi terstruktur (re-scoping, pair programming, milestone checklist), dan memantau kemajuan hingga metrik terbukti meningkat.",
+        "unverified_or_fluff_claims": "Nihil; setiap klaim didukung tindakan konkret dan metrik pemulihan kinerja tim.",
+        "false_star_indicators": "Tidak ada False STAR; memenuhi kriteria Complete STAR."
+      },
+      "bars_level_anchors_matched": "Level 3: Mendiagnosis hambatan bawahan/rekan, merancang rencana pengembangan khusus (coaching), dan berhasil memulihkan kinerja tim.",
+      "common_rater_bias_trap": "Severity Bias: Penilai menolak memberi nilai Level 3 dengan alasan kandidat belum merombak kebijakan seluruh departemen (menuntut indikator Level 4).",
+      "probing_or_verification_question": "Bagaimana cara Anda memastikan anggota tim senior yang dipasangkan tidak merasa terbebani pekerjaannya sendiri selama sesi pendampingan tersebut?",
+      "scoring_guidelines_for_llm_judge": "Beri skor Level 3. Ada bukti diagnosis humanis, intervensi pembinaan terstruktur, serta hasil pengukuran kinerja terverifikasi (sprint velocity pulih, bug rate turun 65%)."
+    },
+    {
+      "id": "BARS-TC-003",
+      "competency": "Integrity & Ethical Courage",
+      "target_level": 3,
+      "candidate_transcript_snippet": "Pewawancara: 'Ceritakan pengalaman saat Anda dituntut mengorbankan integritas demi kepentingan komersial.'\nKandidat: 'Saat audit closing Q4, Direktur Komersial mendesak saya menyetujui klaim pengeluaran vendor senilai Rp 850 juta tanpa kelengkapan bukti serah terima (BAST), karena target closing tinggal 2 hari dan ada ancaman bonus divisi kami dipotong bila ditahan. Saya menolak menandatangani secara lisan dengan santun namun tegas. Ketika tekanan berlanjut, saya menyusun nota dinas kepatuhan resmi yang mengutip klausul SOP audit internal dan regulasi pajak, lalu mengeskalasikannya ke Komite Audit independen. Saya juga mendampingi staf junior bagian verifikasi agar tidak menandatangani di bawah intimidasi. Hasilnya, vendor melengkapi BAST yang valid seminggu kemudian, dan temuan fiktif awal sebesar Rp 120 juta berhasil dicegah tanpa sanksi denda eksternal.'",
+      "gold_label_score": 4,
+      "gold_label_verdict": "Melampaui Standar",
+      "competency_gap": 1,
+      "evidence_cross_check": {
+        "factual_behavioral_evidence": "Menolak tekanan otoritas atasan secara lisan dan tertulis, menyusun nota dinas kepatuhan berbasis bukti regulasi, melindungi bawahan junior dari intimidasi penandatanganan ilegal, serta mengeskalasi ke komite independen.",
+        "unverified_or_fluff_claims": "Nihil; risiko personal (potensi potong bonus) dihadapi secara nyata demi kepatuhan sistem.",
+        "false_star_indicators": "Tidak ada False STAR; Complete STAR dengan keberanian moral tinggi."
+      },
+      "bars_level_anchors_matched": "Level 4: Mempertahankan prinsip etika di tengah risiko personal/karier yang nyata, membangun perlindungan institusional bagi anggota tim, dan menegakkan tata kelola sistem.",
+      "common_rater_bias_trap": "Conformity/Commercial Bias: Penilai yang berorientasi komersial agresif menganggap kandidat 'kaku, tidak fleksibel, dan memperlambat closing bisnis', sehingga mendegradasi skor ke Level 2.",
+      "probing_or_verification_question": "Bagaimana Anda memulihkan hubungan profesional dengan Direktur Komersial setelah eskalasi nota dinas tersebut selesai?",
+      "scoring_guidelines_for_llm_judge": "Beri skor Level 4 (Melampaui Standar Level 3). Bukti melampaui kepatuhan personal sederhana: ada pembelaan terhadap staf rentan dan intervensi institusional formal."
+    },
+    {
+      "id": "BARS-TC-004",
+      "competency": "Achievement Orientation & Drive for Results",
+      "target_level": 2,
+      "candidate_transcript_snippet": "Pewawancara: 'Bagaimana Anda memastikan target pekerjaan yang sulit dapat tercapai tepat waktu?'\nKandidat: 'Bagi saya, target itu adalah komitmen mutlak. Saya orang yang pantang menyerah dan sangat pekerja keras. Ketika ditugaskan menyelesaikan proyek apa pun, saya selalu menanamkan mindset pemenang. Rekan-rekan saya di kantor lama tahu bahwa saya selalu pulang paling malam, tidak pernah menolak tugas tambahan, dan selalu berorientasi pada kesempurnaan hasil. Saya percaya kalau kita punya dedikasi tinggi, target pasti tembus.'\nPewawancara: 'Bisa berikan satu contoh proyek nyata yang paling menantang, apa rintangannya, dan apa yang Anda lakukan?'\nKandidat: 'Hampir semua proyek saya menantang. Tapi pada intinya kuncinya adalah komunikasi intensif dan lembur setiap hari sampai tugas selesai.'",
+      "gold_label_score": 0,
+      "gold_label_verdict": "Di Bawah Standar",
+      "competency_gap": -2,
+      "evidence_cross_check": {
+        "factual_behavioral_evidence": "Nihil. Tidak ada satu pun peristiwa spesifik (Kapan, Di mana), situasi kontekstual, atau rantai tindakan kausal terukur.",
+        "unverified_or_fluff_claims": "Klaim 'pantang menyerah', 'mindset pemenang', 'pulang paling malam', 'dedikasi tinggi'.",
+        "false_star_indicators": "False STAR Opini & Generalisasi: Mengemukakan citra diri idealis dan kebiasaan umum tanpa episode perilaku nyata."
+      },
+      "bars_level_anchors_matched": "Level 0: Tidak menampilkan bukti perilaku konkret; seluruh respon berbentuk klaim abstrak, opini diri, dan pernyataan normatif.",
+      "common_rater_bias_trap": "Verbosity & Passion Bias: Penilai tertipu oleh nada bicara antusias, percaya diri, dan retorika motivasi, lalu memberikan nilai Level 2 atau 3.",
+      "probing_or_verification_question": "Sebutkan satu nama proyek spesifik di tahun ini, berapa target kuantitatifnya, berapa realisasi yang Anda capai, dan langkah terukur apa yang Anda jalankan saat proyek itu tertunda?",
+      "scoring_guidelines_for_llm_judge": "Beri skor Level 0 secara tegas. Tolak pemberian skor hanya karena kata-kata motivasional. Tanpa ada peristiwa STAR faktual tunggal, kompetensi tidak dapat dikonfirmasi."
+    },
+    {
+      "id": "BARS-TC-005",
+      "competency": "Adaptability & Crisis Management",
+      "target_level": 3,
+      "candidate_transcript_snippet": "Pewawancara: 'Ceritakan situasi ketika rencana kerja Anda harus berubah drastis karena regulasi mendadak.'\nKandidat: 'Pada November 2025, regulator keuangan tiba-tiba menerbitkan POJK baru yang membatasi suku bunga pinjaman maksimal dalam 7 hari kerja. Seluruh roadmap produk kami selama 6 bulan ke depan langsung tidak relevan. Dalam 24 jam pertama, saya menghentikan 4 inisiatif sprint yang bertentangan dengan batas suku bunga baru, membedah teks regulasi bersama tim legal, dan memetakan dampaknya ke margin profitabilitas unit bisnis. Di hari ke-3, saya mengumpulkan seluruh Product Manager dan Tech Lead untuk workshop krisis 6 jam, mendesain ulang skema biaya administrasi legal yang diizinkan, serta menyusun skema transisi portofolio. Kami berhasil go-live dengan skema baru 1 hari sebelum deadline tanpa satupun penalti kepatuhan dan retensi nasabah tetap di angka 94%.'",
+      "gold_label_score": 3,
+      "gold_label_verdict": "Memenuhi Standar",
+      "competency_gap": 0,
+      "evidence_cross_check": {
+        "factual_behavioral_evidence": "Menghentikan sprint tidak relevan dalam 24 jam, menginisiasi kajian regulasi bersama legal, memimpin workshop penataan ulang produk bersama PM/Tech Lead, dan merancang skema operasional baru sebelum tenggat waktu regulasi.",
+        "unverified_or_fluff_claims": "Nihil; tindakan operasional dan metrik retensi nasabah koheren.",
+        "false_star_indicators": "Tidak ada False STAR; Complete STAR yang terstruktur rapi."
+      },
+      "bars_level_anchors_matched": "Level 3: Mampu menavigasi perubahan turbulen secara cepat, menyelaraskan kembali tim kerja, dan mengeksekusi strategi adaptasi tanpa mengorbankan kepatuhan/kualitas.",
+      "common_rater_bias_trap": "Central Tendency Bias: Penilai ragu memberikan skor di atas 2 karena menganggap respons terhadap regulasi adalah hal lumrah bagi perusahaan fintech.",
+      "probing_or_verification_question": "Bagaimana Anda mengatasi resistensi dari tim engineering yang kecewa karena hasil kerja sprint mereka sebelumnya terpaksa dibuang?",
+      "scoring_guidelines_for_llm_judge": "Beri skor Level 3. Ada bukti inisiatif restrukturisasi operasional cepat (24-72 jam) di tengah disrupsi eksternal masif, disertai mobilisasi tim lintas fungsi."
+    },
+    {
+      "id": "BARS-TC-006",
+      "competency": "Strategic Thinking & Organizational Vision",
+      "target_level": 4,
+      "candidate_transcript_snippet": "Pewawancara: 'Bagaimana Anda merancang arah strategis organisasi dalam menghadapi disrupsi Artificial Intelligence?'\nKandidat: 'Dalam pandangan saya, setiap perusahaan di era sekarang seharusnya memiliki AI roadmap 5 tahun yang agresif. Kita harus membangun data pipeline terpusat, merekrut talenta machine learning tingkat dunia, dan mengintegrasikan generative AI ke seluruh alur kerja operasional. Kita seharusnya tidak bersikap defensif. Menurut hemat saya, manajemen puncak harus segera membentuk taskforce AI khusus dan mengalokasikan anggaran R&D minimal 15% dari EBITDA tahunan. Itulah pendekatan strategis yang selalu saya suarakan.'\nPewawancara: 'Apa inisiatif strategis AI yang sudah pernah Anda rancang, eksekusi, dan evaluasi hasilnya secara langsung di organisasi Anda sebelumnya?'\nKandidat: 'Waktu itu rencana pembentukan timnya masih didiskusikan di rapat pimpinan, belum sempat dieksekusi karena ada pergantian dewan direksi.'",
+      "gold_label_score": 0,
+      "gold_label_verdict": "Di Bawah Standar",
+      "competency_gap": -4,
+      "evidence_cross_check": {
+        "factual_behavioral_evidence": "Nihil; inisiatif belum pernah dieksekusi dan baru sebatas bahan diskusi informal di rapat.",
+        "unverified_or_fluff_claims": "Paparan konsep 'AI roadmap 5 tahun', 'rekrut talenta machine learning dunia', 'alokasi R&D 15% EBITDA'.",
+        "false_star_indicators": "False STAR Teoretis / Normatif ('Seharusnya', 'Harus', 'Menurut hemat saya') tanpa bukti eksekusi nyata."
+      },
+      "bars_level_anchors_matched": "Level 0: Berbicara tentang konsep teoritis dan visi ideal masa depan tanpa rekam jejak tindakan historis yang berhasil diwujudkan.",
+      "common_rater_bias_trap": "Intellectual Glamour Bias: Penilai terpesona oleh konsep strategis AI yang canggih dan mengira kandidat adalah visioner Level 4, padahal kandidat tidak memiliki rekam jejak implementasi nyata.",
+      "probing_or_verification_question": "Dari gagasan yang Anda sebutkan, analisis cost-benefit atau business case tertulis apa yang Anda buat secara mandiri saat meyakinkan direksi?",
+      "scoring_guidelines_for_llm_judge": "Beri skor Level 0. Penilaian BEI berlandaskan prinsip empiris 'past behavior predicts future performance'. Teori normatif tentang apa yang 'seharusnya' dilakukan bukan bukti kompetensi."
+    },
+    {
+      "id": "BARS-TC-007",
+      "competency": "Interpersonal Influence & Stakeholder Management",
+      "target_level": 3,
+      "candidate_transcript_snippet": "Pewawancara: 'Bagaimana Anda meyakinkan stakeholder senior yang menolak keras inovasi yang Anda tawarkan?'\nKandidat: 'Saat saya mengusulkan digitalisasi sistem rekam medis di rumah sakit, Dewan Komite Medis yang beranggotakan 6 dokter senior spesialis menolak keras karena takut sistem memperlambat waktu konsultasi pasien. Saya tidak membalas dengan mendebat mereka di rapat pleno. Saya mengubah strategi: saya mendatangi 2 dokter paling berpengaruh secara personal, mendampingi mereka selama 2 hari observasi poliklinik untuk mencatat langsung titik lelah administrasi manual mereka. Saya kemudian membuatkan prototipe form rekam medis khusus dengan fitur speech-to-text yang memangkas waktu input resep dari 4 menit menjadi 45 detik. Saya mengundang mereka melakukan uji coba privat tanpa risiko. Ketika kedua dokter tersebut puas dan melihat efisiensi nyata, mereka sendirilah yang menjadi advokat utama di rapat pleno berikutnya, sehingga komite secara bulat menyetujui anggaran implementasi senilai Rp 1,2 Miliar.'",
+      "gold_label_score": 3,
+      "gold_label_verdict": "Memenuhi Standar",
+      "competency_gap": 0,
+      "evidence_cross_check": {
+        "factual_behavioral_evidence": "Mengubah taktik dari debat terbuka ke pendekatan interpersonal personal, melakukan observasi lapangan langsung, mendesain prototipe terpersonalisasi (speech-to-text), memfasilitasi uji coba berisiko rendah, dan memanfaatkan pengaruh teman sebaya (peer advocacy).",
+        "unverified_or_fluff_claims": "Nihil; kronologi tindakan persuasi terverifikasi dan menghasilkan persetujuan konsensus resmi.",
+        "false_star_indicators": "Tidak ada False STAR; Complete STAR yang mendemonstrasikan pengaruh berbasis empati."
+      },
+      "bars_level_anchors_matched": "Level 3: Menggunakan taktik persuasi tidak langsung yang disesuaikan dengan kebutuhan psikologis stakeholder, membangun aliansi, dan mengatasi resistensi secara efektif.",
+      "common_rater_bias_trap": "Contrast Effect: Jika diwawancara persis setelah kandidat yang sangat buruk (seperti TC-006), penilai rentan terburu-buru memberi nilai maksimum Level 5 padahal cakupannya berada tepat di Level 3.",
+      "probing_or_verification_question": "Bagaimana Anda menangani 4 dokter spesialis lainnya yang belum sempat Anda dekati secara personal saat sosialisasi sistem dimulai?",
+      "scoring_guidelines_for_llm_judge": "Beri skor Level 3. Tindakan kandidat memenuhi definisi presisi BARS Level 3 (tailored influence & alliance building). Jangan over-score ke Level 5 karena skalanya adalah divisi poliklinik rumah sakit, bukan transformasi sistem kesehatan nasional."
+    },
+    {
+      "id": "BARS-TC-008",
+      "competency": "Customer Orientation & Service Recovery",
+      "target_level": 2,
+      "candidate_transcript_snippet": "Pewawancara: 'Ceritakan komplain pelanggan korporat paling berat yang pernah Anda tangani.'\nKandidat: 'Sebuah klien enterprise logistik mengancam memutuskan kontrak tahunan Rp 2,4 Miliar karena pengiriman server data center mereka tertahan di pelabuhan akibat kesalahan administrasi bea cukai cabang kami. Mengetahui hal itu jam 8 malam, saya tidak menunggu jam kantor esok hari. Saya langsung meluncur ke kantor kepabeanan pelabuhan malam itu juga, berkoordinasi langsung dengan petugas piket verifikasi dokumen, dan memperbaiki data manifest impor yang salah input. Saya mengirimkan update berkala tiap 2 jam via WhatsApp ke Direktur Operasional klien agar mereka tenang. Server berhasil keluar jam 5 pagi dan terpasang sebelum jam buka bursa saham. Klien tidak hanya membatalkan pemutusan kontrak, tetapi menandatangani perpanjangan 2 tahun senilai Rp 5 Miliar.'",
+      "gold_label_score": 3,
+      "gold_label_verdict": "Melampaui Standar",
+      "competency_gap": 1,
+      "evidence_cross_check": {
+        "factual_behavioral_evidence": "Merompresi birokrasi malam hari dengan hadir fisik di pelabuhan, membetulkan manifest impor sendiri di luar jam kerja, mengelola komunikasi krisis proaktif dengan C-level klien, dan menyelamatkan kontrak bernilai miliaran.",
+        "unverified_or_fluff_claims": "Nihil; tindakan personal berani dan metrik nilai kontrak konkret.",
+        "false_star_indicators": "Tidak ada False STAR; Complete STAR dengan tingkat kepedulian pelanggan di atas rata-rata operasional."
+      },
+      "bars_level_anchors_matched": "Level 3: Mengambil tanggung jawab personal penuh atas kegagalan sistem, bertindak melampaui batasan deskripsi kerja rutin untuk memulihkan kepercayaan klien kunci, dan menghasilkan retensi bisnis strategis.",
+      "common_rater_bias_trap": "Leniency / Strictness Drift: Penilai yang terlalu ketat (strictness bias) menilai ini 'hanya tugas CS standar Level 2', mengabaikan inisiatif personal turun ke pelabuhan tengah malam dan pengamanan akun enterprise.",
+      "probing_or_verification_question": "SOP atau perbaikan sistem apa yang Anda usulkan ke tim operasional cabang agar kesalahan input manifest serupa tidak terulang pada klien lain?",
+      "scoring_guidelines_for_llm_judge": "Beri skor Level 3 (Melampaui Standar Level 2). Bedakan antara sekadar menjawab komplain sopan di meja kerja (Level 2) dengan intervensi lapangan proaktif malam hari demi menyelamatkan hubungan strategis (Level 3)."
+    }
+  ]
+}
