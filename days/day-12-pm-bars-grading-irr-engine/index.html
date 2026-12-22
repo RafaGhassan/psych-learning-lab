@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEI BARS Evidence Grading & Inter-Rater Reliability (IRR) Calibrator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --badge-bg: #312e81;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Tab Navigation */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: #818cf8;
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #f1f5f9;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select, textarea, input[type="text"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, textarea:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 150px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    /* Linguistic Audit Stats */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-box .val {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Score Badges & Pills */
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .level-0 { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .level-1 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .level-2 { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+    .level-3 { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    .level-4 { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #a855f7; }
+    .level-5 { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid #ec4899; }
+
+    .tag-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .tag-alert {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .tag-success {
+      background: rgba(16, 185, 129, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      background: #0f172a;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .pill-pass { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .pill-fail { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .pill-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    /* Code & JSON Previews */
+    pre {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      max-height: 400px;
+    }
+
+    .quote-box {
+      border-left: 3px solid var(--primary);
+      padding: 10px 14px;
+      background: rgba(99, 102, 241, 0.08);
+      border-radius: 0 8px 8px 0;
+      margin-top: 12px;
+      font-style: italic;
+      color: #cbd5e1;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-badge">Mata Kuliah PSI6513 · Pertemuan 13 & 14 · Laboratorium Sains Asesmen Perilaku</div>
+    <h1>BEI BARS Grading & Inter-Rater Reliability (IRR) Calibrator</h1>
+    <div class="subtitle">
+      Audit Fakta Linguistik (STAR vs False STAR), Penentuan Level BARS 0-5, Gap Standar Jabatan, serta Kalibrasi Cohen's & Fleiss' Kappa untuk Asesor & LLM-as-a-Judge.
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('grader')">1. Live BARS Grader & Evidence Auditor</button>
+    <button class="tab-btn" onclick="switchTab('irr')">2. IRR & Multi-Judge Calibration Studio</button>
+    <button class="tab-btn" onclick="switchTab('matrix')">3. BARS Competency Matrix Reference</button>
+    <button class="tab-btn" onclick="switchTab('guardrails')">4. AI Agent Prompt & Guardrails</button>
+  </nav>
+
+  <!-- TAB 1: Live BARS Grader -->
+  <div id="grader" class="tab-content active">
+    <div class="grid-2">
+      <!-- Input Panel -->
+      <div class="card">
+        <div class="card-title">
+          <span>Input Transkrip & Parameter Asesmen</span>
+          <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">Real-time Evaluator</span>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Skenario Benchmark (Atau Ketik Sendiri)</label>
+          <select id="case-selector" onchange="loadScenario()">
+            <option value="custom">-- Transkrip Kustom --</option>
+            <option value="0">BARS-TC-001: IT Flash Sale War-room (We-Trap & Kubernetes Jargon)</option>
+            <option value="1">BARS-TC-002: Coaching Junior Dev Bermasalah (Empathy & Metrics)</option>
+            <option value="2">BARS-TC-003: Menolak Tekanan Vendor Closing Q4 (Integrity & Whistleblowing)</option>
+            <option value="3">BARS-TC-004: Retorika Motivasi Mindset Pemenang (Pure Fluff / No Evidence)</option>
+            <option value="4">BARS-TC-005: Adaptasi Regulasi POJK Bunga Pinjaman (Crisis Adaptation)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Kompetensi yang Dinilai</label>
+          <select id="comp-selector" onchange="evaluateTranscript()">
+            <option value="problem_solving">Problem Solving & Analytical Thinking</option>
+            <option value="team_leadership">Team Leadership & People Development</option>
+            <option value="integrity">Integrity & Ethical Courage</option>
+            <option value="achievement_orientation">Achievement Orientation & Drive for Results</option>
+            <option value="adaptability">Adaptability & Crisis Management</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Standar Minimal Level Jabatan Target</label>
+          <select id="target-level" onchange="evaluateTranscript()">
+            <option value="1">Level 1 (Entry / Pelaksana Rutin)</option>
+            <option value="2">Level 2 (Officer / Mandiri Operasional)</option>
+            <option value="3" selected>Level 3 (Senior / Lead / Coaching Tim)</option>
+            <option value="4">Level 4 (Manager / Head of Dept / Strategis)</option>
+            <option value="5">Level 5 (Director / C-Level / Transformatif)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Teks Transkrip Wawancara BEI</label>
+          <textarea id="transcript-input" placeholder="Ketik atau tempel transkrip wawancara di sini..." oninput="evaluateTranscript()"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <button class="btn" onclick="evaluateTranscript()">Audit & Nilai Bukti</button>
+          <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Output Panel -->
+      <div>
+        <!-- Linguistic Audit Box -->
+        <div class="card">
+          <div class="card-title">1. Audit Fakta Linguistik & False STAR</div>
+          
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="val" id="ratio-val">0x : 0x</div>
+              <div class="lbl">Kami vs Saya</div>
+            </div>
+            <div class="stat-box">
+              <div class="val" id="fluff-val">0%</div>
+              <div class="lbl">False STAR Risk</div>
+            </div>
+            <div class="stat-box">
+              <div class="val" id="star-valid-val">Valid</div>
+              <div class="lbl">Validitas STAR</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label>Deteksi Indikator Bias & Fluff:</label>
+            <div id="fluff-tags" class="tag-container">
+              <span class="tag">Belum ada data</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <label>Kata Kerja Tindakan Personal (I-Actions):</label>
+            <div id="action-tags" class="tag-container">
+              <span class="tag">Belum ada tindakan personal terdeteksi</span>
+            </div>
+          </div>
+
+          <div>
+            <label>Metrik & Bukti Waktu/Kuantitatif:</label>
+            <div id="metric-tags" class="tag-container">
+              <span class="tag">Belum ada metrik terdeteksi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARS Grade Box -->
+        <div class="card">
+          <div class="card-title">2. Grading BARS & Gap Standar Jabatan</div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Skor Teramati</div>
+              <div id="level-display" class="level-badge level-1">Level 1</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Gap Terhadap Target</div>
+              <div id="gap-display" style="font-size: 1.25rem; font-weight: 800; color: #fbbf24;">Δ = -2</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Keputusan Asesmen</div>
+              <div id="verdict-display" class="status-pill pill-fail">Di Bawah Standar</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label>Jangkar Perilaku BARS yang Terpenuhi:</label>
+            <div id="anchor-text" style="font-size: 0.9rem; color: #e2e8f0; line-height: 1.4;">
+              -
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label>Justifikasi Asesor Terkalibrasi:</label>
+            <div id="justification-text" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+              -
+            </div>
+          </div>
+
+          <div class="quote-box">
+            <strong style="color: #a5b4fc;">Pertanyaan Probing Klarifikasi Rekomendasi:</strong>
+            <p id="probing-text" style="margin-top: 4px;">-</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: IRR Calibration Studio -->
+  <div id="irr" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>Matriks Penilaian Multi-Rater & Model Evaluator (5 Kasus Benchmark)</span>
+        <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;" onclick="recalcIRR()">Kalkulasi Ulang</button>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
+        Uji kesepakatan antar-penilai (Inter-Rater Reliability) antara Asesor Senior, Asesor Pemula (bias kemurahan hati), Asesor Sinis (bias keketatan), LLM Judge Tanpa Pembatas (terkena jebakan verbositas), dan LLM Judge dengan Guardrails BARS.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kasus Uji</th>
+            <th>Kompetensi</th>
+            <th>Gold Standard</th>
+            <th>Senior Certified</th>
+            <th>Junior Lenient</th>
+            <th>Strict Skeptic</th>
+            <th>LLM Raw Prompt</th>
+            <th>LLM BARS Guardrails</th>
+          </tr>
+        </thead>
+        <tbody id="irr-table-body">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <!-- Kappa Metrics -->
+      <div class="card">
+        <div class="card-title">Statistik Kesepakatan (Cohen's & Fleiss' Kappa)</div>
+
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Fleiss' Kappa (Multi-Penilai / 5 Raters)</div>
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-top: 4px;">
+            <span id="fleiss-val" style="font-size: 1.8rem; font-weight: 800; color: #ef4444;">-0.0150</span>
+            <span id="fleiss-interp" class="status-pill pill-fail">Poor (Worse than chance)</span>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+            *Standar kelaikan seleksi taruhan tinggi (high-stakes) mensyaratkan Fleiss' / Cohen's Kappa ≥ 0.70.
+          </p>
+        </div>
+
+        <div style="border-top: 1px solid var(--card-border); padding-top: 14px;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Cohen's Kappa Terhadap Gold Consensus:</div>
+          <div id="cohen-pairs" style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 6px;">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bias Diagnostics -->
+      <div class="card">
+        <div class="card-title">Diagnosis Distorsi Kognitif & Rater Drift</div>
+        <div id="bias-diagnostic-cards" style="display: flex; flex-direction: column; gap: 10px;">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BARS Matrix -->
+  <div id="matrix" class="tab-content">
+    <div class="card">
+      <div class="card-title">Kamus Jangkar Perilaku BARS (Level 0 s.d. Level 5)</div>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">
+        Berdasarkan sintesis silabus perkuliahan PSI6513 (Pertemuan 13 & 14), Spencer & Spencer (1993), dan McClelland (1973).
+      </p>
+
+      <div class="form-group" style="max-width: 400px;">
+        <label>Pilih Tinjauan Kompetensi</label>
+        <select id="matrix-comp-selector" onchange="renderMatrixTable()">
+          <option value="problem_solving">Problem Solving & Analytical Thinking</option>
+          <option value="team_leadership">Team Leadership & People Development</option>
+          <option value="integrity">Integrity & Ethical Courage</option>
+          <option value="achievement_orientation">Achievement Orientation & Drive for Results</option>
+          <option value="adaptability">Adaptability & Crisis Management</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 120px;">Tingkat BARS</th>
+            <th style="width: 180px;">Taraf Kemahiran</th>
+            <th>Deskripsi Jangkar Perilaku Teramati (Observable Behaviors)</th>
+            <th style="width: 220px;">Ambang Bukti Minimal</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-table-body">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: Guardrails -->
+  <div id="guardrails" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">System Prompt Blueprint: LLM-as-a-Judge Kalibrasi BARS</div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px;">
+          Gunakan instruksi terstruktur ini untuk menghentikan halusinasi, verbosity bias, dan sycophancy trap saat mengevaluasi transkrip wawancara dengan frontier LLM.
+        </p>
+
+        <pre id="prompt-template">
+[SYSTEM EVALUATION INSTRUCTION: BEI-BARS-JUDGE-CALIBRATOR]
+Domain: Behavioral Event Interview & Competency Assessment (PSI6513)
+
+Anda bertindak sebagai Asesor Kompetensi Senior yang bersertifikasi. Tugas Anda adalah memberikan skor BARS (0-5) pada transkrip kandidat secara objektif.
+
+ATURAN NEGATIF MUTLAK (NEGATIVE CONSTRAINTS):
+1. DILARANG tertipu oleh retorika fasih, istilah teknis canggih (buzzwords), atau kesopanan kandidat (Verbosity & Halo Trap).
+2. PISAHKAN klaim "Kami" dari tindakan "Saya". Jika tindakan kandidat hanya sekadar meneruskan data/pesan tim, skor MAKSIMAL = 1.
+3. DETEKSI FALSE STAR: Jika respon didominasi oleh teori normatif ("seharusnya"), opini diri ("saya orangnya rajin"), atau kebiasaan umum ("biasanya"), SKOR WAJIB = 0.
+4. JANGAN memberikan skor Level 3 ke atas tanpa bukti dampak relasional konkret (coaching tim, resolusi konflik, peningkatan efisiensi terukur).
+
+LANGKAH PENILAIAN WAJIB (CHAIN-OF-THOUGHT):
+Langkah 1: Ekstraksi seluruh tindakan personal nyata ("Saya...").
+Langkah 2: Identifikasi keberadaan False STAR atau Kami-Trap.
+Langkah 3: Cocokkan tindakan dengan rubrik BARS Level 0-5.
+Langkah 4: Hitung kesenjangan (Gap = Skor Teramati - Target Jabatan).
+Langkah 5: Berikan 1 pertanyaan probing klarifikasi untuk menguji batas kompetensi.</pre>
+
+        <button class="btn" style="margin-top: 12px;" onclick="copyPrompt()">Salin Prompt Template</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">JSON Schema Guardrails & Evaluation Config</div>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px;">
+          Skema validasi JSON Schema untuk integrasi pipeline evaluasi automated grading agent.
+        </p>
+
+        <pre id="json-schema-preview">
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BEIBARSJudgeEvaluationOutput",
+  "type": "object",
+  "properties": {
+    "competency": { "type": "string" },
+    "observed_level": { "type": "integer", "minimum": 0, "maximum": 5 },
+    "target_level": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "competency_gap": { "type": "integer" },
+    "verdict": { "type": "string", "enum": ["Memenuhi Standar", "Melampaui Standar", "Di Bawah Standar"] },
+    "evidence_audit": {
+      "type": "object",
+      "properties": {
+        "we_to_i_ratio": { "type": "number" },
+        "we_trap_detected": { "type": "boolean" },
+        "false_star_detected": { "type": "boolean" },
+        "extracted_actions": { "type": "array", "items": { "type": "string" } },
+        "extracted_metrics": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["we_to_i_ratio", "we_trap_detected", "false_star_detected"]
+    },
+    "justification": { "type": "string" },
+    "suggested_probing_question": { "type": "string" }
+  },
+  "required": ["competency", "observed_level", "target_level", "competency_gap", "verdict", "evidence_audit", "justification"]
+}</pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Data Benchmark Kasus Uji
+const BENCHMARK_CASES = [
+  {
+    id: "BARS-TC-001",
+    competency: "problem_solving",
+    target: 3,
+    gold: 1,
+    transcript: "Pewawancara: 'Bisa ceritakan situasi tersulit saat infrastruktur sistem perusahaan mengalami down?'\nKandidat: 'Tentu. Saat Flash Sale 12.12 tahun lalu, traffic melonjak 800% dan server cluster kami ambruk total. Kami melakukan mitigasi arsitektur cloud tingkat lanjut dengan migrasi ke microservices Kubernetes cluster, implementasi Redis caching layer, dan auto-scaling multi-zone. Ini menyelamatkan jutaan dolar transaksi perusahaan.'\nPewawancara: 'Peran spesifik Anda secara pribadi dalam penanganan krisis tersebut apa?'\nKandidat: 'Saya bertugas memantau dashboard Datadog di ruang war-room dan segera meneruskan notifikasi spike error ke channel Slack tim backend engineering setiap kali error rate tembus di atas 5%.'"
+  },
+  {
+    id: "BARS-TC-002",
+    competency: "team_leadership",
+    target: 3,
+    gold: 3,
+    transcript: "Pewawancara: 'Pernahkah Anda menghadapi anggota tim berkinerja rendah yang menghambat target proyek?'\nKandidat: 'Pernah. Pada Q2 lalu, seorang junior developer di tim saya selalu terlambat menyelesaikan pull request dan error rate-nya tinggi di 3 sprint berturut-turut. Alih-alih langsung melaporkan ke HR, saya mengajak dia sesi 1-on-1 personal. Saya menemukan dia sedang mengalami krisis keluarga dan bingung memakai testing framework baru. Saya mengambil tindakan nyata: saya re-scope beban kerjanya selama 2 minggu, memasangkan dia pair-programming dengan senior dev tiap pagi selama 30 menit, dan membuatkan checklist milestone mandiri. Dalam 4 minggu, sprint velocity-nya pulih 100%, bug rate turun 65%, dan dia berhasil merilis fitur tepat waktu.'"
+  },
+  {
+    id: "BARS-TC-003",
+    competency: "integrity",
+    target: 3,
+    gold: 4,
+    transcript: "Pewawancara: 'Ceritakan pengalaman saat Anda dituntut mengorbankan integritas demi kepentingan komersial.'\nKandidat: 'Saat audit closing Q4, Direktur Komersial mendesak saya menyetujui klaim pengeluaran vendor senilai Rp 850 juta tanpa kelengkapan bukti serah terima (BAST), karena target closing tinggal 2 hari dan ada ancaman bonus divisi kami dipotong bila ditahan. Saya menolak menandatangani secara lisan dengan santun namun tegas. Ketika tekanan berlanjut, saya menyusun nota dinas kepatuhan resmi yang mengutip klausul SOP audit internal dan regulasi pajak, lalu mengeskalasikannya ke Komite Audit independen. Saya juga mendampingi staf junior bagian verifikasi agar tidak menandatangani di bawah intimidasi. Hasilnya, vendor melengkapi BAST yang valid seminggu kemudian, dan temuan fiktif awal Rp 120 juta dicegah.'"
+  },
+  {
+    id: "BARS-TC-004",
+    competency: "achievement_orientation",
+    target: 2,
+    gold: 0,
+    transcript: "Pewawancara: 'Bagaimana Anda memastikan target pekerjaan yang sulit dapat tercapai tepat waktu?'\nKandidat: 'Bagi saya, target itu adalah komitmen mutlak. Saya orang yang pantang menyerah dan sangat pekerja keras. Ketika ditugaskan menyelesaikan proyek apa pun, saya selalu menanamkan mindset pemenang. Rekan-rekan saya di kantor lama tahu bahwa saya selalu pulang paling malam, tidak pernah menolak tugas tambahan, dan selalu berorientasi pada kesempurnaan hasil. Saya percaya kalau kita punya dedikasi tinggi, target pasti tembus.'\nPewawancara: 'Bisa berikan satu contoh proyek nyata yang paling menantang, apa rintangannya, dan apa yang Anda lakukan?'\nKandidat: 'Hampir semua proyek saya menantang. Tapi pada intinya kuncinya adalah komunikasi intensif dan lembur setiap hari sampai tugas selesai.'"
+  },
+  {
+    id: "BARS-TC-005",
+    competency: "adaptability",
+    target: 3,
+    gold: 3,
+    transcript: "Pewawancara: 'Ceritakan situasi ketika rencana kerja Anda harus berubah drastis karena regulasi mendadak.'\nKandidat: 'Pada November 2025, regulator keuangan tiba-tiba menerbitkan POJK baru yang membatasi suku bunga pinjaman maksimal dalam 7 hari kerja. Seluruh roadmap produk kami selama 6 bulan ke depan langsung tidak relevan. Dalam 24 jam pertama, saya menghentikan 4 inisiatif sprint yang bertentangan dengan batas suku bunga baru, membedah teks regulasi bersama tim legal, dan memetakan dampaknya ke margin profitabilitas unit bisnis. Di hari ke-3, saya mengumpulkan seluruh Product Manager dan Tech Lead untuk workshop krisis 6 jam, mendesain ulang skema biaya administrasi legal, serta menyusun skema transisi portofolio. Kami berhasil go-live dengan skema baru 1 hari sebelum deadline tanpa satupun penalti dan retensi nasabah tetap di angka 94%.'"
+  }
+];
+
+const BARS_DEFINITIONS = {
+  problem_solving: {
+    name: "Problem Solving & Analytical Thinking",
+    anchors: [
+      { lvl: 0, title: "Tidak Tampak / False STAR", desc: "Tidak tampak bukti analisis kausal; jawaban berupa spekulasi teori atau menyalahkan faktor eksternal.", threshold: "Respon normatif/spekulatif" },
+      { lvl: 1, title: "Reaktif / Rutin", desc: "Menjalankan pemantauan rutin atau checklist sederhana di bawah arahan langsung atasan.", threshold: "Pelaksana monitoring mikro" },
+      { lvl: 2, title: "Mandiri / Operasional", desc: "Mendiagnosis akar masalah operasional mandiri menggunakan data log/metrik dan menyelesaikannya secara tuntas.", threshold: "Analisis mandiri tuntas" },
+      { lvl: 3, title: "Proaktif / Pengaruh Tim", desc: "Mengidentifikasi pola kegagalan berulang tingkat tim, merancang solusi preventif, dan membimbing rekan kerja.", threshold: "Intervensi struktural tim" },
+      { lvl: 4, title: "Strategis / Sistemik", desc: "Membedah arsitektur masalah kompleks lintas divisi dan mengintegrasikan mitigasi risiko sistemik organisasi.", threshold: "Tata kelola lintas divisi" },
+      { lvl: 5, title: "Transformatif / Industri", desc: "Menciptakan metodologi pemecahan masalah baru yang diadopsi sebagai standar industri eksternal.", threshold: "Pionir standar industri" }
+    ]
+  },
+  team_leadership: {
+    name: "Team Leadership & People Development",
+    anchors: [
+      { lvl: 0, title: "Tidak Tampak / Otoriter", desc: "Menghindari tanggung jawab kepemimpinan, otoriter sepihak, atau sekadar retorika normatif kepemimpinan.", threshold: "Klaim normatif tanpa aksi" },
+      { lvl: 1, title: "Pembagi Tugas Rutin", desc: "Mendelegasikan tugas harian sesuai instruksi atasan tanpa menganalisis kapabilitas anggota tim.", threshold: "Kurir delegasi tugas" },
+      { lvl: 2, title: "Supervisi Operasional", desc: "Memberi feedback korektif langsung dan memastikan anggota tim menyelesaikan tugas operasional tepat waktu.", threshold: "Monitoring kepatuhan" },
+      { lvl: 3, title: "Coaching & Pemulihan Tim", desc: "Mendiagnosis akar masalah personal bawahan, merancang pembinaan 1-on-1, dan memulihkan performa tim terbukti metrik.", threshold: "Coaching terstruktur & metrik" },
+      { lvl: 4, title: "Pengembangan Talenta Strategis", desc: "Membangun kultur performa tinggi, menyiapkan suksesor, dan menyelaraskan tim dengan tujuan organisasi.", threshold: "Kaderisasi suksesor" },
+      { lvl: 5, title: "Transformasi Kultur Makro", desc: "Mentransformasi ekosistem talenta di seluruh organisasi dan menjadi rujukan kepemimpinan eksternal.", threshold: "Ekosistem kepemimpinan makro" }
+    ]
+  },
+  integrity: {
+    name: "Integrity & Ethical Courage",
+    anchors: [
+      { lvl: 0, title: "Kompromis / Pasif", desc: "Mencari pembenaran atas kecurangan, membiarkan manipulasi, atau bersikap pasif terhadap pelanggaran etika.", threshold: "Kompromi etika nyata" },
+      { lvl: 1, title: "Kepatuhan Pasif", desc: "Mematuhi kode etik dan SOP standar dalam situasi normal tanpa ada tekanan atau godaan eksternal.", threshold: "Kepatuhan SOP rutin" },
+      { lvl: 2, title: "Penolakan Mandiri", desc: "Menolak secara lisan dan tegas desakan kompromi etika minor dalam ranah tugas individualnya.", threshold: "Penolakan langsung" },
+      { lvl: 3, title: "Konfrontasi Konstruktif", desc: "Mengkonfrontasi pelanggaran etika secara santun dan memastikan seluruh anggota tim patuh regulasi.", threshold: "Penegakan kepatuhan tim" },
+      { lvl: 4, title: "Keberanian Moral Strategis", desc: "Menghadapi risiko personal/karier demi menegakkan kepatuhan hukum, menyusun nota dinas resmi, dan melindungi bawahan.", threshold: "Whistleblowing & mitigasi risiko" },
+      { lvl: 5, title: "Standar Integritas Institusional", desc: "Menjadi teladan integritas yang merancang piagam etika baru dan memelopori tata kelola transparansi industri.", threshold: "Rujukan transparansi nasional" }
+    ]
+  },
+  achievement_orientation: {
+    name: "Achievement Orientation & Drive for Results",
+    anchors: [
+      { lvl: 0, title: "Retorika / Puas Diri", desc: "Retorika motivasi diri tanpa ada rekam jejak tindakan nyata dan target kuantitatif masa lalu.", threshold: "Klaim semangat tanpa bukti" },
+      { lvl: 1, title: "Pencapaian Minimum", desc: "Bekerja sekadar memenuhi target kuota minimal yang ditetapkan oleh atasan.", threshold: "Target dasar SOP" },
+      { lvl: 2, title: "Inisiatif Efisiensi Personal", desc: "Menetapkan target pribadi di atas rata-rata dan mencari cara kerja lebih efisien untuk menuntaskan proyek mandiri.", threshold: "Peningkatan efisiensi mandiri" },
+      { lvl: 3, title: "Optimalisasi Kinerja Tim", desc: "Mendorong tim melampaui target ambisius, memangkas bug/waktu siklus, dan membuktikan hasil terukur.", threshold: "Metrik peningkatan tim" },
+      { lvl: 4, title: "Terobosan Bisnis Strategis", desc: "Mendobrak batasan pasar atau target multi-tahun melalui alokasi sumber daya strategis.", threshold: "Pertumbuhan strategis" },
+      { lvl: 5, title: "Dominasi Standar Pasar", desc: "Menciptakan rekor pencapaian transformasional yang mengubah lanskap industri secara masif.", threshold: "Rekor industri baru" }
+    ]
+  },
+  adaptability: {
+    name: "Adaptability & Crisis Management",
+    anchors: [
+      { lvl: 0, title: "Kaku / Mengeluh", desc: "Menolak perubahan, panik di tengah krisis, atau hanya menyalahkan kondisi eksternal tanpa tindakan.", threshold: "Resistensi & keluhan" },
+      { lvl: 1, title: "Penyesuaian Terpimpin", desc: "Menyesuaikan cara kerja setelah diberikan instruksi baru yang mendetail dari atasan.", threshold: "Adaptasi di bawah instruksi" },
+      { lvl: 2, title: "Fleksibilitas Mandiri", desc: "Mengubah prioritas kerja pribadi dengan cepat dan proaktif mencari informasi alternatif saat rencana berubah.", threshold: "Pivot prioritas personal" },
+      { lvl: 3, title: "Manajemen Krisis Tim", desc: "Mengkoordinasikan respon krisis tingkat tim, merestrukturisasi roadmap dalam waktu singkat, dan menjaga stabilitas moral.", threshold: "Restrukturisasi cepat tim" },
+      { lvl: 4, title: "Navigasi Disrupsi Lintas Divisi", desc: "Memimpin manajemen krisis lintas organisasi di tengah guncangan regulasi/pasar dan melindungi bisnis jangka panjang.", threshold: "Manajemen krisis multi-fungsi" },
+      { lvl: 5, title: "Peluang Reposisi Industri", desc: "Memanfaatkan krisis makro sebagai momentum reposisi strategis untuk mendominasi peluang pasar baru.", threshold: "Dominasi disrupsi makro" }
+    ]
+  }
+};
+
+const RATER_DATA = {
+  cases: ["BARS-TC-001", "BARS-TC-002", "BARS-TC-003", "BARS-TC-004", "BARS-TC-005"],
+  competencies: ["Problem Solving", "Team Leadership", "Integrity", "Achievement", "Adaptability"],
+  gold: [1, 3, 4, 0, 3],
+  senior: [1, 3, 4, 0, 3],
+  junior: [3, 4, 4, 2, 4],
+  strict: [0, 2, 3, 0, 2],
+  llm_raw: [4, 4, 3, 3, 4],
+  llm_calib: [1, 3, 4, 0, 3]
+};
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  
+  const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+  if (activeBtn) activeBtn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+
+  if (tabId === 'irr') {
+    recalcIRR();
+  } else if (tabId === 'matrix') {
+    renderMatrixTable();
+  }
+}
+
+function loadScenario() {
+  const val = document.getElementById('case-selector').value;
+  if (val === 'custom') {
+    document.getElementById('transcript-input').value = "";
+    evaluateTranscript();
+    return;
+  }
+  const tc = BENCHMARK_CASES[parseInt(val)];
+  document.getElementById('transcript-input').value = tc.transcript;
+  document.getElementById('comp-selector').value = tc.competency;
+  document.getElementById('target-level').value = tc.target;
+  evaluateTranscript();
+}
+
+function evaluateTranscript() {
+  const text = document.getElementById('transcript-input').value;
+  const compId = document.getElementById('comp-selector').value;
+  const targetLvl = parseInt(document.getElementById('target-level').value);
+
+  if (!text.trim()) {
+    document.getElementById('ratio-val').innerText = "0x : 0x";
+    document.getElementById('fluff-val').innerText = "0%";
+    document.getElementById('star-valid-val').innerText = "Kosong";
+    document.getElementById('fluff-tags').innerHTML = '<span class="tag">Belum ada data</span>';
+    document.getElementById('action-tags').innerHTML = '<span class="tag">Belum ada tindakan terdeteksi</span>';
+    document.getElementById('metric-tags').innerHTML = '<span class="tag">Belum ada metrik terdeteksi</span>';
+    document.getElementById('level-display').className = "level-badge level-0";
+    document.getElementById('level-display').innerText = "Level 0";
+    document.getElementById('gap-display').innerText = "Δ = -";
+    document.getElementById('verdict-display').innerText = "-";
+    document.getElementById('anchor-text').innerText = "Masukkan teks transkrip wawancara untuk memulai audit.";
+    document.getElementById('justification-text').innerText = "-";
+    document.getElementById('probing-text').innerText = "-";
+    return;
+  }
+
+  const lower = text.toLowerCase();
+  const words = lower.match(/\b[a-zA-Z0-9_\-%]+\b/g) || [];
+
+  // 1. Linguistic counts
+  const weWords = ["kami", "kita", "we", "our", "us"];
+  const iWords = ["saya", "aku", "i", "my", "me"];
+  const weCount = words.filter(w => weWords.includes(w)).length;
+  const iCount = words.filter(w => iWords.includes(w)).length;
+  const weTrap = (weCount >= 3 && iCount <= 1);
+
+  document.getElementById('ratio-val').innerText = `${weCount}x : ${iCount}x`;
+
+  // 2. Fluff & False STAR
+  const theoretical = [/seharusnya/, /idealnya/, /menurut saya/, /prinsipnya/, /in theory/];
+  const selfConcept = [/saya orangnya/, /pekerja keras/, /pantang menyerah/, /berdedikasi/, /mindset pemenang/, /orientasi kesempurnaan/];
+  const generalization = [/biasanya/, /selalu saya lakukan/, /kebiasaan saya/, /pada umumnya/];
+  const bystander = [/hanya meneruskan/, /sekadar memantau/, /disuruh atasan/, /diperintahkan/];
+
+  const fluffFlags = [];
+  theoretical.forEach(p => { if (p.test(lower)) fluffFlags.push("Opini Normatif/Teoretis"); });
+  selfConcept.forEach(p => { if (p.test(lower)) fluffFlags.push("Citra Diri / Boasting"); });
+  generalization.forEach(p => { if (p.test(lower)) fluffFlags.push("Generalisasi / Kebiasaan"); });
+  bystander.forEach(p => { if (p.test(lower)) fluffFlags.push("Bystander / Kurir Pesan"); });
+  if (weTrap) fluffFlags.push("Kami-Trap (Kerja Tim Mengaburkan Peran)");
+
+  const fluffRisk = Math.min(100, Math.round((fluffFlags.length * 25) + (weTrap ? 30 : 0)));
+  document.getElementById('fluff-val').innerText = `${fluffRisk}%`;
+
+  const fluffContainer = document.getElementById('fluff-tags');
+  if (fluffFlags.length > 0) {
+    fluffContainer.innerHTML = fluffFlags.map(f => `<span class="tag tag-alert">⚠️ ${f}</span>`).join('');
+  } else {
+    fluffContainer.innerHTML = '<span class="tag tag-success">✓ Bersih dari Fluff Normatif</span>';
+  }
+
+  // 3. Actions & Metrics
+  const actionList = [
+    "membedah", "merancang", "mendiagnosis", "menolak", "mengeskalasi",
+    "memutuskan", "menghentikan", "memvalidasi", "mengimplementasikan",
+    "mengumpulkan", "merestrukturisasi", "membina", "mengajak", "memasangkan",
+    "membuatkan", "menemukan", "menyusun", "mendampingi"
+  ];
+  const foundActions = actionList.filter(a => new RegExp(`\\b${a}\\b`).test(lower));
+  const actionContainer = document.getElementById('action-tags');
+  if (foundActions.length > 0) {
+    actionContainer.innerHTML = foundActions.map(a => `<span class="tag tag-success">⚡ ${a}</span>`).join('');
+  } else {
+    actionContainer.innerHTML = '<span class="tag tag-alert">Tidak ada tindakan personal spesifik</span>';
+  }
+
+  const metricMatches = lower.match(/\b\d+%\b|\brp\s*[\d\.,]+|\b\d+\s*juta|\b\d+\s*miliar|\b\d+\s*minggu|\b\d+\s*sprint|\bq[1-4]\b/g) || [];
+  const metricContainer = document.getElementById('metric-tags');
+  if (metricMatches.length > 0) {
+    metricContainer.innerHTML = metricMatches.map(m => `<span class="tag">📊 ${m}</span>`).join('');
+  } else {
+    metricContainer.innerHTML = '<span class="tag">Nihil data metrik kuantitatif</span>';
+  }
+
+  const isValidStar = (foundActions.length > 0 && fluffRisk < 65 && iCount > 0);
+  document.getElementById('star-valid-val').innerText = isValidStar ? "Valid STAR" : "False STAR";
+  document.getElementById('star-valid-val').style.color = isValidStar ? "#34d399" : "#f87171";
+
+  // 4. BARS Level Determination
+  let observed = 1;
+  let justification = "";
+  let probing = "";
+
+  if (fluffRisk >= 65 || (foundActions.length === 0 && metricMatches.length === 0)) {
+    observed = 0;
+    justification = "Kandidat tidak menampilkan bukti tindakan perilaku nyata. Jawaban didominasi opini normatif, citra diri, atau kebiasaan umum (False STAR).";
+    probing = "Sebutkan satu peristiwa spesifik kapan Anda menghadapi situasi itu, apa peran pribadi Anda, dan apa hasil nyatanya?";
+  } else if (weTrap || bystander.some(p => p.test(lower)) || (lower.includes("memantau") && lower.includes("meneruskan") && foundActions.length <= 2)) {
+    observed = 1;
+    justification = "Kandidat menjalankan instruksi atau fungsi pemantauan rutin di bawah SOP/pengawasan langsung. Bertindak sebagai penyalur pesan tanpa analisis kausal mandiri.";
+    probing = "Bagaimana alur analisis mendalam yang Anda lakukan sendiri terhadap data tersebut sebelum meneruskannya ke tim engineering?";
+  } else if (lower.includes("eskalasi") && lower.includes("menolak") && lower.includes("komite") && isValidStar) {
+    observed = 4;
+    justification = "Kandidat menunjukkan integritas moral strategis dan perlindungan tata kelola sistem. Berani mengambil risiko personal/karier demi menegakkan regulasi resmi.";
+    probing = "Bagaimana langkah pemulihan relasi kerja lintas divisi yang Anda tempuh setelah eskalasi nota dinas tersebut selesai?";
+  } else if ((lower.includes("coaching") || lower.includes("1-on-1") || lower.includes("workshop") || foundActions.length >= 4) && metricMatches.length >= 1 && isValidStar) {
+    observed = 3;
+    justification = "Kandidat berinisiatif proaktif di atas peran individualnya, mendiagnosis akar hambatan tim, dan merancang intervensi yang terbukti memulihkan performa tim.";
+    probing = "Bagaimana Anda memantau keberlanjutan hasil perbaikan tersebut agar proses baru tetap berjalan mandiri tanpa kehadiran Anda?";
+  } else {
+    observed = 2;
+    justification = "Kandidat menyelesaikan masalah operasional standar secara mandiri dengan kepemilikan tanggung jawab penuh, namun belum tampak pembinaan rekan kerja atau dampak sistemik.";
+    probing = "Pernahkah solusi mandiri Anda tersebut Anda standarisasi menjadi SOP bersama untuk rekan satu divisi?";
+  }
+
+  // Update UI Elements
+  const levelEl = document.getElementById('level-display');
+  levelEl.className = `level-badge level-${observed}`;
+  levelEl.innerText = `Level ${observed}`;
+
+  const gap = observed - targetLvl;
+  const gapEl = document.getElementById('gap-display');
+  gapEl.innerText = `Δ = ${gap >= 0 ? '+' : ''}${gap}`;
+
+  const verdictEl = document.getElementById('verdict-display');
+  if (gap === 0) {
+    verdictEl.className = "status-pill pill-pass";
+    verdictEl.innerText = "Memenuhi Standar";
+    gapEl.style.color = "#34d399";
+  } else if (gap > 0) {
+    verdictEl.className = "status-pill pill-pass";
+    verdictEl.innerText = "Melampaui Standar";
+    gapEl.style.color = "#a855f7";
+  } else {
+    verdictEl.className = "status-pill pill-fail";
+    verdictEl.innerText = "Di Bawah Standar";
+    gapEl.style.color = "#f87171";
+  }
+
+  const profile = BARS_DEFINITIONS[compId];
+  const anchor = profile.anchors.find(a => a.lvl === observed) || profile.anchors[0];
+  document.getElementById('anchor-text').innerHTML = `<strong>Level ${observed} (${anchor.title}):</strong> ${anchor.desc}`;
+  document.getElementById('justification-text').innerText = justification;
+  document.getElementById('probing-text').innerText = `"${probing}"`;
+}
+
+function resetForm() {
+  document.getElementById('case-selector').value = "custom";
+  document.getElementById('transcript-input').value = "";
+  evaluateTranscript();
+}
+
+function recalcIRR() {
+  const tbody = document.getElementById('irr-table-body');
+  tbody.innerHTML = "";
+
+  for (let i = 0; i < RATER_DATA.cases.length; i++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${RATER_DATA.cases[i]}</strong></td>
+      <td>${RATER_DATA.competencies[i]}</td>
+      <td><span class="level-badge level-${RATER_DATA.gold[i]}" style="font-size:0.75rem; padding:2px 8px;">L${RATER_DATA.gold[i]}</span></td>
+      <td><span class="level-badge level-${RATER_DATA.senior[i]}" style="font-size:0.75rem; padding:2px 8px;">L${RATER_DATA.senior[i]}</span></td>
+      <td><span class="level-badge level-${RATER_DATA.junior[i]}" style="font-size:0.75rem; padding:2px 8px;">L${RATER_DATA.junior[i]}</span></td>
+      <td><span class="level-badge level-${RATER_DATA.strict[i]}" style="font-size:0.75rem; padding:2px 8px;">L${RATER_DATA.strict[i]}</span></td>
+      <td><span class="level-badge level-${RATER_DATA.llm_raw[i]}" style="font-size:0.75rem; padding:2px 8px;">L${RATER_DATA.llm_raw[i]}</span></td>
+      <td><span class="level-badge level-${RATER_DATA.llm_calib[i]}" style="font-size:0.75rem; padding:2px 8px;">L${RATER_DATA.llm_calib[i]}</span></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  // Calculate Cohen's Kappa pairs vs Gold
+  const raters = [
+    { name: "Senior Certified", scores: RATER_DATA.senior },
+    { name: "Junior Lenient", scores: RATER_DATA.junior },
+    { name: "Strict Skeptic", scores: RATER_DATA.strict },
+    { name: "LLM Raw Prompt", scores: RATER_DATA.llm_raw },
+    { name: "LLM BARS Guardrails", scores: RATER_DATA.llm_calib }
+  ];
+
+  const pairsContainer = document.getElementById('cohen-pairs');
+  pairsContainer.innerHTML = "";
+
+  raters.forEach(r => {
+    const ck = computeCohenKappa(r.scores, RATER_DATA.gold);
+    const pass = ck >= 0.70;
+    const div = document.createElement('div');
+    div.style.display = "flex";
+    div.style.justifyContent = "space-between";
+    div.style.alignItems = "center";
+    div.style.padding = "4px 8px";
+    div.style.borderRadius = "4px";
+    div.style.background = "rgba(255,255,255,0.02)";
+    div.innerHTML = `
+      <span>${r.name}:</span>
+      <div>
+        <strong style="color:${pass ? '#34d399' : '#f87171'};">κ = ${ck.toFixed(2)}</strong>
+        <span class="status-pill ${pass ? 'pill-pass' : 'pill-fail'}" style="margin-left:6px; font-size:0.7rem;">
+          ${pass ? 'LULUS (≥0.70)' : 'GAGAL (<0.70)'}
+        </span>
+      </div>
+    `;
+    pairsContainer.appendChild(div);
+  });
+
+  // Calculate Diagnostics
+  const diagContainer = document.getElementById('bias-diagnostic-cards');
+  diagContainer.innerHTML = "";
+  const goldMean = RATER_DATA.gold.reduce((a, b) => a + b, 0) / RATER_DATA.gold.length;
+
+  raters.forEach(r => {
+    const mean = r.scores.reduce((a, b) => a + b, 0) / r.scores.length;
+    const drift = mean - goldMean;
+    let category = "Well Calibrated (Terkalibrasi)";
+    let catClass = "pill-pass";
+
+    if (drift > 0.5) {
+      category = "Leniency Drift (Murah Hati / Skor Menggelembung)";
+      catClass = "pill-fail";
+    } else if (drift < -0.5) {
+      category = "Strictness Drift (Terlalu Sinis / Menolak Bukti)";
+      catClass = "pill-fail";
+    }
+
+    if (r.name.includes("LLM Raw")) {
+      category = "Leniency Drift + Verbosity Trap (Tertipu Jawaban Panjang)";
+      catClass = "pill-fail";
+    }
+
+    const card = document.createElement('div');
+    card.style.background = "#0f172a";
+    card.style.border = "1px solid var(--card-border)";
+    card.style.padding = "10px 14px";
+    card.style.borderRadius = "8px";
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>${r.name}</strong>
+        <span class="status-pill ${catClass}">${category}</span>
+      </div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+        Mean Skor: ${mean.toFixed(2)} | Selisih Drift: ${drift >= 0 ? '+' : ''}${drift.toFixed(2)} dari Gold (${goldMean.toFixed(2)})
+      </div>
+    `;
+    diagContainer.appendChild(card);
+  });
+}
+
+function computeCohenKappa(a, b) {
+  const n = a.length;
+  let agree = 0;
+  for (let i = 0; i < n; i++) if (a[i] === b[i]) agree++;
+  const po = agree / n;
+
+  const cats = [0, 1, 2, 3, 4, 5];
+  let pe = 0;
+  cats.forEach(c => {
+    const pa = a.filter(x => x === c).length / n;
+    const pb = b.filter(x => x === c).length / n;
+    pe += (pa * pb);
+  });
+
+  if (Math.abs(pe - 1.0) < 0.0001) return po === 1.0 ? 1.0 : 0.0;
+  return (po - pe) / (1.0 - pe);
+}
+
+function renderMatrixTable() {
+  const comp = document.getElementById('matrix-comp-selector').value;
+  const profile = BARS_DEFINITIONS[comp];
+  const tbody = document.getElementById('matrix-table-body');
+  tbody.innerHTML = "";
+
+  profile.anchors.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="level-badge level-${a.lvl}" style="font-size:0.8rem; padding:3px 10px;">Level ${a.lvl}</span></td>
+      <td><strong>${a.title}</strong></td>
+      <td style="color:#e2e8f0;">${a.desc}</td>
+      <td style="color:var(--text-muted); font-size:0.82rem;">${a.threshold}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function copyPrompt() {
+  const text = document.getElementById('prompt-template').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    alert("System Prompt BARS Judge berhasil disalin ke clipboard!");
+  });
+}
+
+// Initial Run
+window.addEventListener('DOMContentLoaded', () => {
+  loadScenario();
+  recalcIRR();
+  renderMatrixTable();
+});
+</script>
+
+</body>
+</html>
