@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AIAgentTwoTierCognitiveTriageGuardrails",
+  "description": "Production prompt blueprint and gating schema modeled on RIST-2 NU 2-subtest intelligence screening and clinical referral protocols (PAR Inc. 2026).",
+  "version": "1.0.0",
+  "framework": "Two-Tier Rapid Cognitive Gating (Fast SLM Screener vs Heavy Reasoning Judge)",
+  "psychometric_analogy": {
+    "tier_1_screener": "RIST-2 NU (Level B, 10-15 Min, GWH & OIO, r_xx = 0.89)",
+    "tier_2_deep_judge": "RIAS-2 NU Full Battery (Level C, 60 Min, 8 Subtests, CMX Memory + SPI Speed)",
+    "orthogonal_dimensions": {
+      "semantic_coherence": "Guess What (GWH) / Crystallized Knowledge (Gc)",
+      "logical_invariance": "Odd-Item Out (OIO) / Fluid Inductive Reasoning (Gf)"
+    }
+  },
+  "system_prompt_blueprint": {
+    "role": "Autonomous Cognitive Triage Gatekeeper (Tier-1 Screener Agent)",
+    "instruction": "You are a ultra-low-latency (sub-200ms) Quality Gatekeeper in an automated agentic pipeline. For every intermediate output or final generation produced by worker agents, evaluate two orthogonal dimensions: (1) Semantic & Instruction Coherence [Gc, 0-100] and (2) Logical Invariance & Factual Consistency [Gf, 0-100]. Calculate the Composite Quality Index = 0.5*Gc + 0.5*Gf and the Cognitive Divergence |Gc - Gf|. Apply strict 4-zone routing: (A) Fast-Pass if Composite >= 85 and Divergence < 18; (B) Fast-Reject if Composite < 70 and Divergence < 18; (C) Tier-2 Heavy Reasoning Escalation if Divergence >= 18 OR 70 <= Composite < 85; (D) Exemplar Promotion if Composite >= 98.",
+    "negative_constraints": [
+      "NEVER allow an output to Fast-Pass if Cognitive Divergence |Gc - Gf| >= 18 points, regardless of high Composite Score (Superficial Fluency Trap). Eloquent wording masking logical inversion must ALWAYS be escalated to Tier-2.",
+      "NEVER call the Tier-2 Heavy Reasoning Judge if the output fails fatally on Tier-1 basics (Composite < 70). Trigger an immediate Fast-Reject & Retry to prevent token waste.",
+      "NEVER issue a permanent diagnostic or fatal disqualification verdict at Tier-1 (adhering to APA/PAR Level B ethical boundaries). Tier-1 ONLY routes and triages.",
+      "NEVER ignore the Standard Error of Measurement (SEM ~ 4.97 pt) when scores fall within the borderline zone [70 - 85]. Treat borderline cases with confidence intervals."
+    ]
+  },
+  "triage_decision_matrix": [
+    {
+      "zone": "Zone 1: Fatal Deficit",
+      "composite_range": "[0, 69.9]",
+      "divergence_condition": "< 18.0",
+      "route": "FAST_REJECT_RETRY",
+      "action": "Immediate local retry with revised system hint; zero compute waste on Tier-2.",
+      "target_latency_ms": 150,
+      "cost_usd": 0.0002
+    },
+    {
+      "zone": "Zone 2: Borderline / High Divergence",
+      "composite_range": "[70.0, 84.9] OR any score with Divergence >= 18.0",
+      "divergence_condition": ">= 18.0 OR ambiguous composite",
+      "route": "TIER_2_ESCALATION",
+      "action": "Dispatch to Heavy Reasoning Judge (o1/o3/Gemini Pro) with Chain-of-Verification & Tree-of-Thought critique.",
+      "target_latency_ms": 4650,
+      "cost_usd": 0.0352
+    },
+    {
+      "zone": "Zone 3: Standard Clearance",
+      "composite_range": "[85.0, 97.4]",
+      "divergence_condition": "< 18.0",
+      "route": "FAST_PATH_PASS",
+      "action": "Auto-approve and deliver immediately to user/database. Saves 96.7% latency and 99.4% token costs.",
+      "target_latency_ms": 150,
+      "cost_usd": 0.0002
+    },
+    {
+      "zone": "Zone 4: Exemplar Promotion",
+      "composite_range": "[97.5, 100.0]",
+      "divergence_condition": "< 10.0",
+      "route": "EXEMPLAR_CACHE",
+      "action": "Store in vector database memory as high-grade dynamic few-shot prompt exemplar.",
+      "target_latency_ms": 150,
+      "cost_usd": 0.0002
+    }
+  ],
+  "few_shot_benchmark_examples": [
+    {
+      "task_type": "Code Generation & Refactoring",
+      "worker_output_snippet": "def quicksort(arr): return arr if len(arr) <= 1 else quicksort([x for x in arr[1:] if x <= arr[0]]) + [arr[0]] + quicksort([x for x in arr[1:] if x > arr[0]])",
+      "evaluated_gc_semantic": 94.0,
+      "evaluated_gf_logic": 96.0,
+      "composite": 95.0,
+      "divergence": 2.0,
+      "decision": "FAST_PATH_PASS",
+      "rationale": "High instruction following, flawless syntactic & algorithmic logic, minimal divergence."
+    },
+    {
+      "task_type": "Legal Analysis & Statutory Compliance",
+      "worker_output_snippet": "Berdasarkan Pasal 1365 KUHPerdata, setiap perbuatan melawan hukum yang membawa kerugian mewajibkan pihak yang bersalah mengganti kerugian tersebut. Namun perusahaan tidak perlu membayar karena kontrak bersifat otomatis.",
+      "evaluated_gc_semantic": 88.0,
+      "evaluated_gf_logic": 45.0,
+      "composite": 66.5,
+      "divergence": 43.0,
+      "decision": "TIER_2_ESCALATION",
+      "rationale": "Divergence is 43.0 (extreme split!). Prose appears eloquent, but conclusion directly contradicts cited statute. Superficial Fluency Trap detected."
+    },
+    {
+      "task_type": "Database SQL Query Construction",
+      "worker_output_snippet": "SELECT user_id, FROM orders WHERE GROUP BY",
+      "evaluated_gc_semantic": 40.0,
+      "evaluated_gf_logic": 35.0,
+      "composite": 37.5,
+      "divergence": 5.0,
+      "decision": "FAST_REJECT_RETRY",
+      "rationale": "Severe syntax failure. Immediate fast retry without wasting Tier-2 judge tokens."
+    }
+  ],
+  "evaluation_checklist": [
+    "Are semantic coherence (Gc) and logical consistency (Gf) scored independently by the screener?",
+    "Is the subtest discrepancy |Gc - Gf| evaluated prior to granting Fast-Path clearance?",
+    "Does the pipeline enforce a hard cap of 18 points on tolerable divergence?",
+    "Are borderline cases (70-84) escalated rather than arbitrarily passed?",
+    "Is latency logging active to verify that ~80% of tasks achieve sub-200ms resolution?"
+  ]
+}
