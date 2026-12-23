@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIST-2 NU Rapid Cognitive Triage & Two-Tier AI Gating Simulator</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #131b2e;
+      --card-border: #1f2d4a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --secondary: #0ea5e9;
+      --accent: #8b5cf6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #1e293b 100%);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 24px 32px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .badge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .badge-primary { background-color: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.4); }
+    .badge-cyan { background-color: rgba(14, 165, 233, 0.2); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.4); }
+    .badge-emerald { background-color: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-amber { background-color: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-rose { background-color: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background-color: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .slider-val {
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #334155;
+      outline: none;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .preset-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .preset-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--text);
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .score-meter-card {
+      text-align: center;
+      background: linear-gradient(180deg, #161f36 0%, #111827 100%);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .big-score {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1;
+      margin: 12px 0 6px 0;
+      letter-spacing: -0.03em;
+    }
+
+    .score-metric {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid #233252;
+      border-radius: 8px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .alert-box {
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 16px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .alert-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .alert-warning { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fde68a; }
+    .alert-success { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #a7f3d0; }
+    .alert-purple { background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.4); color: #ddd6fe; }
+
+    ul.action-checklist {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    ul.action-checklist li {
+      position: relative;
+      padding-left: 24px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    ul.action-checklist li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .gauge-container {
+      width: 100%;
+      height: 28px;
+      background: #1e293b;
+      border-radius: 14px;
+      position: relative;
+      margin: 16px 0;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .gauge-bar {
+      height: 100%;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      background-color: #17223b;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    tr:hover td {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .code-block {
+      background: #090e1a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge-bar">
+      <span class="badge badge-primary">Psych Learning Lab</span>
+      <span class="badge badge-cyan">Day 13 (18:00 WIB) Companion Tool</span>
+      <span class="badge badge-emerald">PAR Inc. 2026 Standardization (N = 2,793)</span>
+      <span class="badge badge-amber">Level B Qualification Protocol</span>
+    </div>
+    <h1>RIST-2 NU Rapid Cognitive Triage & Two-Tier AI Gating Engine</h1>
+    <p class="subtitle">
+      Kalkulator interaktif penapisan inteligensi 2-subtes (Guess What & Odd-Item Out), audit diskrepansi nalar verbal vs nonverbal,
+      matriks rujukan klinis 4-zona (APA/PAR Level B), serta simulator arsitektur Two-Tier Rapid Gating untuk sistem evaluasi LLM otonom.
+    </p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-triage')">🧠 Kalkulator Triase RIST-2 NU</button>
+    <button class="tab-btn" onclick="switchTab('tab-llm-gating')">⚡ Simulator Two-Tier AI Gating</button>
+    <button class="tab-btn" onclick="switchTab('tab-theory')">📚 Matriks Psikometri & Etika PAR</button>
+  </div>
+
+  <!-- TAB 1: RIST-2 NU PSYCHOMETRIC CALCULATOR -->
+  <div id="tab-triage" class="tab-content active">
+    <div class="grid-layout">
+
+      <!-- LEFT COLUMN: CONTROLS & INPUTS -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>⚙️ Parameter Subtes RIST-2 NU</span>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span>Guess What (GWH - Penalaran Kosa Kata / Gc)</span>
+              <span class="slider-val" id="gwh-display">T = 50.0</span>
+            </label>
+            <input type="range" id="gwh-slider" min="20" max="80" step="1" value="50" oninput="updateCalculations()">
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-top:4px;">
+              <span>T = 20 (Defisit)</span>
+              <span>T = 50 (Rata-rata)</span>
+              <span>T = 80 (Superior)</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span>Odd-Item Out (OIO - Penalaran Spasial / Gf)</span>
+              <span class="slider-val" id="oio-display">T = 50.0</span>
+            </label>
+            <input type="range" id="oio-slider" min="20" max="80" step="1" value="50" oninput="updateCalculations()">
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-top:4px;">
+              <span>T = 20 (Defisit)</span>
+              <span>T = 50 (Rata-rata)</span>
+              <span>T = 80 (Superior)</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span>Interval Keyakinan (Confidence Interval)</span>
+              <span class="slider-val" id="ci-display">95% (z = 1.960)</span>
+            </label>
+            <div style="display:flex; gap:12px; margin-top:6px;">
+              <label style="cursor:pointer; display:flex; align-items:center; gap:6px;">
+                <input type="radio" name="ci-level" value="95" checked onchange="updateCalculations()"> 95% CI (Standar Klinis)
+              </label>
+              <label style="cursor:pointer; display:flex; align-items:center; gap:6px;">
+                <input type="radio" name="ci-level" value="90" onchange="updateCalculations()"> 90% CI (Penelitian)
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px; font-weight:600;">
+              PRESET PROFIL KASUS KLINIS RIIL:
+            </div>
+            <div class="preset-container">
+              <button class="preset-btn" onclick="applyPreset(50, 50)">Normal Rata-Rata</button>
+              <button class="preset-btn" onclick="applyPreset(31, 33)">Risiko Defisit Akut</button>
+              <button class="preset-btn" onclick="applyPreset(68, 66)">Kandidat Keberbakatan</button>
+              <button class="preset-btn" onclick="applyPreset(41, 40)">Ambang Batas (Borderline)</button>
+              <button class="preset-btn" onclick="applyPreset(38, 60)">Suspek Disleksia (Gf >> Gc)</button>
+              <button class="preset-btn" onclick="applyPreset(62, 39)">Suspek NVLD (Gc >> Gf)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COGNITIVE DISSOCIATION (SPLIT AUDITOR) -->
+        <div class="card">
+          <div class="card-title">
+            <span>🔍 Audit Diskrepansi Subtes (Cognitive Dissociation)</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-size:0.9rem; color:var(--text-muted);">Selisih Absolut (|GWH - OIO|):</span>
+            <span id="split-diff-val" style="font-size:1.2rem; font-weight:700; color:#38bdf8;">0.0 poin</span>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:12px;" id="split-badge-container">
+            <!-- Populated via JS -->
+          </div>
+
+          <p id="split-interpretation" style="font-size:0.85rem; color:#cbd5e1; line-height:1.5;">
+            Profil nalar kognitif seimbang antara domain bahasa dan induktif spasial.
+          </p>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: RESULTS & CLINICAL TRIAGE -->
+      <div>
+        <div class="score-meter-card">
+          <div class="score-metric">REYNOLDS INTELLECTUAL SCREENING TEST INDEX</div>
+          <div class="big-score" id="index-score-display">100.0</div>
+          <div id="qualitative-badge" class="badge badge-emerald" style="font-size:0.85rem; padding:6px 14px;">
+            Rata-Rata (Average)
+          </div>
+
+          <div class="gauge-container">
+            <div id="gauge-bar" class="gauge-bar" style="width: 50%; background-color: var(--success);"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); padding:0 4px;">
+            <span>Defisit (≤69)</span>
+            <span>Borderline (70-79)</span>
+            <span>Rata-rata (90-109)</span>
+            <span>Superior (120+)</span>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-label">Peringkat Persentil</div>
+              <div class="stat-value" id="percentile-display">50.0%</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">SEM (r_xx = 0.89)</div>
+              <div class="stat-value">±4.97 pt</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label" id="ci-label-box">95% CI Range</div>
+              <div class="stat-value" id="ci-range-display">90.3 – 109.7</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLINICAL 4-ZONE DECISION CARD -->
+        <div class="card" id="triage-card">
+          <div class="card-title">
+            <span id="triage-zone-icon">🎯</span>
+            <span id="triage-zone-title">Keputusan Triase Rujukan Klinis</span>
+          </div>
+
+          <div id="triage-alert-box" class="alert-box alert-success">
+            <strong id="triage-urgency-title">✅ Clearance Fungsional</strong>
+            <p id="triage-rationale-text" style="margin-top:6px;">
+              Skor berada pada rentang rata-rata normal tanpa indikasi ketimpangan kognitif spesifik.
+            </p>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div style="font-size:0.82rem; font-weight:600; color:var(--text-muted); text-transform:uppercase;">
+              Rekomendasi Langkah Aksi Pemeriksa:
+            </div>
+            <ul class="action-checklist" id="action-list">
+              <li>Clearance penapisan kognitif diberikan untuk saat ini.</li>
+              <li>Tidak dibutuhkan rujukan pengujian baterai diagnostik penuh.</li>
+            </ul>
+          </div>
+
+          <div class="alert-box" style="background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.25); color:#fca5a5; margin-top:16px; font-size:0.78rem;">
+            <strong>⚠️ Kepatuhan Etika Kualifikasi Level B (APA / PAR Inc.):</strong><br>
+            RIST-2 NU adalah instrumen skrining cepat (10–15 menit). Hasil skriner ini HANYA boleh dipakai untuk keputusan rujukan,
+            dan DILARANG KERAS dijadikan dasar tunggal vonis disabilitas intelektual permanen atau penentuan nasib krusial.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB 2: TWO-TIER AI GATING SIMULATOR -->
+  <div id="tab-llm-gating" class="tab-content">
+    <div class="grid-layout">
+
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>⚡ Input Skor Fast Screener Tier 1 (SLM 8B / Flash-Lite)</span>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+            Mensimulasikan evaluasi cepat sub-200ms terhadap output langkah agent sebelum memutuskan apakah perlu memanggil
+            Heavy Reasoning Judge (o1/o3/Gemini Pro) yang memakan waktu 4.5 detik dan biaya 175x lipat.
+          </p>
+
+          <div class="form-group">
+            <label>
+              <span>Koherensi Semantik & Instruksi (Gc Proxy: 0 - 100)</span>
+              <span class="slider-val" id="ai-sem-display">90.0</span>
+            </label>
+            <input type="range" id="ai-sem-slider" min="0" max="100" step="1" value="90" oninput="updateAISimulation()">
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span>Invariansi Logika & Konsistensi Fakta (Gf Proxy: 0 - 100)</span>
+              <span class="slider-val" id="ai-log-display">92.0</span>
+            </label>
+            <input type="range" id="ai-log-slider" min="0" max="100" step="1" value="92" oninput="updateAISimulation()">
+          </div>
+
+          <div style="margin-top:16px;">
+            <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px; font-weight:600;">
+              CONTOH TUGAS AGENT PRODUKSI:
+            </div>
+            <div class="preset-container">
+              <button class="preset-btn" onclick="applyAIPreset(92, 94)">Refaktor Kode Python (Solid)</button>
+              <button class="preset-btn" onclick="applyAIPreset(90, 58)">Halusinasi Fasih (Bahasa Indah, Logika Cacat)</button>
+              <button class="preset-btn" onclick="applyAIPreset(45, 40)">Crash Sintaks SQL (Gagal Total)</button>
+              <button class="preset-btn" onclick="applyAIPreset(78, 74)">Kontrak Hukum Rumit (Zona Ambang)</button>
+              <button class="preset-btn" onclick="applyAIPreset(99, 99)">Bukti Matematika Formal (Exemplar)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>⚙️ Ambang Batas Triase Gating AI</span>
+          </div>
+          <div class="form-group">
+            <label>
+              <span>Fast-Pass Cutoff (Auto-Approve):</span>
+              <span class="slider-val" id="cutoff-pass-display">≥ 85.0</span>
+            </label>
+            <input type="range" id="cutoff-pass" min="70" max="95" step="1" value="85" oninput="updateAISimulation()">
+          </div>
+          <div class="form-group">
+            <label>
+              <span>Max Tolerable Divergence (|Gc - Gf|):</span>
+              <span class="slider-val" id="cutoff-disc-display">&lt; 18.0 pt</span>
+            </label>
+            <input type="range" id="cutoff-disc" min="5" max="30" step="1" value="18" oninput="updateAISimulation()">
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: AI RESULTS & COST LATENCY COMPARISON -->
+      <div>
+        <div class="score-meter-card">
+          <div class="score-metric">KUALITAS OUTPUT KOMPOSIT AGENT</div>
+          <div class="big-score" id="ai-composite-display">91.0</div>
+          <div id="ai-route-badge" class="badge badge-emerald" style="font-size:0.9rem; padding:8px 16px;">
+            FAST_PATH_PASS
+          </div>
+
+          <div class="stats-row" style="margin-top:20px;">
+            <div class="stat-box">
+              <div class="stat-label">Divergensi |Gc - Gf|</div>
+              <div class="stat-value" id="ai-disc-display">2.0 pt</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Latensi Eksekusi</div>
+              <div class="stat-value" id="ai-latency-display">150 ms</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Biaya per Langkah</div>
+              <div class="stat-value" id="ai-cost-display">$0.0002</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📊 Analisis Efisiensi Biaya & Latensi vs Direct Heavy Judge</span>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;">
+              <span>Penghematan Latensi Sistem:</span>
+              <span id="saved-latency-pct" style="font-weight:700; color:var(--success);">96.7%</span>
+            </div>
+            <div class="gauge-container" style="height:12px; margin:0;">
+              <div id="bar-latency-saved" class="gauge-bar" style="width:96.7%; background-color:var(--success);"></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;">
+              <span>Penghematan Biaya Token:</span>
+              <span id="saved-cost-pct" style="font-weight:700; color:var(--secondary);">99.4%</span>
+            </div>
+            <div class="gauge-container" style="height:12px; margin:0;">
+              <div id="bar-cost-saved" class="gauge-bar" style="width:99.4%; background-color:var(--secondary);"></div>
+            </div>
+          </div>
+
+          <div id="ai-explanation-box" class="alert-box alert-success" style="margin-top:16px;">
+            <strong id="ai-decision-title">Rute Aksi Otomatis: Fast-Path Pass</strong>
+            <p id="ai-decision-desc" style="margin-top:6px; font-size:0.85rem;">
+              Skor melampaui ambang 85 dan nalar selaras. Bypassing Tier 2 Heavy Judge menyelamatkan 4.35 detik dan $0.0348 per interaksi.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB 3: THEORY & NORMS -->
+  <div id="tab-theory" class="tab-content">
+    <div class="card">
+      <div class="card-title">📚 Parameter Psikometri: RIST-2 NU vs RIAS-2 NU CIX vs Full Battery</div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimensi Parameter</th>
+              <th>RIST-2 NU (Skrining Cepat)</th>
+              <th>RIAS-2 NU CIX (Inti Intelegensi)</th>
+              <th>RIAS-2 NU Baterai Lengkap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Jumlah Subtes</strong></td>
+              <td><span class="badge badge-cyan">2 Subtes (GWH & OIO)</span></td>
+              <td>4 Subtes (GWH, VRZ, OIO, WHM)</td>
+              <td>8 Subtes (Nalar + Memori + Kecepatan)</td>
+            </tr>
+            <tr>
+              <td><strong>Waktu Administrasi</strong></td>
+              <td><strong>10 – 15 Menit</strong></td>
+              <td>20 – 25 Menit</td>
+              <td>50 – 60 Menit</td>
+            </tr>
+            <tr>
+              <td><strong>Kualifikasi Penguji</strong></td>
+              <td><span class="badge badge-amber">Level B (Konselor / HR / Peneliti)</span></td>
+              <td><span class="badge badge-rose">Level C (Psikolog Berlisensi)</span></td>
+              <td><span class="badge badge-rose">Level C (Psikolog / Neuropsikolog)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Reliabilitas Skor ($r_{xx}$)</strong></td>
+              <td><strong>0.88 – 0.91 (M = 0.89)</strong></td>
+              <td>0.95</td>
+              <td>0.96+</td>
+            </tr>
+            <tr>
+              <td><strong>Standard Error (SEM)</strong></td>
+              <td><strong>±4.97 poin</strong></td>
+              <td>±3.35 poin</td>
+              <td>±3.00 poin</td>
+            </tr>
+            <tr>
+              <td><strong>Margin 95% Confidence Interval</strong></td>
+              <td><strong>±9.75 poin (Lebar)</strong></td>
+              <td>±6.57 poin (Sedang)</td>
+              <td>±5.88 poin (Presisi Tinggi)</td>
+            </tr>
+            <tr>
+              <td><strong>Penggunaan Sah</strong></td>
+              <td>Keputusan Triase & Rujukan Klinis/Bakat</td>
+              <td>Estimasi Faktor $g$ Murni</td>
+              <td>Vonis Diagnostik & Profil Neurokognitif</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div class="card">
+        <div class="card-title">📐 Formula Konversi & Statistik RIST-2 NU</div>
+        <div class="code-block">
+// 1. Konversi Sum of T-Scores ke RIST-2 Index (M=100, SD=15)
+sigma_S = sqrt(10^2 + 10^2 + 2 * 0.60 * 10 * 10) = 17.8885
+Slope = 15.0 / 17.8885 = 0.838525
+Index = 100 + 0.838525 * (T_GWH + T_OIO - 100)
+
+// 2. Standard Error of Measurement (SEM)
+SEM = SD * sqrt(1 - r_xx) = 15 * sqrt(1 - 0.89) = 4.9749 poin
+
+// 3. Margin Interval Keyakinan (CI 95%)
+Margin_95 = 1.96 * 4.9749 = 9.7508 poin
+CI_95 = [Index - Margin_95, Index + Margin_95]
+
+// 4. Critical Difference Subtest Split (SE_diff)
+SE_diff = sqrt(SEM_GWH^2 + SEM_OIO^2) = sqrt(16 + 18) = 5.831
+Critical_p05 = 1.96 * 5.831 = 11.43 poin
+Critical_p01 = 2.576 * 5.831 = 15.02 poin
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏛️ Panduan Etika APA / PAR Level B</div>
+        <ul class="action-checklist">
+          <li><strong>Hanya untuk Skrining:</strong> RIST-2 NU tidak mengukur memori kerja (CMX) maupun kecepatan pemrosesan (SPI). Skor ini bukan representasi neurokognitif lengkap.</li>
+          <li><strong>Pelebaran SEM:</strong> Karena hanya terdiri dari 2 subtes, rentang interval keyakinan mencapai ±9.75 poin. Jangan menarik kesimpulan kaku pada batas kritis (misal skor 72 dapat mencakup 81 pada rentang CI).</li>
+          <li><strong>Diskrepansi Subtes Wajib Rujukan:</strong> Jika $|T_{GWH} - T_{OIO}| \ge 15$ poin, komposit inteligensi umum kehilangan validitas representatifnya dan klien wajib dirujuk untuk tes Level C.</li>
+          <li><strong>Larangan Diskualifikasi Permanen:</strong> Dilarang mengeliminasi calon pegawai atau menetapkan disabilitas hanya bermodalkan instrumen skrining Level B.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Tab Switching
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+  }
+
+  // Normal CDF approximation
+  function erf(x) {
+    const a1 =  0.254829592, a2 = -0.284496736, a3 =  1.421413741;
+    const a4 = -1.453152027, a5 =  1.061405429, p  =  0.3275911;
+    const sign = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    const t = 1.0 / (1.0 + p * x);
+    const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+
+  function normalCdf(z) {
+    return 0.5 * (1.0 + erf(z / Math.SQRT2));
+  }
+
+  function applyPreset(gwh, oio) {
+    document.getElementById('gwh-slider').value = gwh;
+    document.getElementById('oio-slider').value = oio;
+    updateCalculations();
+  }
+
+  function updateCalculations() {
+    const gwh = parseFloat(document.getElementById('gwh-slider').value);
+    const oio = parseFloat(document.getElementById('oio-slider').value);
+    const ciRadios = document.getElementsByName('ci-level');
+    let ciLevel = 95;
+    for (const r of ciRadios) {
+      if (r.checked) ciLevel = parseInt(r.value);
+    }
+
+    document.getElementById('gwh-display').innerText = `T = ${gwh.toFixed(1)}`;
+    document.getElementById('oio-display').innerText = `T = ${oio.toFixed(1)}`;
+    document.getElementById('ci-display').innerText = `${ciLevel}% (z = ${ciLevel === 95 ? '1.960' : '1.645'})`;
+
+    // Psychometric calculations
+    const slope = 0.8385255;
+    const sumT = gwh + oio;
+    let indexScore = 100.0 + slope * (sumT - 100.0);
+    indexScore = Math.max(40.0, Math.min(160.0, indexScore));
+
+    const sem = 4.9749;
+    const zVal = ciLevel === 95 ? 1.95996 : 1.64485;
+    const margin = zVal * sem;
+    const ciLow = Math.max(40.0, indexScore - margin);
+    const ciHigh = Math.min(160.0, indexScore + margin);
+
+    const zIndex = (indexScore - 100.0) / 15.0;
+    const percentile = Math.max(0.1, Math.min(99.9, normalCdf(zIndex) * 100.0));
+
+    // UI Updates
+    document.getElementById('index-score-display').innerText = indexScore.toFixed(1);
+    document.getElementById('percentile-display').innerText = `${percentile.toFixed(1)}%`;
+    document.getElementById('ci-label-box').innerText = `${ciLevel}% CI Range`;
+    document.getElementById('ci-range-display').innerText = `${ciLow.toFixed(1)} – ${ciHigh.toFixed(1)}`;
+
+    // Gauge position (40 to 160)
+    const gaugePct = Math.max(0, Math.min(100, (indexScore - 40) / (160 - 40) * 100));
+    const gaugeBar = document.getElementById('gauge-bar');
+    gaugeBar.style.width = `${gaugePct}%`;
+
+    // Qualitative Badge & Color
+    const qualBadge = document.getElementById('qualitative-badge');
+    let qualText = "Rata-Rata (Average)";
+    let gaugeColor = "var(--success)";
+
+    if (indexScore >= 130) {
+      qualText = "Sangat Superior / Gifted";
+      qualBadge.className = "badge badge-primary";
+      gaugeColor = "var(--primary)";
+    } else if (indexScore >= 120) {
+      qualText = "Superior / Di Atas Rata-Rata";
+      qualBadge.className = "badge badge-cyan";
+      gaugeColor = "var(--secondary)";
+    } else if (indexScore >= 110) {
+      qualText = "Rata-Rata Atas (High Average)";
+      qualBadge.className = "badge badge-emerald";
+      gaugeColor = "var(--success)";
+    } else if (indexScore >= 90) {
+      qualText = "Rata-Rata (Average)";
+      qualBadge.className = "badge badge-emerald";
+      gaugeColor = "var(--success)";
+    } else if (indexScore >= 80) {
+      qualText = "Rata-Rata Bawah (Low Average)";
+      qualBadge.className = "badge badge-amber";
+      gaugeColor = "var(--warning)";
+    } else if (indexScore >= 70) {
+      qualText = "Ambang Batas / Borderline";
+      qualBadge.className = "badge badge-amber";
+      gaugeColor = "var(--warning)";
+    } else {
+      qualText = "Defisit Signifikan (Extremely Low)";
+      qualBadge.className = "badge badge-rose";
+      gaugeColor = "var(--danger)";
+    }
+    qualBadge.innerText = qualText;
+    gaugeBar.style.backgroundColor = gaugeColor;
+
+    // Discrepancy analysis
+    const rawDiff = gwh - oio;
+    const absDiff = Math.abs(rawDiff);
+    document.getElementById('split-diff-val').innerText = `${absDiff.toFixed(1)} poin`;
+
+    const splitBadgeContainer = document.getElementById('split-badge-container');
+    splitBadgeContainer.innerHTML = '';
+
+    const sigP05 = absDiff >= 11.43;
+    const sigP01 = absDiff >= 15.02;
+
+    if (sigP01) {
+      splitBadgeContainer.innerHTML += `<span class="badge badge-rose">Abnormal Klinis (p < .01)</span>`;
+      splitBadgeContainer.innerHTML += `<span class="badge badge-amber">Prevalensi &lt; 8.2%</span>`;
+    } else if (sigP05) {
+      splitBadgeContainer.innerHTML += `<span class="badge badge-amber">Signifikan Statistik (p < .05)</span>`;
+      splitBadgeContainer.innerHTML += `<span class="badge badge-cyan">Prevalensi ≈ 15.4%</span>`;
+    } else {
+      splitBadgeContainer.innerHTML += `<span class="badge badge-emerald">Seimbang / Tidak Signifikan</span>`;
+    }
+
+    let splitDesc = "Profil nalar kognitif seimbang antara domain bahasa dan visual nonverbal.";
+    if (rawDiff > 2.0) {
+      splitDesc = `<strong>GWH > OIO (${absDiff.toFixed(1)} pt):</strong> Penalaran verbal (Gc) jauh melampaui visual-spasial (Gf). Waspadai profil Nonverbal Learning Disability (NVLD), gangguan visuoperseptual, atau dispraksia visual.`;
+    } else if (rawDiff < -2.0) {
+      splitDesc = `<strong>OIO > GWH (${absDiff.toFixed(1)} pt):</strong> Penalaran nonverbal (Gf) jauh melampaui verbal (Gc). Waspadai disleksia perkembangan, hambatan bahasa ekspresif (SLI), atau latar non-native.`;
+    }
+    document.getElementById('split-interpretation').innerHTML = splitDesc;
+
+    // 4-Zone Triage
+    const alertBox = document.getElementById('triage-alert-box');
+    const urgencyTitle = document.getElementById('triage-urgency-title');
+    const rationaleText = document.getElementById('triage-rationale-text');
+    const actionList = document.getElementById('action-list');
+
+    if (indexScore <= 75 || ciHigh < 80) {
+      alertBox.className = "alert-box alert-danger";
+      urgencyTitle.innerText = "🚨 Zona 1: Rujukan Wajib Segera (High Risk Deficit)";
+      rationaleText.innerText = `Skor komposit (${indexScore.toFixed(1)}) berada pada rentang defisit intelektual dengan batas atas CI 95% (${ciHigh.toFixed(1)}) di bawah normal.`;
+      actionList.innerHTML = `
+        <li>Rujuk segera ke psikolog berlisensi / neuropsikolog untuk asesmen diagnostik penuh Level C.</li>
+        <li>Administrasikan baterai 8-subtes RIAS-2 NU guna mengevaluasi memori (CMX) dan pemrosesan cepat (SPI).</li>
+        <li>Lakukan asesmen fungsi adaptif multidimensi (Vineland-3 / ABAS-3).</li>
+      `;
+    } else if (indexScore >= 76 && indexScore <= 89) {
+      alertBox.className = "alert-box alert-warning";
+      urgencyTitle.innerText = "⚠️ Zona 2: Ambang Batas / Rujukan Bersyarat (Borderline)";
+      rationaleText.innerText = `Skor berada di batas bawah rata-rata (${indexScore.toFixed(1)}). Memerlukan konfirmasi fungsional.`;
+      actionList.innerHTML = `
+        <li>Lakukan pemantauan riwayat performa akademis/kerja 30 hari ke depan.</li>
+        <li>Jika ada diskrepansi subtes signifikan atau keluhan fungsional nyata, eskalasikan ke tes lengkap.</li>
+        <li>Jadwalkan re-skrining dalam rentang 6–12 bulan ke depan.</li>
+      `;
+    } else if (indexScore >= 120) {
+      alertBox.className = "alert-box alert-purple";
+      urgencyTitle.innerText = "🌟 Zona 4: Rujukan Program Keberbakatan (Gifted Potential)";
+      rationaleText.innerText = `Skor berada di rentang Superior (persentil ${percentile.toFixed(1)}%). Memenuhi kriteria seleksi bakat intelektual tinggi.`;
+      actionList.innerHTML = `
+        <li>Rujuk kandidat ke tim seleksi Gifted and Talented Education (GATE).</li>
+        <li>Lakukan asesmen diferensial lengkap untuk memverifikasi kapasitas pemecahan masalah multidimensi.</li>
+        <li>Evaluasi kebutuhan kurikulum akselerasi dan keseimbangan sosio-emosional.</li>
+      `;
+    } else {
+      if (sigP01) {
+        alertBox.className = "alert-box alert-warning";
+        urgencyTitle.innerText = "⚠️ Zona 3 (Eskalasi): Rata-rata dengan Ketimpangan Abnormal";
+        rationaleText.innerText = `Skor komposit normal (${indexScore.toFixed(1)}), TETAPI selisih subtes sebesar ${absDiff.toFixed(1)} poin mengindikasikan ketimpangan kognitif spesifik yang tertutup rata-rata.`;
+        actionList.innerHTML = `
+          <li>Waspadai 'Hidden Specific Learning Disorder' (disleksia tersembunyi atau NVLD).</li>
+          <li>Rujuk untuk pemetaan neurokognitif terfokus meski skor agregat rata-rata.</li>
+          <li>Jangan tolak keluhan kesulitan belajar hanya karena skor RIST-2 Index tampak normal.</li>
+        `;
+      } else {
+        alertBox.className = "alert-box alert-success";
+        urgencyTitle.innerText = "✅ Zona 3: Clearance Fungsional (No Referral Needed)";
+        rationaleText.innerText = `Skor berada pada rentang rata-rata normal fungsional (${indexScore.toFixed(1)}) tanpa ketimpangan subtes signifikan.`;
+        actionList.innerHTML = `
+          <li>Clearance penapisan kognitif diberikan.</li>
+          <li>Tidak ada indikasi rujukan pemeriksaan diagnostik lanjut saat ini.</li>
+          <li>Arsipkan hasil sebagai rekam jejak baseline pengukuran berkala.</li>
+        `;
+      }
+    }
+  }
+
+  // TAB 2: AI TWO-TIER GATING JAVASCRIPT
+  function applyAIPreset(sem, log) {
+    document.getElementById('ai-sem-slider').value = sem;
+    document.getElementById('ai-log-slider').value = log;
+    updateAISimulation();
+  }
+
+  function updateAISimulation() {
+    const sem = parseFloat(document.getElementById('ai-sem-slider').value);
+    const log = parseFloat(document.getElementById('ai-log-slider').value);
+    const passCutoff = parseFloat(document.getElementById('cutoff-pass').value);
+    const maxDisc = parseFloat(document.getElementById('cutoff-disc').value);
+
+    document.getElementById('ai-sem-display').innerText = sem.toFixed(1);
+    document.getElementById('ai-log-display').innerText = log.toFixed(1);
+    document.getElementById('cutoff-pass-display').innerText = `≥ ${passCutoff.toFixed(1)}`;
+    document.getElementById('cutoff-disc-display').innerText = `< ${maxDisc.toFixed(1)} pt`;
+
+    const composite = 0.5 * sem + 0.5 * log;
+    const disc = Math.abs(sem - log);
+
+    document.getElementById('ai-composite-display').innerText = composite.toFixed(1);
+    document.getElementById('ai-disc-display').innerText = `${disc.toFixed(1)} pt`;
+
+    const tier1Lat = 150;
+    const tier1Cost = 0.0002;
+    const tier2Lat = 4500;
+    const tier2Cost = 0.0350;
+
+    let route = "FAST_PATH_PASS";
+    let badgeClass = "badge badge-emerald";
+    let actualLat = tier1Lat;
+    let actualCost = tier1Cost;
+    let boxClass = "alert-box alert-success";
+    let decTitle = "Rute Aksi: Fast-Path Pass (Clearance Tier 1)";
+    let decDesc = "Kualitas tinggi dan nalar selaras. Output langsung dilewatkan tanpa memanggil Heavy Judge.";
+
+    if (composite >= 97.5 && disc < 10.0) {
+      route = "EXEMPLAR_CACHE";
+      badgeClass = "badge badge-primary";
+      actualLat = tier1Lat;
+      actualCost = tier1Cost;
+      boxClass = "alert-box alert-purple";
+      decTitle = "Rute Aksi: Promosi Exemplar (Gold Standard)";
+      decDesc = "Kualitas sempurna mendekati 100. Disimpan ke vector memory sistem sebagai contoh few-shot otonom.";
+    } else if (composite >= passCutoff && disc < maxDisc) {
+      route = "FAST_PATH_PASS";
+      badgeClass = "badge badge-emerald";
+      actualLat = tier1Lat;
+      actualCost = tier1Cost;
+      boxClass = "alert-box alert-success";
+      decTitle = "Rute Aksi: Fast-Path Pass (Clearance)";
+      decDesc = `Skor ${composite.toFixed(1)} melampaui batas ${passCutoff} dan nalar harmonis. Bypass Heavy Judge hemat ${tier2Lat} ms.`;
+    } else if (composite < 70 && disc < maxDisc) {
+      route = "FAST_REJECT_RETRY";
+      badgeClass = "badge badge-rose";
+      actualLat = tier1Lat;
+      actualCost = tier1Cost;
+      boxClass = "alert-box alert-danger";
+      decTitle = "Rute Aksi: Fast-Reject & Segera Retry";
+      decDesc = `Skor ${composite.toFixed(1)} sangat rendah. Tolak langsung di Tier 1 tanpa membuang biaya memanggil Heavy Judge.`;
+    } else {
+      route = "TIER_2_ESCALATION";
+      badgeClass = "badge badge-amber";
+      actualLat = tier1Lat + tier2Lat;
+      actualCost = tier1Cost + tier2Cost;
+      boxClass = "alert-box alert-warning";
+      decTitle = "Rute Aksi: Eskalasi ke Tier 2 Heavy Reasoning Judge";
+      if (disc >= maxDisc) {
+        decDesc = `Diskrepansi nalar tinggi (|Gc - Gf| = ${disc.toFixed(1)} pt). Tanda halusinasi fasih atau kontradiksi internal! Wajib verifikasi CoT.`;
+      } else {
+        decDesc = `Skor komposit (${composite.toFixed(1)}) berada di zona abu-abu. Membutuhkan verifikasi rubrik mendalam.`;
+      }
+    }
+
+    const routeBadge = document.getElementById('ai-route-badge');
+    routeBadge.className = badgeClass;
+    routeBadge.innerText = route;
+
+    document.getElementById('ai-latency-display').innerText = `${actualLat} ms`;
+    document.getElementById('ai-cost-display').innerText = `$${actualCost.toFixed(4)}`;
+
+    const savedLatPct = Math.max(0, ((tier2Lat - actualLat) / tier2Lat) * 100);
+    const savedCostPct = Math.max(0, ((tier2Cost - actualCost) / tier2Cost) * 100);
+
+    document.getElementById('saved-latency-pct').innerText = `${savedLatPct.toFixed(1)}%`;
+    document.getElementById('saved-cost-pct').innerText = `${savedCostPct.toFixed(1)}%`;
+
+    document.getElementById('bar-latency-saved').style.width = `${savedLatPct}%`;
+    document.getElementById('bar-cost-saved').style.width = `${savedCostPct}%`;
+
+    const expBox = document.getElementById('ai-explanation-box');
+    expBox.className = boxClass;
+    document.getElementById('ai-decision-title').innerText = decTitle;
+    document.getElementById('ai-decision-desc').innerText = decDesc;
+  }
+
+  // Initialize on load
+  window.addEventListener('DOMContentLoaded', () => {
+    updateCalculations();
+    updateAISimulation();
+  });
+</script>
+</body>
+</html>
