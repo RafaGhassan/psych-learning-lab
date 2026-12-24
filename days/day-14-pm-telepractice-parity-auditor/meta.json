@@ -1,0 +1,9 @@
+{
+  "day": "Day 14 (18:00)",
+  "date": "2026-12-24",
+  "title": "Engine Audit Ekuivalensi Tele-Assessment KBIT-2 Revised: Kalkulator Paritas Hardware/Display (Aturan 15 Inci & Sudut Visual), Detektor Bias Fasilitator (Clever Hans Index), Auditor Latensi Jaringan, Analisis Fragilitas Cut-Off, serta Simulator Paritas Evaluasi Model AI (Local FP16 vs Quantized Cloud API)",
+  "course": "KBIT-2 Revised (Psikometri & Asesmen Kognitif)",
+  "type": "Python CLI Mini-Tool & Interactive HTML Simulator",
+  "source_file": "Pearson_2022_Telepractice_and_the_KBIT-2_Revised.pdf, CPA_2025_Psychological_Tele-Assessment_Guidelines.pdf, & Mulligan_Ayoub_2023_Remote_Assessment_Origins_Benefits_Concerns_KBIT-2_Revised.pdf",
+  "source_topic": "Tele-Assessment Mode Equivalence, Hardware/Screen Requirements (15-Inch Rule & Visual Angle), Dual-Camera Architecture, Facilitator Bias (Clever Hans Effect), Network Latency, Cut-Off Fragility, and AI Evaluation Parity (Local FP16 vs Quantized Cloud API)"
+}
