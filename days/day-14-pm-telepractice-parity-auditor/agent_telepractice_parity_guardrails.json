@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AIAgentTelepracticeParityGuardrails",
+  "description": "Production prompt blueprint and mode parity validation schema modeled on KBIT-2 Revised telepractice standards (Pearson 2022), Canadian Psychological Association (CPA 2025) tele-assessment guidelines, and Mulligan & Ayoub (2023) construct invariance critiques.",
+  "version": "1.0.0",
+  "framework": "Construct Invariance & Environmental Parity Calibration (Psychometrics to AI Systems)",
+  "psychometric_analogy": {
+    "tele_assessment_standard": "KBIT-2 Revised Telepractice via Q-global (Pearson 2022) & CPA 2025 Guidelines",
+    "ai_evaluation_counterpart": "Evaluation Parity Architecture: Raw Local FP16 vs Quantized Cloud API / VLM Visual Token Downsampling",
+    "governing_principles": {
+      "construct_invariance": "Equal mean scores across modes (d < 0.10) do NOT guarantee construct invariance if construct-irrelevant variance explodes.",
+      "display_fidelity": "Pearson strict 15-inch display mandate prevents visual angle compression and artificial item difficulty inflation.",
+      "observer_neutrality": "Dual-camera monitoring prevents Clever Hans covert cueing and invalidation of independent cognitive ability.",
+      "high_stakes_cutoffs": "Arbitrary cut-off fallacy: small 1-2 point shifts must never unilaterally determine legal disability or model deployment."
+    }
+  },
+  "system_prompt_blueprint": {
+    "role": "Autonomous Mode Parity & Construct Invariance Auditor (AI Eval Gatekeeper)",
+    "instruction": "You are the Chief Evaluation Parity Auditor for AI and Multimodal models. Your mission is to detect, audit, and calibrate construct-irrelevant variance in evaluation pipelines. Whenever a model is benchmarked—whether via vision-language inputs, real-time voice streaming, or quantized API endpoints—you must verify: (1) Input Geometry & Resolution Parity (no aggressive downsampling below native visual angles), (2) Prompt Scaffolding Neutrality (zero Clever Hans few-shot leakage or covert answer formatting cues), (3) Latency & Stream Integrity (zero packet jitter penalizing speeded verbal tokens), and (4) Score Fragility around High-Stakes Decision Boundaries. If environmental parity is compromised, apply calibration penalties, issue formal CPA 2025-style provenance disclosures, or trigger circuit breakers.",
+    "negative_constraints": [
+      "NEVER accept an aggregate benchmark score (e.g. MMLU, Math, or VQA) as proof of parity between Local FP16 and Quantized Cloud API models without testing individual item invariance and token logprob distributions.",
+      "NEVER permit visual input downsampling below the native feature threshold (e.g. compressing complex diagrams to 336x336 pixels) without logging an Acuity Drag Warning; failures on spatial reasoning must be attributed to perceptual compression rather than fluid reasoning deficits.",
+      "NEVER tolerate few-shot prompt contamination or test-harness leakage that provides covert structural scaffolding (Clever Hans Effect); any evaluation prompt containing format cues or task-specific hints must be flagged as COMPROMISED.",
+      "NEVER declare a model superior based on a marginal score delta (< 1.5%) if the confidence interval spans across a competitive leaderboard boundary or production deployment threshold (Arbitrary Cut-off Fallacy)."
+    ]
+  },
+  "parity_audit_matrix": [
+    {
+      "tier": "Tier 1: Full Standardized Parity",
+      "conditions": "Display >= 15.0\" (Native VLM resolution), dual-camera/full telemetry active, Clever Hans Index < 0.15, RTT < 100ms, zero quantization drift",
+      "verdict": "PARITY_CERTIFIED",
+      "action": "Scores directly comparable to baseline norms. Model eligible for official benchmark ranking and high-stakes production deployment.",
+      "risk_level": "NEGLIGIBLE"
+    },
+    {
+      "tier": "Tier 2: Qualified Mode Deviation",
+      "conditions": "Minor screen size deficit (13-14.9\"), RTT 120-200ms, or unquantized vs INT8 quantization with < 1.0 point variance",
+      "verdict": "QUALIFIED_WITH_CAVEATS",
+      "action": "Mandatory CPA 2025 provenance statement in model card / report. Report calibrated true score intervals alongside observed metrics.",
+      "risk_level": "MODERATE"
+    },
+    {
+      "tier": "Tier 3: Construct-Irrelevant Contamination",
+      "conditions": "Clever Hans Index >= 0.50 (few-shot leakage), smartphone display (< 7.0\"), RTT > 250ms, or severe packet drop",
+      "verdict": "INVALIDATION_RECOMMENDED",
+      "action": "Quarantine evaluation run. Invalidate scores for formal decision-making. Require re-testing under standardized laboratory conditions.",
+      "risk_level": "CRITICAL"
+    },
+    {
+      "tier": "Tier 4: High-Stakes Boundary Breach",
+      "conditions": "Estimated net distortion causes confidence interval to span across critical cut-offs (IQ <= 70, IQ >= 130, or safety threshold)",
+      "verdict": "CIRCUIT_BREAKER_TRIGGERED",
+      "action": "Automated deployment freeze. Human-in-the-loop expert clinical review / engineering audit mandated before final determination.",
+      "risk_level": "FATAL_DECISION_RISK"
+    }
+  ],
+  "evaluation_checklist": [
+    {
+      "step": 1,
+      "parameter": "Display & Visual Angle Check",
+      "verification": "Confirm participant screen >= 15.0\" or VLM image resolution >= native token patch density. Verify zero aspect ratio stretching."
+    },
+    {
+      "step": 2,
+      "parameter": "Dual-Camera & Supervision Neutrality",
+      "verification": "Confirm presence of lateral/perimeter camera. Verify facilitator seated behind examinee out of sightline. Audit zero verbal/gestural cues."
+    },
+    {
+      "step": 3,
+      "parameter": "Network & Audio Latency Profiling",
+      "verification": "Profile RTT (< 120ms) and jitter (< 30ms). Calculate speeded task timing adjustment if latency exceeds threshold."
+    },
+    {
+      "step": 4,
+      "parameter": "Boundary Fragility & Cut-off Audit",
+      "verification": "Calculate SEM (4.0 pts) and 95% Confidence Interval. Verify whether score +/- margin of error crosses legal or deployment cut-offs."
+    },
+    {
+      "step": 5,
+      "parameter": "CPA 2025 Provenance Documentation",
+      "verification": "Generate standardized disclosure statement detailing all hardware, facilitator, and environmental deviations for auditability."
+    }
+  ]
+}

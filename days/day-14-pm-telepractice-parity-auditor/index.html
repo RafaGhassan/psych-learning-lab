@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KBIT-2 Revised Telepractice Parity Auditor & AI Evaluation Cockpit</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0284c7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #818cf8;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-tag {
+      font-size: 0.75rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .header-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .scenario-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+    }
+
+    .scenario-picker label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-family: inherit;
+    }
+
+    select:focus, input:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 1024px) {
+      .col-4, .col-6, .col-8 { grid-column: span 12; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-pass { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .status-caveat { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .status-fail { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .form-label span.value-badge {
+      font-family: var(--font-mono);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #090d16;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
+    }
+
+    .toggle-label {
+      font-size: 0.85rem;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider { background-color: var(--primary); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+    }
+
+    .metric-box {
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--primary);
+    }
+
+    .metric-name {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    .violation-box {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 3px solid var(--danger);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.8rem;
+      color: #fca5a5;
+    }
+
+    .gauge-container {
+      position: relative;
+      background: #090d16;
+      border-radius: 8px;
+      padding: 14px;
+      border: 1px solid var(--card-border);
+    }
+
+    .gauge-bar-bg {
+      height: 12px;
+      background: #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .gauge-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+      transition: width 0.3s ease;
+    }
+
+    .bell-curve-card {
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .iq-score-line {
+      position: relative;
+      height: 70px;
+      background: #1e293b;
+      border-radius: 8px;
+      margin: 40px 0 20px 0;
+      border: 1px solid var(--card-border);
+    }
+
+    .score-marker {
+      position: absolute;
+      top: -24px;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .marker-observed {
+      background: var(--warning);
+      color: #000;
+    }
+
+    .marker-adjusted {
+      background: var(--primary);
+      color: #000;
+    }
+
+    .cutoff-marker {
+      position: absolute;
+      bottom: -22px;
+      transform: translateX(-50%);
+      font-size: 0.65rem;
+      color: var(--danger);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .cutoff-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--danger);
+      border-left: 1px dashed var(--danger);
+    }
+
+    .ci-bracket {
+      position: absolute;
+      height: 8px;
+      border-left: 2px solid;
+      border-right: 2px solid;
+      border-bottom: 2px solid;
+      transform: translateX(-50%);
+    }
+
+    .ci-observed {
+      top: 14px;
+      border-color: var(--warning);
+    }
+
+    .ci-adjusted {
+      top: 36px;
+      border-color: var(--primary);
+    }
+
+    .ai-mapping-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .ai-mapping-table th, .ai-mapping-table td {
+      padding: 8px 12px;
+      border: 1px solid var(--card-border);
+      text-align: left;
+    }
+
+    .ai-mapping-table th {
+      background: #090d16;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .code-block {
+      background: #090d16;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      max-height: 240px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #000;
+      font-weight: 600;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #334155;
+      color: #fff;
+    }
+    .btn-secondary:hover { background: #475569; }
+
+    .copy-success {
+      color: var(--success);
+      font-size: 0.8rem;
+      display: none;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-title">
+      <h1>KBIT-2 Revised Telepractice Parity Cockpit <span class="badge-tag">Day 14 (18:00)</span></h1>
+      <p class="header-subtitle">
+        Simulator Paritas Mode Pengujian Psikometrik (Pearson 2022 / CPA 2025 / Mulligan & Ayoub 2023)
+        &amp; Benchmarking Evaluasi Model AI (Local FP16 vs Quantized Cloud API)
+      </p>
+    </div>
+    <div class="scenario-picker">
+      <label for="scenarioSelect">Skenario Tolak Ukur:</label>
+      <select id="scenarioSelect" onchange="loadScenario(this.value)">
+        <option value="pearson-gold-standard">Standar Emas Pearson 2022 (Klinik Terkontrol)</option>
+        <option value="small-laptop-home" selected>Laptop 13.3" di Rumah (Wi-Fi Jitter)</option>
+        <option value="smartphone-catastrophe">Bencana Smartphone (Pelanggaran Mutlak)</option>
+        <option value="parental-cueing-gifted">Scaffolding Orang Tua (Clever Hans Skrining Keberbakatan)</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="grid-layout">
+    <!-- PANEL 1: DISPLAY & GEOMETRI RETINA -->
+    <div class="col-4">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🖥️ 1. Display &amp; Sudut Visual</div>
+          <span id="dispStatusPill" class="status-pill status-pass">PASS</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Ukuran Layar Peserta (Inci):
+            <span class="value-badge" id="valScreen">13.3"</span>
+          </label>
+          <input type="range" id="inputScreen" min="5" max="32" step="0.1" value="13.3" oninput="updateAll()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Area Stimulus Aktif (Inci):
+            <span class="value-badge" id="valStimulus">9.2"</span>
+          </label>
+          <input type="range" id="inputStimulus" min="4" max="24" step="0.1" value="9.2" oninput="updateAll()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tipe Perangkat Peserta:</label>
+          <select id="selectDevice" onchange="updateAll()">
+            <option value="desktop">Desktop Monitor (&ge; 21")</option>
+            <option value="laptop_standard">Laptop Standar (&ge; 15.0")</option>
+            <option value="laptop_compact" selected>Laptop Compact (13.0" - 14.9")</option>
+            <option value="tablet_large">Tablet Besar (&ge; 9.7" / iPad Air)</option>
+            <option value="tablet_small">Tablet Kecil (&lt; 9.7" / iPad Mini)</option>
+            <option value="smartphone">Smartphone (&lt; 7.0" - DILARANG)</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <span class="toggle-label">Mode Fullscreen Q-global®</span>
+          <label class="switch">
+            <input type="checkbox" id="checkFullscreen" checked onchange="updateAll()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Jarak Pandang Peserta (cm):
+            <span class="value-badge" id="valDistance">45 cm</span>
+          </label>
+          <input type="range" id="inputDistance" min="30" max="90" step="5" value="45" oninput="updateAll()">
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-box">
+            <div class="metric-val" id="metricVisualAngle">17.2°</div>
+            <div class="metric-name">Sudut Visual</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricAngleRatio">0.81x</div>
+            <div class="metric-name">Rasio Std 15"</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricAcuityDrag">-1.10</div>
+            <div class="metric-name">Acuity Drag (pts)</div>
+          </div>
+        </div>
+
+        <div id="dispViolations"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: PENGAWASAN & INDEKS CLEVER HANS -->
+    <div class="col-4">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👁️ 2. Pengawasan &amp; Clever Hans</div>
+          <span id="facStatusPill" class="status-pill status-pass">PASS</span>
+        </div>
+
+        <div class="toggle-row">
+          <span class="toggle-label">Arsitektur Dual-Camera (Lateral)</span>
+          <label class="switch">
+            <input type="checkbox" id="checkDualCam" onchange="updateAll()">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Posisi Fasilitator On-Site:</label>
+          <select id="selectFacilitator" onchange="updateAll()">
+            <option value="behind_out_of_view">Di Belakang (Out of Line-of-Sight - Standar Emas)</option>
+            <option value="beside_same_desk" selected>Di Samping Meja (Risiko Sedang)</option>
+            <option value="in_front_direct">Di Depan Berhadapan (Risiko Tinggi Clever Hans)</option>
+            <option value="none_unattended">Tanpa Pendamping (Peserta Mandiri)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Prompting Verbal / Bisikan:
+            <span class="value-badge" id="valVerbal">1x</span>
+          </label>
+          <input type="range" id="inputVerbal" min="0" max="6" step="1" value="1" oninput="updateAll()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Isyarat Gestural / Anggukan / Tunjuk:
+            <span class="value-badge" id="valGestural">1x</span>
+          </label>
+          <input type="range" id="inputGestural" min="0" max="6" step="1" value="1" oninput="updateAll()">
+        </div>
+
+        <div class="gauge-container">
+          <div class="form-label">
+            <span>Clever Hans Risk Index (CHRI):</span>
+            <span class="value-badge" id="valCHRI">0.450 / 1.000</span>
+          </div>
+          <div class="gauge-bar-bg">
+            <div class="gauge-bar-fill" id="barCHRI" style="width: 45%;"></div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-box">
+            <div class="metric-val" id="metricInflation">+2.50</div>
+            <div class="metric-name">Score Inflation</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricInterventions">2</div>
+            <div class="metric-name">Total Isyarat</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricDualStatus">No Cam</div>
+            <div class="metric-name">Blind Spot</div>
+          </div>
+        </div>
+
+        <div id="facViolations"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: JARINGAN & SPEEDED TASKS -->
+    <div class="col-4">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ 3. Latensi Jaringan &amp; Jitter</div>
+          <span id="netStatusPill" class="status-pill status-pass">PASS</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Round-Trip Latency (RTT):
+            <span class="value-badge" id="valRTT">165 ms</span>
+          </label>
+          <input type="range" id="inputRTT" min="10" max="450" step="5" value="165" oninput="updateAll()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Audio / Packet Jitter:
+            <span class="value-badge" id="valJitter">35 ms</span>
+          </label>
+          <input type="range" id="inputJitter" min="0" max="80" step="2" value="35" oninput="updateAll()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Packet Loss (%):
+            <span class="value-badge" id="valLoss">1.5%</span>
+          </label>
+          <input type="range" id="inputLoss" min="0" max="8" step="0.5" value="1.5" oninput="updateAll()">
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-box">
+            <div class="metric-val" id="metricLatencyDrag">-1.00</div>
+            <div class="metric-name">Latency Drag (pts)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricAudioStutter">Warning</div>
+            <div class="metric-name">Audio Quality</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricFrameLoss">1.5%</div>
+            <div class="metric-name">Stimulus Freeze</div>
+          </div>
+        </div>
+
+        <div id="netViolations"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: ANALISIS KERENTANAN SKOR & ARBITRARY CUT-OFF -->
+    <div class="col-8">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 4. Skala Psikometri &amp; Kerentanan Ambang Batas (Cut-Off Fragility)</div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <label style="font-size: 0.8rem; color: var(--text-muted);">Pita CI:</label>
+            <select id="selectCI" onchange="updateAll()">
+              <option value="95" selected>95% (z = 1.96, SEM = 4.0)</option>
+              <option value="90">90% (z = 1.645, SEM = 4.0)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Skor Terobservasi Verbal (Gc):</label>
+            <input type="number" id="inputVerbalScore" value="88" min="40" max="160" onchange="updateAll()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Skor Terobservasi Nonverbal (Gf):</label>
+            <input type="number" id="inputNonverbalScore" value="82" min="40" max="160" onchange="updateAll()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">IQ Composite Terobservasi:</label>
+            <input type="number" id="inputCompositeScore" value="84" min="40" max="160" onchange="updateAll()">
+          </div>
+        </div>
+
+        <!-- VISUALISASI GARIS SKOR & CUTOFF -->
+        <div class="bell-curve-card">
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">
+            <span>IQ 50 (Defisit Berat)</span>
+            <span style="color: var(--danger); font-weight: 700;">Cut-off ID &le; 70</span>
+            <span>Rerata IQ 100</span>
+            <span style="color: var(--accent); font-weight: 700;">Cut-off Gifted &ge; 130</span>
+            <span>IQ 150 (Gifted Ekstrem)</span>
+          </div>
+
+          <div class="iq-score-line" id="iqScoreLine">
+            <!-- Cutoff Lines -->
+            <div class="cutoff-line" style="left: 20%;"></div>
+            <div class="cutoff-marker" style="left: 20%;">IQ 70 (ID)</div>
+
+            <div class="cutoff-line" style="left: 35%;"></div>
+            <div class="cutoff-marker" style="left: 35%;">IQ 85 (Borderline)</div>
+
+            <div class="cutoff-line" style="left: 80%;"></div>
+            <div class="cutoff-marker" style="left: 80%;">IQ 130 (Gifted)</div>
+
+            <!-- Observed Marker -->
+            <div class="score-marker marker-observed" id="markerObserved" style="left: 34%;">
+              Obs: 84.0
+            </div>
+            <div class="ci-bracket ci-observed" id="bracketObserved" style="left: 34%; width: 15.6%;"></div>
+
+            <!-- Adjusted Marker -->
+            <div class="score-marker marker-adjusted" id="markerAdjusted" style="left: 33.1%; top: 46px;">
+              Adj: 83.1
+            </div>
+            <div class="ci-bracket ci-adjusted" id="bracketAdjusted" style="left: 33.1%; width: 15.6%; top: 58px;"></div>
+          </div>
+
+          <div style="display: flex; gap: 16px; margin-top: 24px; font-size: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="width: 12px; height: 12px; background: var(--warning); border-radius: 2px;"></span>
+              <span>Skor Terobservasi (Telepractice Mentah)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="width: 12px; height: 12px; background: var(--primary); border-radius: 2px;"></span>
+              <span>Skor Terkalibrasi (Bebas Varians Nir-Konstruk)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="width: 12px; height: 12px; background: var(--danger); border-radius: 2px;"></span>
+              <span>Ambang Batas Diagnosis Legal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric-box">
+            <div class="metric-val" id="metricNetDistortion">+0.90</div>
+            <div class="metric-name">Net Tele-Distortion (pts)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricAdjustedIQ">83.1</div>
+            <div class="metric-name">Adjusted True IQ</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-val" id="metricVerdict" style="font-size: 0.9rem; color: var(--success);">ROBUST</div>
+            <div class="metric-name">Vonis Fragilitas</div>
+          </div>
+        </div>
+
+        <div id="fragAlertBox"></div>
+      </div>
+    </div>
+
+    <!-- PANEL 5: SIMULATOR PARITAS EVALUASI AI -->
+    <div class="col-4">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🤖 5. Paritas Evaluasi AI</div>
+          <span id="aiParityPill" class="status-pill status-pass">0.395 GAP</span>
+        </div>
+
+        <p style="font-size: 0.8rem; color: var(--text-muted);">
+          Memetakan distorsi telepractice ke analogi rekayasa evaluasi model AI (Local FP16 vs Quantized Cloud API).
+        </p>
+
+        <div class="gauge-container">
+          <div class="form-label">
+            <span>Overall AI Parity Gap Index:</span>
+            <span class="value-badge" id="valAIGap">0.395 / 1.000</span>
+          </div>
+          <div class="gauge-bar-bg">
+            <div class="gauge-bar-fill" id="barAIGap" style="width: 39.5%;"></div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.8rem;">
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--card-border); padding-bottom: 4px;">
+            <span style="color: var(--text-muted);">VLM Patch Loss (Display Drag):</span>
+            <span class="value-badge" id="aiVlmLoss">17.0%</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--card-border); padding-bottom: 4px;">
+            <span style="color: var(--text-muted);">Prompt Cueing Leakage (Clever Hans):</span>
+            <span class="value-badge" id="aiPromptLeak">45.0%</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--card-border); padding-bottom: 4px;">
+            <span style="color: var(--text-muted);">Voice Streaming Jitter (Network Lag):</span>
+            <span class="value-badge" id="aiVoiceJitter">62.5%</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--card-border); padding-bottom: 4px;">
+            <span style="color: var(--text-muted);">Quant Discrepancy (Cut-off Flip):</span>
+            <span class="value-badge" id="aiQuantGap">11.2%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 6: PERNYATAAN KETERBATASAN RESMI CPA 2025 -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📜 6. Draf Pernyataan Keterbatasan Formal CPA (2025) Bagian 10</div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="btn" onclick="copyStatement()">Salin Pernyataan</button>
+            <span id="copySuccessMsg" class="copy-success">✓ Berhasil disalin!</span>
+          </div>
+        </div>
+        <div class="code-block" id="cpaStatementText">Memuat draft pernyataan...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PRESETS = {
+    "pearson-gold-standard": {
+      screen: 24.0, stimulus: 12.0, device: "desktop", fullscreen: true, distance: 50,
+      dualCam: true, facilitator: "behind_out_of_view", verbal: 0, gestural: 0,
+      rtt: 28, jitter: 4, loss: 0, vScore: 105, nvScore: 102, compScore: 104
+    },
+    "small-laptop-home": {
+      screen: 13.3, stimulus: 9.2, device: "laptop_compact", fullscreen: true, distance: 45,
+      dualCam: false, facilitator: "beside_same_desk", verbal: 1, gestural: 1,
+      rtt: 165, jitter: 35, loss: 1.5, vScore: 88, nvScore: 82, compScore: 84
+    },
+    "smartphone-catastrophe": {
+      screen: 6.5, stimulus: 5.5, device: "smartphone", fullscreen: false, distance: 30,
+      dualCam: false, facilitator: "in_front_direct", verbal: 3, gestural: 4,
+      rtt: 320, jitter: 65, loss: 4.5, vScore: 74, nvScore: 68, compScore: 70
+    },
+    "parental-cueing-gifted": {
+      screen: 15.6, stimulus: 10.5, device: "laptop_standard", fullscreen: true, distance: 50,
+      dualCam: false, facilitator: "beside_same_desk", verbal: 2, gestural: 3,
+      rtt: 45, jitter: 8, loss: 0.1, vScore: 134, nvScore: 128, compScore: 132
+    }
+  };
+
+  function loadScenario(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    document.getElementById("inputScreen").value = p.screen;
+    document.getElementById("inputStimulus").value = p.stimulus;
+    document.getElementById("selectDevice").value = p.device;
+    document.getElementById("checkFullscreen").checked = p.fullscreen;
+    document.getElementById("inputDistance").value = p.distance;
+
+    document.getElementById("checkDualCam").checked = p.dualCam;
+    document.getElementById("selectFacilitator").value = p.facilitator;
+    document.getElementById("inputVerbal").value = p.verbal;
+    document.getElementById("inputGestural").value = p.gestural;
+
+    document.getElementById("inputRTT").value = p.rtt;
+    document.getElementById("inputJitter").value = p.jitter;
+    document.getElementById("inputLoss").value = p.loss;
+
+    document.getElementById("inputVerbalScore").value = p.vScore;
+    document.getElementById("inputNonverbalScore").value = p.nvScore;
+    document.getElementById("inputCompositeScore").value = p.compScore;
+
+    updateAll();
+  }
+
+  function calcVisualAngle(diagInches, distCm) {
+    const diagCm = diagInches * 2.54;
+    const angleRad = Math.atan(9 / 16);
+    const heightCm = diagCm * Math.sin(angleRad);
+    const thetaRad = 2 * Math.atan(heightCm / (2 * distCm));
+    return (thetaRad * 180) / Math.PI;
+  }
+
+  function getIqClass(iq) {
+    if (iq >= 130) return "Very Superior / Gifted";
+    if (iq >= 120) return "Superior";
+    if (iq >= 110) return "High Average";
+    if (iq >= 90) return "Average";
+    if (iq >= 80) return "Low Average";
+    if (iq >= 70) return "Borderline";
+    return "Extremely Low / Intellectual Disability";
+  }
+
+  function updateAll() {
+    // 1. Read Inputs
+    const screen = parseFloat(document.getElementById("inputScreen").value);
+    const stimulus = parseFloat(document.getElementById("inputStimulus").value);
+    const device = document.getElementById("selectDevice").value;
+    const isFullscreen = document.getElementById("checkFullscreen").checked;
+    const distance = parseFloat(document.getElementById("inputDistance").value);
+
+    const hasDualCam = document.getElementById("checkDualCam").checked;
+    const facilitator = document.getElementById("selectFacilitator").value;
+    const verbalCount = parseInt(document.getElementById("inputVerbal").value);
+    const gesturalCount = parseInt(document.getElementById("inputGestural").value);
+
+    const rtt = parseFloat(document.getElementById("inputRTT").value);
+    const jitter = parseFloat(document.getElementById("inputJitter").value);
+    const packetLoss = parseFloat(document.getElementById("inputLoss").value);
+
+    const vScore = parseFloat(document.getElementById("inputVerbalScore").value) || 100;
+    const nvScore = parseFloat(document.getElementById("inputNonverbalScore").value) || 100;
+    const compScore = parseFloat(document.getElementById("inputCompositeScore").value) || 100;
+    const ciLevel = parseInt(document.getElementById("selectCI").value);
+
+    // Update Badges
+    document.getElementById("valScreen").innerText = screen.toFixed(1) + '"';
+    document.getElementById("valStimulus").innerText = stimulus.toFixed(1) + '"';
+    document.getElementById("valDistance").innerText = distance + " cm";
+    document.getElementById("valVerbal").innerText = verbalCount + "x";
+    document.getElementById("valGestural").innerText = gesturalCount + "x";
+    document.getElementById("valRTT").innerText = rtt + " ms";
+    document.getElementById("valJitter").innerText = jitter + " ms";
+    document.getElementById("valLoss").innerText = packetLoss + "%";
+
+    // 2. Display Calculations
+    const nomAngle = calcVisualAngle(15.0, 50.0);
+    const actualAngle = calcVisualAngle(screen, distance);
+    const angleRatio = actualAngle / nomAngle;
+
+    let acuityDrag = 0.0;
+    const dispViolations = [];
+    if (screen < 15.0) {
+      dispViolations.push(`Layar peserta (${screen.toFixed(1)}") melanggar aturan minimal 15.0" Pearson.`);
+      acuityDrag += (15.0 - screen) * 0.65;
+    }
+    if (stimulus < 9.7) {
+      dispViolations.push(`Area stimulus (${stimulus.toFixed(1)}") di bawah batas minimal 9.7".`);
+      acuityDrag += 1.5;
+    }
+    if (device === "smartphone" || device === "tablet_small") {
+      dispViolations.push(`Perangkat jenis '${device}' DILARANG KERAS oleh Pearson & CPA.`);
+      acuityDrag += 4.5;
+    }
+    if (!isFullscreen) {
+      dispViolations.push("Stimulus tidak dijalankan dalam Q-global Fullscreen.");
+      acuityDrag += 1.0;
+    }
+
+    document.getElementById("metricVisualAngle").innerText = actualAngle.toFixed(1) + "°";
+    document.getElementById("metricAngleRatio").innerText = angleRatio.toFixed(2) + "x";
+    document.getElementById("metricAcuityDrag").innerText = "-" + acuityDrag.toFixed(2);
+
+    let dispStatus = "PASS";
+    if (dispViolations.some(v => v.includes("DILARANG") || screen < 12)) dispStatus = "CRITICAL_FAIL";
+    else if (dispViolations.length > 0) dispStatus = "MARGINAL_CAVEAT";
+
+    const dispPill = document.getElementById("dispStatusPill");
+    dispPill.className = "status-pill " + (dispStatus === "PASS" ? "status-pass" : (dispStatus === "MARGINAL_CAVEAT" ? "status-caveat" : "status-fail"));
+    dispPill.innerText = dispStatus;
+
+    const dispViolDiv = document.getElementById("dispViolations");
+    dispViolDiv.innerHTML = dispViolations.map(v => `<div class="violation-box" style="margin-top:6px;">! ${v}</div>`).join("");
+
+    // 3. Facilitator Calculations
+    const facViolations = [];
+    let inflation = 0.0;
+    if (!hasDualCam) {
+      facViolations.push("Ketiadaan kamera sudut kedua (lateral camera) menciptakan blind spot respon tangan.");
+    }
+    if (facilitator === "in_front_direct") {
+      facViolations.push("Fasilitator duduk tepat di depan peserta (Clever Hans bias).");
+      inflation += 4.0;
+    } else if (facilitator === "beside_same_desk") {
+      facViolations.push("Fasilitator duduk berdampingan di meja yang sama.");
+      inflation += 2.0;
+    }
+    if (verbalCount > 0) {
+      facViolations.push(`Terdeteksi ${verbalCount} bisikan/pengulangan verbal fasilitator.`);
+      inflation += verbalCount * 1.5;
+    }
+    if (gesturalCount > 0) {
+      facViolations.push(`Terdeteksi ${gesturalCount} isyarat gestural fasilitator.`);
+      inflation += gesturalCount * 1.0;
+    }
+
+    let chri = 0.0;
+    if (!hasDualCam) chri += 0.20;
+    if (facilitator === "in_front_direct") chri += 0.40;
+    else if (facilitator === "beside_same_desk") chri += 0.25;
+    chri += Math.min(0.35, (verbalCount * 0.12) + (gesturalCount * 0.08));
+    chri = Math.min(1.0, chri);
+
+    document.getElementById("valCHRI").innerText = chri.toFixed(3) + " / 1.000";
+    document.getElementById("barCHRI").style.width = (chri * 100) + "%";
+    document.getElementById("metricInflation").innerText = "+" + inflation.toFixed(2);
+    document.getElementById("metricInterventions").innerText = (verbalCount + gesturalCount);
+    document.getElementById("metricDualStatus").innerText = hasDualCam ? "Active" : "No Cam";
+
+    let facStatus = "PASS";
+    if (chri >= 0.50 || verbalCount >= 2) facStatus = "CRITICAL_FAIL";
+    else if (chri > 0.15 || facViolations.length > 0) facStatus = "MARGINAL_CAVEAT";
+
+    const facPill = document.getElementById("facStatusPill");
+    facPill.className = "status-pill " + (facStatus === "PASS" ? "status-pass" : (facStatus === "MARGINAL_CAVEAT" ? "status-caveat" : "status-fail"));
+    facPill.innerText = facStatus;
+
+    const facViolDiv = document.getElementById("facViolations");
+    facViolDiv.innerHTML = facViolations.map(v => `<div class="violation-box" style="margin-top:6px;">! ${v}</div>`).join("");
+
+    // 4. Network Calculations
+    const netViolations = [];
+    let netPenalty = 0.0;
+    if (rtt > 250) {
+      netViolations.push(`Latensi RTT (${rtt} ms) kritis (> 250 ms), merusak jeda tes verbal.`);
+      netPenalty += 2.5;
+    } else if (rtt > 120) {
+      netViolations.push(`Latensi RTT (${rtt} ms) cukup tinggi.`);
+      netPenalty += 1.0;
+    }
+    if (jitter > 40) {
+      netViolations.push(`Jitter (${jitter} ms) tinggi (> 40 ms), audio bergetar/patah.`);
+      netPenalty += 1.5;
+    }
+    if (packetLoss > 3.0) {
+      netViolations.push(`Packet loss (${packetLoss}%) kritis (> 3.0%), stimulus freeze.`);
+      netPenalty += 2.0;
+    }
+
+    document.getElementById("metricLatencyDrag").innerText = "-" + netPenalty.toFixed(2);
+    document.getElementById("metricAudioStutter").innerText = jitter > 40 ? "Stuttering" : (jitter > 20 ? "Fair" : "Pristine");
+    document.getElementById("metricFrameLoss").innerText = packetLoss.toFixed(1) + "%";
+
+    let netStatus = "PASS";
+    if (netPenalty >= 3.5) netStatus = "CRITICAL_FAIL";
+    else if (netPenalty > 0) netStatus = "MARGINAL_CAVEAT";
+
+    const netPill = document.getElementById("netStatusPill");
+    netPill.className = "status-pill " + (netStatus === "PASS" ? "status-pass" : (netStatus === "MARGINAL_CAVEAT" ? "status-caveat" : "status-fail"));
+    netPill.innerText = netStatus;
+
+    const netViolDiv = document.getElementById("netViolations");
+    netViolDiv.innerHTML = netViolations.map(v => `<div class="violation-box" style="margin-top:6px;">! ${v}</div>`).join("");
+
+    // 5. Score Fragility Calculations
+    const z = ciLevel === 95 ? 1.96 : 1.645;
+    const sem = 4.0;
+    const margin = z * sem;
+
+    const netDistortion = inflation - (acuityDrag + netPenalty);
+    const adjustedIQ = compScore - netDistortion;
+
+    const obsCiLower = compScore - margin;
+    const obsCiUpper = compScore + margin;
+    const adjCiLower = adjustedIQ - margin;
+    const adjCiUpper = adjustedIQ + margin;
+
+    const origClass = getIqClass(compScore);
+    const adjClass = getIqClass(adjustedIQ);
+    const isFlipped = origClass !== adjClass;
+
+    const crossesID = (compScore > 70 && adjustedIQ <= 70) || (obsCiLower <= 70 && obsCiUpper >= 70);
+    const crossesGifted = (compScore >= 130 && adjustedIQ < 130) || (obsCiLower <= 130 && obsCiUpper >= 130);
+
+    document.getElementById("metricNetDistortion").innerText = (netDistortion >= 0 ? "+" : "") + netDistortion.toFixed(2);
+    document.getElementById("metricAdjustedIQ").innerText = adjustedIQ.toFixed(1);
+
+    const verdElem = document.getElementById("metricVerdict");
+    if (crossesID || crossesGifted) {
+      verdElem.innerText = "CRITICAL FRAGILE";
+      verdElem.style.color = "var(--danger)";
+    } else if (isFlipped) {
+      verdElem.innerText = "BORDERLINE SENSITIVE";
+      verdElem.style.color = "var(--warning)";
+    } else {
+      verdElem.innerText = "ROBUST";
+      verdElem.style.color = "var(--success)";
+    }
+
+    // Update Graph Positions (IQ range 50 to 150 = 100 span)
+    const mapPos = val => Math.max(0, Math.min(100, ((val - 50) / 100) * 100));
+    const obsPos = mapPos(compScore);
+    const adjPos = mapPos(adjustedIQ);
+    const ciWidth = ((2 * margin) / 100) * 100;
+
+    const markerObs = document.getElementById("markerObserved");
+    markerObs.style.left = obsPos + "%";
+    markerObs.innerText = "Obs: " + compScore.toFixed(1);
+
+    const bracketObs = document.getElementById("bracketObserved");
+    bracketObs.style.left = obsPos + "%";
+    bracketObs.style.width = ciWidth + "%";
+
+    const markerAdj = document.getElementById("markerAdjusted");
+    markerAdj.style.left = adjPos + "%";
+    markerAdj.innerText = "Adj: " + adjustedIQ.toFixed(1);
+
+    const bracketAdj = document.getElementById("bracketAdjusted");
+    bracketAdj.style.left = adjPos + "%";
+    bracketAdj.style.width = ciWidth + "%";
+
+    let alertHtml = "";
+    if (crossesID) {
+      alertHtml += `<div class="violation-box" style="margin-top:12px; background:rgba(239,68,68,0.2);">
+        ⚠️ <strong>PERINGATAN KRITIS:</strong> Interval melintasi ambang batas legal Disabilitas Intelektual (IQ &le; 70).
+        Skor telepractice dilarang digunakan untuk penempatan kelas khusus tanpa konfirmasi tatap muka langsung!
+      </div>`;
+    }
+    if (crossesGifted) {
+      alertHtml += `<div class="violation-box" style="margin-top:12px; background:rgba(239,68,68,0.2);">
+        ⚠️ <strong>PERINGATAN KRITIS:</strong> Interval melintasi ambang batas Keberbakatan (IQ &ge; 130).
+        Scaffolding fasilitator atau defisit display mendistorsi hak seleksi siswa!
+      </div>`;
+    }
+    document.getElementById("fragAlertBox").innerHTML = alertHtml;
+
+    // 6. AI Evaluation Parity Simulation
+    const vlmLoss = screen < 15.0 ? Math.min(100, ((15.0 - screen) / 15.0) * 150) : 0;
+    const promptLeak = Math.min(100, chri * 100);
+    const voiceJitter = Math.min(100, (rtt / 300) * 50 + (jitter / 50) * 50);
+    const quantGap = Math.min(100, Math.abs(netDistortion) * 12.5);
+
+    const overallAIGap = Math.min(1.0, ((vlmLoss * 0.3) + (promptLeak * 0.35) + (voiceJitter * 0.15) + (quantGap * 0.2)) / 100);
+
+    document.getElementById("aiVlmLoss").innerText = vlmLoss.toFixed(1) + "%";
+    document.getElementById("aiPromptLeak").innerText = promptLeak.toFixed(1) + "%";
+    document.getElementById("aiVoiceJitter").innerText = voiceJitter.toFixed(1) + "%";
+    document.getElementById("aiQuantGap").innerText = quantGap.toFixed(1) + "%";
+
+    document.getElementById("valAIGap").innerText = overallAIGap.toFixed(3) + " / 1.000";
+    document.getElementById("barAIGap").style.width = (overallAIGap * 100) + "%";
+    document.getElementById("aiParityPill").innerText = overallAIGap.toFixed(3) + " GAP";
+
+    // 7. CPA 2025 Statement Generation
+    const allViolations = [...dispViolations, ...facViolations, ...netViolations];
+    let statement = `================================================================================
+   PERNYATAAN RESMI KETERBATASAN ASESMEN JARAK JAUH (CPA 2025 GUIDELINES)       
+================================================================================
+Administrasi KBIT-2 Revised ini dilaksanakan melalui modalitas telepractice.
+Berdasarkan standar etika Canadian Psychological Association (CPA, 2025) Bagian 10,
+setiap modifikasi teknis dan kondisi lingkungan wajib didokumentasikan secara transparan:\n\n`;
+
+    if (allViolations.length === 0) {
+      statement += `[✓] PROTOKOL TERSTANDARISASI PENUH:
+    Administrasi memenuhi seluruh baku mutu teknis Pearson (2022) & CPA (2025).
+    Skor yang diperoleh memiliki ekuivalensi psikometrik penuh dengan administrasi tatap muka.\n`;
+    } else {
+      statement += `[!] DEVIASI PROTOKOL TERDETEKSI:\n`;
+      allViolations.forEach(v => {
+        statement += `    - ${v}\n`;
+      });
+      statement += `\n[*] INTERPRETASI KLINIS & DIAGNOSTIK:
+    Skor IQ Komposit Terobservasi: ${compScore.toFixed(1)} (${ciLevel}% CI: [${obsCiLower.toFixed(1)}, ${obsCiUpper.toFixed(1)}] - ${origClass}).
+    Estimasi Skor Terkalibrasi (Bebas Distorsi): ${adjustedIQ.toFixed(1)} (${ciLevel}% CI: [${adjCiLower.toFixed(1)}, ${adjCiUpper.toFixed(1)}] - ${adjClass}).
+    Estimasi Net Distorsi Varians Nir-Konstruk: ${(netDistortion >= 0 ? "+" : "") + netDistortion.toFixed(2)} poin.\n\n    PERINGATAN HUKUM / KEBIJAKAN PENDIDIKAN:\n`;
+
+      if (crossesID || crossesGifted) {
+        statement += `    DILARANG menggunakan skor ini sebagai dasar TUNGGAL pengambilan keputusan taruhan tinggi
+    (penempatan kelas disabilitas intelektual IQ <= 70 atau program keberbakatan IQ >= 130).
+    Wajib dilakukan evaluasi konfirmasi tatap muka langsung (In-Person Comprehensive Assessment).\n`;
+      } else {
+        statement += `    Skor dapat digunakan sebagai estimasi skrining kognitif dengan mencantumkan
+    interval kepercayaan terkalibrasi di atas dalam laporan psikologis resmi.\n`;
+      }
+    }
+    statement += `================================================================================`;
+    document.getElementById("cpaStatementText").innerText = statement;
+  }
+
+  function copyStatement() {
+    const text = document.getElementById("cpaStatementText").innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const msg = document.getElementById("copySuccessMsg");
+      msg.style.display = "inline";
+      setTimeout(() => { msg.style.display = "none"; }, 2500);
+    });
+  }
+
+  // Initialize
+  window.onload = function() {
+    loadScenario("small-laptop-home");
+  };
+</script>
+
+</body>
+</html>
