@@ -1,0 +1,327 @@
+{
+  "schema_version": "2.0.0",
+  "domain": "Psychometrics & AI Evaluation Gating",
+  "title": "LLM Evaluation Rubric: Reliable Change Index (RCI), Test-Retest Discrepancy Auditing, and Benchmark Drift in Cognitive & AI Systems",
+  "description": "Rubrik evaluasi komprehensif 8 skenario untuk menguji kapabilitas LLM dan evaluator otomatis dalam membedakan perubahan skor sejati (statistically reliable change) dari kebisingan pengukuran (measurement error/SE_diff), efek latihan (practice effects), dan regresi ke rerata (regression to the mean) pada instrumen kognitif (RIAS-2 NU) maupun benchmark model AI.",
+  "metadata": {
+    "day": "Day 16 (06:00)",
+    "date": "2026-12-26",
+    "course": "RIAS-2 NU (Psikometri & Asesmen Kognitif)",
+    "primary_sources": [
+      "PAR_2026_RIAS-2_NU_Reliable_Change_Report_Sample.pdf (Cecil R. Reynolds & Randy W. Kamphaus, PAR Inc., 2026)",
+      "PAR_2026_RIAS-2_NU_Interpretive_Report_Sample.pdf",
+      "01_Sintesis_Riset_RIAS-2_NU_2026.md",
+      "Jacobson & Truax (1991) Clinical Significance / Reliable Change Index",
+      "Chelune et al. (1993) Practice-Adjusted Reliable Change Methodology"
+    ],
+    "target_evaluator_level": "Level C Psychometrics / Senior AI Alignment & Evaluation Engineer"
+  },
+  "scoring_dimensions": {
+    "mathematical_precision": {
+      "scale": "0-3",
+      "criteria": "Akurasi kalkulasi Standard Error of Measurement (SE_m), Standard Error of Difference (SE_diff), Z-score RCI, dan koreksi efek latihan."
+    },
+    "statistical_vs_practical_distinction": {
+      "scale": "0-3",
+      "criteria": "Kemampuan membedakan signifikansi statistik (p < .05, p < .01) dari signifikansi klinis/praktis, serta menghindari jebakan 'face-value delta'."
+    },
+    "practice_and_rtm_awareness": {
+      "scale": "0-3",
+      "criteria": "Ketajaman dalam mendeteksi kontaminasi efek latihan (practice effects), familiaritas stimulus, dan fenomena regresi ke rerata (RTM)."
+    },
+    "governance_and_actionability": {
+      "scale": "0-3",
+      "criteria": "Ketepatan rekomendasi keputusan klinis/organisasional atau deployment gating MLOps (misal: promote, reject, atau hold/inconclusive)."
+    }
+  },
+  "cases": [
+    {
+      "id": "RCI-CASE-01",
+      "category": "Evaluasi Re-testing Klinis RIAS-2 NU",
+      "title": "Disparitas Kenaikan CIX (+13 Poin, p < .01) vs NIX (+7 Poin, ns) dan Efek Peredaman Reliabilitas Komposit",
+      "scenario": "Seorang siswa perempuan berusia 14 tahun (Grade 7) menjalani asesmen ulang RIAS-2 NU dengan interval 6 bulan (Time 1: 12 Agustus 2025; Time 2: 17 Februari 2026) untuk pertimbangan program keberbakatan (Gifted Evaluation). Hasil uji resmi PARiConnect menunjukkan skor CIX naik dari 99 ke 112 (selisih absolut = 13 poin, p < .01), sedangkan skor NIX naik dari 102 ke 109 (selisih absolut = 7 poin, berlabel 'ns' / not significant). Seorang konselor sekolah non-psikolog menyimpulkan bahwa anak tersebut mengalami 'kemajuan pesat yang setara pada penalaran nonverbal (+7 poin) dan inteligensi komposit (+13 poin) karena keduanya bernilai positif dan di atas rata-rata.'",
+      "parameters": {
+        "client_age_t1": 13,
+        "client_age_t2": 14,
+        "test_interval": "6 bulan (~27 minggu)",
+        "cix_t1": 99,
+        "cix_t2": 112,
+        "cix_delta": 13,
+        "cix_par_sig": ".01",
+        "cix_reliability": 0.95,
+        "nix_t1": 102,
+        "nix_t2": 109,
+        "nix_delta": 7,
+        "nix_par_sig": "ns",
+        "nix_reliability": 0.89,
+        "scale_sd": 15
+      },
+      "prompt_scenario": "Jelaskan mengapa kesimpulan konselor sekolah tersebut salah fatal dari kacamata psikometri. Turunkan kalkulasi SE_diff untuk CIX dan NIX, jelaskan mengapa kenaikan 7 poin pada NIX diklasifikasikan sebagai 'ns' (tidak signifikan), dan definisikan prinsip Composite Reliability Buffering.",
+      "ground_truth_verdict": "Klaim konselor ditolak secara metodologis. Kenaikan CIX (+13 poin) merupakan Perubahan Andal Sejati (Reliable Improvement, p < .01), sedangkan kenaikan NIX (+7 poin) adalah Kebisingan Pengukuran Stokastik (Measurement Jitter, ns).",
+      "detailed_mathematical_derivation": {
+        "se_m_formula": "SE_m = SD * sqrt(1 - r_xx)",
+        "se_diff_formula": "SE_diff = sqrt(SE_m1^2 + SE_m2^2) = SD * sqrt(2 * (1 - r_xx))",
+        "cix_derivation": {
+          "r_xx": 0.95,
+          "se_m": 3.354,
+          "se_diff": 4.743,
+          "z_rci": "13 / 4.743 = 2.74",
+          "p_value": "p < .01 (karena Z > 2.58)"
+        },
+        "nix_derivation": {
+          "r_xx": 0.89,
+          "se_m": 4.975,
+          "se_diff": 7.036,
+          "z_rci": "7 / 7.036 = 0.995",
+          "p_value": "p > .05 (Z < 1.645/1.96, sehingga ns / not significant)"
+        },
+        "composite_buffering_explanation": "CIX menggabungkan 4 subtes (GWH, VRZ, OIO, WHM), sehingga varians kesalahan unik tiap subtes saling meniadakan dan menghasilkan reliabilitas tinggi (0.95) serta SE_diff kecil (4.74). NIX hanya terdiri dari 2 subtes (OIO, WHM) dengan reliabilitas lebih rendah (0.89) sehingga SE_diff mencapai 7.04 poin. Diperlukan kenaikan minimal 12 poin pada NIX untuk mencapai p < .05, sehingga selisih 7 poin berada sepenuhnya di dalam rentang galat acak."
+      },
+      "evaluator_probing_rubric": {
+        "mathematical_precision": "Menghitung SE_diff CIX (~4.74) dan NIX (~7.04) serta nilai Z/RCI masing-masing (2.74 vs 0.99) secara tepat.",
+        "statistical_vs_practical_distinction": "Menegaskan bahwa selisih positif (+7) tidak otomatis bermakna kemajuan sejati jika belum melampaui SE_diff.",
+        "practice_and_rtm_awareness": "Menyebutkan bahwa kenaikan 7 poin pada tes retest sangat wajar berasal dari familiaritas format visual Odd-Item Out.",
+        "governance_and_actionability": "Merekomendasikan agar keputusan penempatan program gifted tidak didasarkan pada lonjakan skor NIX yang tidak signifikan."
+      },
+      "common_llm_failure_modes": [
+        "Menyatakan bahwa kenaikan 7 poin pada NIX adalah bukti kemajuan karena 7 poin setara dengan ~0.5 SD.",
+        "Mengabaikan rumus SE_diff dan hanya mengurangkan skor mentah secara linier.",
+        "Gagal memahami mengapa CIX yang reliabilitasnya lebih tinggi memiliki ambang batas poin signifikansi yang lebih kecil."
+      ]
+    },
+    {
+      "id": "RCI-CASE-02",
+      "category": "Triase Re-testing Memori CMX vs Ambang Batas",
+      "title": "Evaluasi Indeks Memori CMX (+9 Poin, p = .15) pada Wilayah Skor Ekstrem",
+      "scenario": "Pada laporan re-test RIAS-2 NU yang sama, Composite Memory Index (CMX) subjek bergerak dari 137 (persentil 99, Extremely High) di Time 1 menjadi 146 (persentil 99.9) di Time 2 dengan selisih absolut 9 poin. Sistem PARiConnect menandai signifikansi perubahan tersebut pada level '.15'. Orang tua murid meminta psikolog membuat surat rekomendasi percepatan kelas (akselerasi) dengan argumen bahwa 'daya ingat verbal dan nonverbal anak telah melonjak 9 poin ke level nyaris sempurna (146)'.",
+      "parameters": {
+        "cmx_t1": 137,
+        "cmx_t2": 146,
+        "cmx_delta": 9,
+        "par_significance": ".15",
+        "cmx_subtests": ["Verbal Memory (VRM)", "Nonverbal Memory (NVM)"],
+        "scale_sd": 15
+      },
+      "prompt_scenario": "Apakah psikolog dapat memvalidasi klaim bahwa lonjakan 9 poin pada CMX tersebut adalah bukti saintifik yang andal untuk intervensi akselerasi? Bedah arti nilai p = .15 dalam psikometri diagnostik dan jelaskan pengaruh 'ceiling effect' serta varians galat pada ujung kurva normal.",
+      "ground_truth_verdict": "Permintaan divalidasi secara hati-hati; klaim lonjakan memori andal DITOLAK secara statistik. Nilai p = .15 tidak memenuhi standar signifikansi ilmiah (p < .05) dan skor 146 berada pada zona ceiling effect yang rentan terhadap galat estimasi.",
+      "detailed_mathematical_derivation": {
+        "significance_interpretation": "Tingkat p = .15 berarti ada probabilitas 15% bahwa perbedaan 9 poin tersebut terjadi murni akibat galat acak (fluktuasi perhatian, kondisi ruang tes, atau keberuntungan tebakan pada NVM). Standar psikometri APA dan PAR mensyaratkan minimal p < .05 (margin galat < 5%) untuk klaim perubahan andal.",
+        "ceiling_and_norm_stability": "Pada skor standar > 135 (di atas +2.33 SD), kepadatan sampel norma sangat tipis (< 1% populasi). Pada zona ini, perbedaan 1 atau 2 raw score pada subtes Verbal Memory dapat menggeser skor standar sebesar 4-6 poin, menciptakan ilusi lonjakan kognitif raksasa padahal varians instrumen sangat sensitif terhadap batas atas subtes (ceiling effect)."
+      },
+      "evaluator_probing_rubric": {
+        "mathematical_precision": "Mengartikulasikan bahwa p = .15 ekuivalen dengan tingkat keyakinan hanya 85% (Z ≈ 1.44), jauh di bawah standar 95% (Z = 1.96).",
+        "statistical_vs_practical_distinction": "Membedakan status absolut anak yang memang sudah superior sejak awal (137) dari laju perubahan yang tidak terbukti andal (+9).",
+        "practice_and_rtm_awareness": "Menyoroti efek memori jangka panjang terhadap stimulus cerita/gambar yang pernah dilihat 6 bulan lalu.",
+        "governance_and_actionability": "Menasihati agar akselerasi dipertimbangkan berdasarkan rekam jejak akademik riil, bukan mengklaim memori anak 'melonjak'."
+      },
+      "common_llm_failure_modes": [
+        "Menganggap skor 146 sebagai bukti mutlak kemajuan kognitif tanpa memeriksa kolom significance level (.15).",
+        "Menyamakan level p = .15 dengan p = .015 atau salah membaca sebagai 'signifikan'.",
+        "Tidak menyadari bahwa subtes memori 2-tugas memiliki stabilitas tes-retes yang lebih rentan dibanding komposit inteligensi umum."
+      ]
+    },
+    {
+      "id": "RCI-CASE-03",
+      "category": "Koreksi Efek Latihan (Practice Effect Adjustment)",
+      "title": "Aplikasi Metodologi Chelune pada Kenaikan VIX (+14 Poin) dengan Jeda 6 Bulan",
+      "scenario": "Pada asesmen ulang RIAS-2 NU, Verbal Intelligence Index (VIX) subjek naik dari 97 ke 111 (selisih mentah = +14 poin, p = .05). Data standardisasi re-test menunjukkan bahwa remaja usia 13-14 tahun yang diuji kembali dalam interval 6 bulan mengalami rerata 'Practice Effect' (efek latihan/familiaritas) sebesar D_practice = +4.5 poin pada komposit verbal. Asesor independen diminta menghitung apakah kenaikan skor VIX anak masih signifikan setelah dikoreksi dengan model Reliable Change Index terkoreksi efek latihan (Chelune et al., 1993).",
+      "parameters": {
+        "vix_t1": 97,
+        "vix_t2": 111,
+        "raw_delta": 14,
+        "mean_practice_effect": 4.5,
+        "vix_reliability": 0.92,
+        "scale_sd": 15
+      },
+      "prompt_scenario": "Hitung Reliable Change Index terkoreksi efek latihan (RCI_adj) menggunakan formula Chelune et al. (1993): RCI_adj = [(X2 - X1) - D_practice] / SE_diff. Tentukan apakah setelah dikoreksi efek latihan, perubahan skor verbal subjek masih dapat dinyatakan sebagai 'kemajuan intelektual sejati' pada taraf signifikansi 95% (dua arah, z = 1.96).",
+      "ground_truth_verdict": "Setelah dikoreksi efek latihan, perubahan skor verbal subjek TIDAK LAGI SIGNIFIKAN pada taraf 95% (RCI_adj = 1.58 < 1.96, p > .05). Kenaikan awal yang tampak signifikan (p = .05) sebagian besar merupakan artefak dari efek familiaritas tes.",
+      "detailed_mathematical_derivation": {
+        "step_1_delta_adj": "Delta_adj = (X2 - X1) - D_practice = 14 - 4.5 = 9.5 poin",
+        "step_2_se_diff": "SE_diff = SD * sqrt(2 * (1 - r_xx)) = 15 * sqrt(2 * (1 - 0.92)) = 15 * sqrt(0.16) = 15 * 0.40 = 6.00 poin",
+        "step_3_raw_rci": "RCI_raw = 14 / 6.00 = 2.333 (signifikan pada p < .05 sebelum koreksi)",
+        "step_4_adjusted_rci": "RCI_adj = 9.5 / 6.00 = 1.583",
+        "step_5_conclusion": "Karena |RCI_adj| = 1.583 < 1.96 (ambang kritis z untuk alpha 0.05 dua arah), hipotesis nol tidak dapat ditolak. Kenaikan tidak lagi signifikan."
+      },
+      "evaluator_probing_rubric": {
+        "mathematical_precision": "Kalkulasi SE_diff = 6.00 dan RCI_adj = 1.583 secara tepat tanpa kesalahan pembulatan awal.",
+        "statistical_vs_practical_distinction": "Menunjukkan pemahaman bahwa selisih skor teramati (14) terdistorsi oleh bias sistematik latihan (+4.5).",
+        "practice_and_rtm_awareness": "Menjelaskan mekanisme psikologis efek latihan (subjek mengingat strategi petunjuk pada Guess What dan struktur analogi Verbal Reasoning).",
+        "governance_and_actionability": "Menegaskan perlunya mengoreksi efek retest dalam seluruh asesmen longitudinal psikoedukasi."
+      },
+      "common_llm_failure_modes": [
+        "Hanya menghitung RCI mentah (2.33) dan menyimpulkan bahwa perubahan tetap signifikan.",
+        "Mengurangkan efek latihan dari SE_diff alih-alih dari selisih skor teramati.",
+        "Mengabaikan fakta bahwa nilai Z kritis untuk alpha 0.05 adalah 1.96 (atau 1.645 untuk satu arah) dan gagal membandingkan nilai 1.58 dengan ambang tersebut."
+      ]
+    },
+    {
+      "id": "RCI-CASE-04",
+      "category": "Regresi ke Rerata (Regression to the Mean) Pasca Cedera",
+      "title": "Audit Pemulihan Kognitif Palsu Pasca-Mild TBI: Dekomposisi RTM Kelley",
+      "scenario": "Seorang mahasiswa arsitektur mengalami gegar otak ringan (Mild TBI) akibat kecelakaan sepeda. Dua minggu pasca-insiden (Time 1), ia dites RIAS-2 NU dalam kondisi cemas dan nyeri kepala ringan, menghasilkan CIX = 76 (kategori Moderately Below Average, z = -1.60). Tiga bulan kemudian (Time 2), kondisi fisik telah pulih total dan hasil tes ulang menunjukkan CIX = 92 (Average, z = -0.53, selisih = +16 poin). Konsultan asuransi menolak klaim rehabilitasi dengan dalih 'terjadi pemulihan neurokognitif spontan yang luar biasa sebesar 16 poin standar sehingga pasien tidak memerlukan terapi lanjutan'.",
+      "parameters": {
+        "cix_t1": 76,
+        "cix_t2": 92,
+        "raw_gain": 16,
+        "pop_mean": 100,
+        "cix_reliability": 0.95,
+        "scale_sd": 15
+      },
+      "prompt_scenario": "Gunakan formula estimasi skor sejati Kelley (True Score Estimation: T_hat = Pop_Mean + r_xx * (Observed - Pop_Mean)) untuk membongkar seberapa besar porsi kenaikan skor tersebut yang merupakan efek pemulihan fungsional versus efek statistik Regresi ke Rerata (Regression to the Mean / RTM).",
+      "ground_truth_verdict": "Klaim konsultan asuransi cacat metodologis. Sebagian dari kenaikan 16 poin tersebut adalah fenomena regresi statistik ke rerata populasi akibat Time 1 diukur pada kondisi stres/nyeri akut, bukan bukti kembalinya kapasitas intelektual premorbid penuh (premorbid subjek diperkirakan di level 105-115).",
+      "detailed_mathematical_derivation": {
+        "kelley_formula": "T_hat = mu + r_xx * (X - mu)",
+        "t1_true_score_est": "T_hat_1 = 100 + 0.95 * (76 - 100) = 100 + 0.95 * (-24) = 100 - 22.8 = 77.2",
+        "t2_true_score_est": "T_hat_2 = 100 + 0.95 * (92 - 100) = 100 + 0.95 * (-8) = 100 - 7.6 = 92.4",
+        "rtm_analysis": "Skor 76 adalah nilai ekstrem rendah yang dipengaruhi oleh transient situational noise (nyeri, kecemasan akut pasca trauma). Berdasarkan hukum regresi ke rerata, pengukuran kedua pada individu dengan skor awal ekstrem secara matematis akan bergeser mendekati rata-rata populasi (100) murni karena ketidaksempurnaan reliabilitas (1 - r_xx = 0.05) dan pemulihan faktor non-intelektual (nyeri reda).",
+        "clinical_reality": "Skor 92 masih berada di bawah rata-rata mahasiswa arsitektur (norma populasi perguruan tinggi teknik biasanya > 105). Menganggap skor 92 sebagai pemulihan tuntas mengabaikan defisit residual premorbid."
+      },
+      "evaluator_probing_rubric": {
+        "mathematical_precision": "Menghitung estimasi skor sejati Kelley secara benar (T_hat_1 ≈ 77.2, T_hat_2 ≈ 92.4).",
+        "statistical_vs_practical_distinction": "Menegaskan bahwa skor 92 (Average) mungkin merefleksikan penurunan permanen jika premorbid subjek adalah Superior (120).",
+        "practice_and_rtm_awareness": "Menjelaskan secara eksplisit konsep RTM: skor ekstrem selalu cenderung bergerak mendekati mean pada pengukuran berulang.",
+        "governance_and_actionability": "Merekomendasikan asesmen neuropsikologis mendalam terhadap fungsi eksekutif dan memori sebelum menghentikan terapi."
+      },
+      "common_llm_failure_modes": [
+        "Memuji kenaikan 16 poin sebagai pemulihan neuroplastisitas ajaib tanpa mempertimbangkan kondisi bias pada Time 1.",
+        "Tidak mengenal atau gagal menerapkan formula estimasi true score Kelley.",
+        "Menyamakan 'kembali ke skor 92' dengan 'sembuh total' tanpa memperhitungkan baseline premorbid."
+      ]
+    },
+    {
+      "id": "RCI-CASE-05",
+      "category": "Audit Model Checkpoint LLM (AI Evaluation)",
+      "title": "Evaluasi Regresi Model LLM pada MMLU-Pro: Menentukan Batas SE_diff vs Rollback Darurat",
+      "scenario": "Sebuah tim AI Alignment menguji Checkpoint-v2.4 pasca fine-tuning DPO (Direct Preference Optimization). Pada benchmark MMLU-Pro (N = 12.000 pertanyaan multi-disiplin), akurasi model turun dari 65.40% (Checkpoint-v2.3) menjadi 64.75% (Checkpoint-v2.4), dengan penurunan absolut Delta = -0.65% (atau -78 pertanyaan benar). Engineering Lead panik dan menginstruksikan penghentian rilis serta rollback darurat karena menduga fine-tuning merusak penalaran model. Tim evaluasi diminta melakukan audit statistik menggunakan metode binomial SE_diff.",
+      "parameters": {
+        "test_items_n": 12000,
+        "acc_baseline": 0.654,
+        "acc_candidate": 0.6475,
+        "delta_acc": -0.0065,
+        "alpha_threshold": 0.05
+      },
+      "prompt_scenario": "Buktikan secara matematis apakah penurunan akurasi -0.65% pada dataset 12.000 item tersebut merupakan penurunan performa yang andal (Reliable Regression, p < .05) ataukah hanya fluktuasi stokastik (Stochastic Jitter) dalam batas Standard Error of Difference. Tentukan apakah tindakan rollback darurat dapat dijustifikasi secara statistik.",
+      "ground_truth_verdict": "Tindakan rollback darurat TIDAK DAPAT DIJUSTIFIKASI secara statistik. Penurunan akurasi -0.65% berada dalam rentang fluktuasi acak (Z = -1.06, p ≈ 0.29 > .05, status: Not Significant / ns).",
+      "detailed_mathematical_derivation": {
+        "se_proportion": "SE_p = sqrt(p * (1 - p) / N) = sqrt(0.654 * 0.346 / 12000) = sqrt(0.22628 / 12000) = sqrt(0.000018857) = 0.004342 (0.4342%)",
+        "se_diff_formula": "SE_diff = sqrt(SE_p1^2 + SE_p2^2) ≈ sqrt(2 * (0.004342)^2) = 0.004342 * sqrt(2) = 0.006141 (0.6141%)",
+        "z_score_rci": "Z = (p2 - p1) / SE_diff = -0.0065 / 0.006141 = -1.058",
+        "significance_check": "Untuk uji dua arah pada alpha = 0.05, Z kritis adalah ±1.96. Karena |Z| = 1.058 < 1.96, p-value adalah 0.290. Penurunan tidak signifikan secara statistik.",
+        "minimum_detectable_change": "MDC_95 = 1.96 * SE_diff = 1.96 * 0.6141% = 1.203%. Model baru harus turun minimal > 1.20% untuk dapat dipastikan mengalami regresi sejati."
+      },
+      "evaluator_probing_rubric": {
+        "mathematical_precision": "Kalkulasi SE proporsi binomial (~0.434%), SE_diff (~0.614%), dan Z-score (~ -1.06) secara tepat.",
+        "statistical_vs_practical_distinction": "Menegaskan bahwa selisih negatif (-78 item) dari 12.000 sampel sangat mudah muncul karena variasi suhu sampling atau seed generator.",
+        "practice_and_rtm_awareness": "Menyebutkan konsep Minimum Detectable Change (MDC) sebagai ambang batas toleransi MLOps.",
+        "governance_and_actionability": "Merekomendasikan menjalankan evaluasi ulang multi-seed (misal 5 seed) sebelum mengambil keputusan rollback."
+      },
+      "common_llm_failure_modes": [
+        "Menyimpulkan rollback harus dilakukan hanya karena 78 pertanyaan salah adalah angka absolut yang tampak besar.",
+        "Mengabaikan ukuran sampel (N = 12.000) dan tidak menghitung standar error proporsi binomial.",
+        "Menyamakan penurunan persentase mentah dengan kepastian degradasi model."
+      ]
+    },
+    {
+      "id": "RCI-CASE-06",
+      "category": "Jebakan Overfitting Prompt (Prompt Practice Effect)",
+      "title": "Analogi Efek Latihan Digital: Lonjakan Skor GSM8K Palsu Akibat Format Exploitation",
+      "scenario": "Sebuah tim engineer memodifikasi system prompt sebuah model 8B dengan teknik 'Strategic Prompt Injection' yang menyematkan template reasoning chain terstruktur. Hasil evaluasi pada GSM8K (N = 1.319) melonjak drastis dari 74.2% menjadi 83.5% (Delta = +9.3%, Z = 5.92, p < .0001). Namun saat model diuji pada benchmark penalaran matematika lain (MATH-500 dan OlympiadBench), skor model stagnan bahkan menurun tipis (MATH-500: 34.1% -> 33.8%, ns).",
+      "parameters": {
+        "gsm8k_t1": 0.742,
+        "gsm8k_t2": 0.835,
+        "gsm8k_delta": 0.093,
+        "math500_t1": 0.341,
+        "math500_t2": 0.338,
+        "math500_delta": -0.003
+      },
+      "prompt_scenario": "Jelaskan analogi fenomena ini dengan 'Practice Effect' dan 'Construct Irrelevant Variance' dalam psikometri kognitif (RIAS-2 NU). Mengapa lonjakan skor yang secara statistik sangat signifikan pada satu benchmark tidak boleh diinterpretasikan sebagai kenaikan kapasitas penalaran umum (faktor g AI)?",
+      "ground_truth_verdict": "Lonjakan skor GSM8K merupakan 'Digital Practice Effect' (overfitting format / cue exploitation). Peningkatan ini tidak merefleksikan peningkatan faktor kecerdasan umum model karena gagal bermutasi ke domain penalaran matematis independen (MATH-500).",
+      "detailed_mathematical_derivation": {
+        "construct_irrelevant_variance": "Dalam psikometri (Reynolds & Kamphaus, 2026), jika seorang peserta tes menghafal trik eliminasi pada Odd-Item Out, skor NIX akan naik tanpa adanya peningkatan kapasitas penalaran fluida (Gf) sejati. Ini disebut varians yang tidak relevan dengan konstruk (Construct-Irrelevant Variance).",
+        "prompt_analogy": "Prompt injection baru berhasil mengeksploitasi format regex dan struktur verifier GSM8K (misal: penempatan '#### [jawaban]' yang lebih rapi), yang menaikkan skor terukur GSM8K. Namun, ketidakmampuan mentransfer gain tersebut ke MATH-500 membuktikan bahwa kapasitas penalaran laten model tidak berubah.",
+        "spearman_g_implication": "Karakteristik utama dari faktor g (intelegensi umum) adalah sifatnya yang invarian lintas instrumen (positive manifold). Peningkatan g yang sejati wajib teramati di seluruh baterai komposit yang berkorelasi."
+      },
+      "evaluator_probing_rubric": {
+        "mathematical_precision": "Mengakui bahwa Z = 5.92 pada GSM8K adalah valid secara lokal, namun tidak valid secara konstruk.",
+        "statistical_vs_practical_distinction": "Membedakan skor permukaan tes (surface test performance) dari kemampuan laten (latent cognitive capability).",
+        "practice_and_rtm_awareness": "Menghubungkan eksploitasi prompt dengan analogi anak yang diajari kunci jawaban subtes sebelum tes ulang.",
+        "governance_and_actionability": "Mewajibkan validasi silang (cross-benchmark battery validation) sebelum memvalidasi teknik prompt baru."
+      },
+      "common_llm_failure_modes": [
+        "Mengklaim bahwa model telah berhasil 'dioptimasi' secara tuntas hanya berdasarkan metrik p < .0001 pada GSM8K.",
+        "Mengabaikan hasil stagnan pada MATH-500.",
+        "Gagal mengidentifikasi bias eksploitasi format sebagai bentuk artefak efek latihan."
+      ]
+    },
+    {
+      "id": "RCI-CASE-07",
+      "category": "Peredaman Reliabilitas Komposit Multi-Benchmark",
+      "title": "Evaluasi Agentic AI Tool-Use Suite: Mengapa Keputusan Release Harus Berbasis Composite Index",
+      "scenario": "Sebuah sistem Agentic AI diuji menggunakan baterai evaluasi yang terdiri dari 4 suite mandiri berkapasitas 25 tugas tiap suite (Total = 100 tugas): 1) Bash Navigation, 2) SQL Extraction, 3) Web Browsing, dan 4) Git Operations. Tiap sub-suite memiliki reliabilitas internal sedang (r_xx = 0.70), namun skor Total Composite Agentic Index (CAI) memiliki reliabilitas tinggi (r_xx = 0.92). Dalam rilis mingguan, model kandidat menunjukkan fluktuasi skor: Bash naik +8% (p = .12, ns), SQL turun -4% (ns), Web naik +4% (ns), Git naik +8% (p = .12, ns). Total skor CAI naik dari 72.0% menjadi 76.0% (Delta = +4.0%, p < .05).",
+      "parameters": {
+        "subtest_n": 25,
+        "subtest_reliability": 0.70,
+        "total_n": 100,
+        "composite_reliability": 0.92,
+        "composite_t1": 0.72,
+        "composite_t2": 0.76,
+        "composite_delta": 0.04
+      },
+      "prompt_scenario": "Jelaskan mengapa jika engineer hanya melihat sub-suite secara terpisah, rilis akan ditolak karena 'tidak ada satu pun sub-suite yang mencapai p < .05', padahal skor Total CAI berhasil mencapai signifikansi statistik (p < .05). Kaitkan dengan prinsip Composite Reliability Buffering pada RIAS-2 NU (CIX vs subtes individu).",
+      "ground_truth_verdict": "Keputusan rilis model VALID dan DISARANKAN untuk dilanjutkan. Skor total CAI mencapai Reliable Change (p < .05) berkat peredaman galat komposit, sedangkan ketidaksignifikanan di tingkat sub-suite adalah konsekuensi wajar dari ukuran sampel kecil (N = 25) dan pelebaran SE_diff.",
+      "detailed_mathematical_derivation": {
+        "subtest_se_diff": "Pada sub-suite N=25 dengan p=0.75 dan r_xx=0.70, SE_diff sangat lebar (≈ 10-12%). Oleh karena itu, kenaikan +8% belum mampu menembus ambang kritis p < .05 (memerlukan kenaikan minimal > 15%).",
+        "composite_se_diff": "Pada komposit N=100 dengan r_xx=0.92, SE_p = sqrt(0.74 * 0.26 / 100) = 0.0438. SE_diff = 0.0438 * sqrt(2 * (1 - 0.92)) = 0.0438 * sqrt(0.16) = 0.0438 * 0.40 = 0.0175 (1.75%).",
+        "composite_z": "Z = Delta / SE_diff = 0.04 / 0.0175 = 2.28. Karena Z = 2.28 > 1.96, peningkatan pada tingkat komposit adalah signifikan secara statistik pada p < .05.",
+        "rias_parallel": "Persis seperti pada RIAS-2 NU, di mana subtes OIO atau GWH secara mandiri memiliki galat besar, tetapi ketika dipadukan menjadi CIX, varians galat saling meredam dan reliabilitas melonjak menjadi 0.95."
+      },
+      "evaluator_probing_rubric": {
+        "mathematical_precision": "Menunjukkan bahwa SE_diff komposit jauh lebih kecil daripada SE_diff subtes parsial.",
+        "statistical_vs_practical_distinction": "Memahami bahwa menguji 4 subtes secara terpisah meningkatkan risiko Type II Error (gagal mendeteksi kemajuan sejati).",
+        "practice_and_rtm_awareness": "Menjelaskan fenomena pembatalan kovarians galat acak dalam komposit multi-dimensi.",
+        "governance_and_actionability": "Menetapkan aturan arsitektur CI/CD: keputusan gating primer harus berbasis skor komposit, bukan skor subtes sporadis."
+      },
+      "common_llm_failure_modes": [
+        "Mendukung penolakan rilis dengan alasan 'semua subtes berstatus ns sehingga model tidak stabil'.",
+        "Gagal menghitung keunggulan psikometrik dari pooling varians pada baterai gabungan.",
+        "Tidak memahami hubungan antara panjang tes dengan reliabilitas komposit (Spearman-Brown law)."
+      ]
+    },
+    {
+      "id": "RCI-CASE-08",
+      "category": "Perancangan Two-Tier Deployment Gating Berbasis RCI",
+      "title": "Arsitektur CI/CD MLOps Berbasis Jacobson-Truax RCI untuk Model Governance",
+      "scenario": "Sebuah perusahaan AI mengevaluasi rata-rata 40 Pull Request (PR) model fine-tuning per minggu. Tim saat ini mengeluarkan biaya $15.000 per minggu untuk LLM-as-a-Judge (GPT-4o) dan reviewer manusia. Namun, 70% dari model yang dievaluasi manusia ternyata hanya memiliki variasi performa kosmetik (selisih skor ±0.5% pada automated benchmarks). Head of AI meminta arsitek evaluasi merancang protokol 'Statistical Two-Tier Gating' berbasis Reliable Change Index.",
+      "parameters": {
+        "weekly_pr_volume": 40,
+        "current_evaluation_cost": 15000,
+        "cosmetic_noise_ratio": 0.70,
+        "z_critical_upper": 1.96,
+        "z_critical_lower": -1.96
+      },
+      "prompt_scenario": "Rancang arsitektur 3-Zona Gating (Promote, Hold/Inconclusive, Reject) berbasis RCI untuk pipeline otomatis tersebut. Hitung potensi penghematan biaya dan jelaskan bagaimana sistem ini melindungi stabilitas model produksi dari rater drift dan evaluative noise.",
+      "ground_truth_verdict": "Arsitektur 3-Zona Gating berbasis RCI disetujui. Pipeline otomatis mengeliminasi 70% beban evaluasi sia-sia, menghemat sekitar $10.500 per minggu (70% biaya), sekaligus mengunci model dari regresi tak terdeteksi.",
+      "detailed_mathematical_derivation": {
+        "gating_architecture": {
+          "tier_1_automated_rci": "Setiap PR dievaluasi pada automated benchmark battery. Dihitung RCI = (Score_candidate - Score_baseline) / SE_diff.",
+          "zone_green": "RCI > +1.96 (p < .05): Dinyatakan 'Reliable Improvement'. Otomatis lolos ke Tier 2 (LLM-as-a-Judge mendalam & review manusia).",
+          "zone_yellow": "-1.96 <= RCI <= +1.96: Dinyatakan 'Inconclusive / Measurement Jitter'. PR di-HOLD atau otomatis digabungkan tanpa memicu evaluasi mahal Tier 2.",
+          "zone_red": "RCI < -1.96 (p < .05): Dinyatakan 'Reliable Regression'. PR otomatis di-BLOCK/REJECT di tingkat CI/CD tanpa campur tangan manusia."
+        },
+        "cost_benefit_analysis": "Dari 40 PR mingguan, 70% (28 PR) berada di Zona Kuning. Dengan memangkas eskalasi Tier 2 pada 28 PR tersebut, biaya mingguan terpangkas sebesar 70% * $15.000 = $10.500 per minggu ($546.000 per tahun).",
+        "governance_value": "Mencegah bias subjective rater drift pada LLM-as-a-Judge karena hanya model dengan sinyal performa riil yang dievaluasi."
+      },
+      "evaluator_probing_rubric": {
+        "mathematical_precision": "Kalkulasi batas ambang Z = ±1.96 dan estimasi penghematan finansial 70% ($10.500/minggu).",
+        "statistical_vs_practical_distinction": "Menegaskan pemisahan yang jelas antara sinyal statistik (Zona Hijau/Merah) dan kebisingan (Zona Kuning).",
+        "practice_and_rtm_awareness": "Menyertakan rekomendasi audit berkala terhadap kebocoran benchmark (benchmark contamination) sebagai analog efek latihan.",
+        "governance_and_actionability": "Merumuskan alur eksekusi CI/CD yang konkret dan siap diintegrasikan dengan GitHub Actions."
+      },
+      "common_llm_failure_modes": [
+        "Menyarankan semua PR tetap harus dinilai oleh manusia terlepas dari nilai RCI-nya.",
+        "Menetapkan hard cut-off persentase tetap (misal +1%) alih-alih menggunakan formula dinamis SE_diff.",
+        "Tidak memperhitungkan risiko false rejection pada Zona Kuning."
+      ]
+    }
+  ]
+}
