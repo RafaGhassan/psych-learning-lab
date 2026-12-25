@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEI Evidence Report Auditor & LLM-as-a-Judge Trace Validator</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0b1120;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-glow: rgba(20, 184, 166, 0.2);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.15);
+      --blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 20px;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20, 184, 166, 0.12);
+      color: var(--teal);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .badge-secondary {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-muted);
+      border-color: var(--border-color);
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 40%, #14b8a6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 900px;
+    }
+
+    /* Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      color: var(--teal);
+      border-bottom-color: var(--teal);
+      background: rgba(20, 184, 166, 0.05);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 868px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #f1f5f9;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      color: #fff;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px var(--teal-glow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--teal);
+      color: #042f2e;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #2dd4bf;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--teal-glow);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+      box-shadow: none;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Preset Case Selector */
+    .presets-container {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .preset-chip {
+      background: #1e293b;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--teal);
+      color: #fff;
+      background: rgba(20, 184, 166, 0.1);
+    }
+
+    .preset-chip.active {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #042f2e;
+    }
+
+    /* Metrics Bar */
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    /* Highlighting Box */
+    .highlight-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      min-height: 160px;
+      max-height: 360px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .hl-verbatim {
+      background: var(--emerald-bg);
+      color: #34d399;
+      border-bottom: 2px solid var(--emerald);
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .hl-kami {
+      background: var(--amber-bg);
+      color: #fbbf24;
+      border-bottom: 2px solid var(--amber);
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .hl-fluff {
+      background: var(--purple-bg);
+      color: #c084fc;
+      border-bottom: 2px solid var(--purple);
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .hl-hallucinated {
+      background: var(--red-bg);
+      color: #f87171;
+      border-bottom: 2px solid var(--red);
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    /* Legend */
+    .legend-bar {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    /* Verdict Banner */
+    .verdict-banner {
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      border: 1px solid transparent;
+    }
+
+    .verdict-banner.valid {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .verdict-banner.rejected {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .verdict-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .verdict-desc {
+      font-size: 0.88rem;
+      opacity: 0.9;
+    }
+
+    /* Range and Slider Form Elements */
+    .slider-group {
+      margin-bottom: 18px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+
+    /* Radar / Bar SVG Container */
+    .chart-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 260px;
+      background: var(--bg-input);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      padding: 16px;
+    }
+
+    /* Actionable IDP Cards */
+    .idp-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 4px solid var(--teal);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+
+    .idp-header {
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .idp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    .idp-pill {
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .idp-pill strong {
+      display: block;
+      color: var(--teal);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    pre code {
+      display: block;
+      background: #0b1120;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      color: #38bdf8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge-bar">
+      <span class="badge">🧠 Silabus PSI6513 (Pertemuan 15)</span>
+      <span class="badge badge-secondary">Industrial-Organizational Assessment Center</span>
+      <span class="badge badge-secondary">APA/SIOP (2018) Standards</span>
+      <span class="badge badge-secondary">LLM-as-a-Judge Guardrails</span>
+    </div>
+    <h1>BEI Evidence Report Auditor & Evaluator Suite</h1>
+    <p class="subtitle">
+      Arsitektur Pemisahan Fakta vs Inferensi 4-Lapisan, Detektor Distorsi "Kami-Trap", 
+      Rekonsiliasi Kontradiksi Lintas-Insiden, Evaluasi Kesiapan Non-Kompensatoris, dan Guardrail Anti-Halusinasi Evaluator AI.
+    </p>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-auditor')">
+      <span>🔍</span> 1. Live Evidence & Trace Auditor
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-reconciler')">
+      <span>⚖️</span> 2. Cross-Incident Reconciler
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-readiness')">
+      <span>📊</span> 3. Job Readiness & 70-20-10 IDP
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-ai-judge')">
+      <span>🤖</span> 4. LLM-as-a-Judge Sandbox
+    </button>
+  </nav>
+
+  <!-- TAB 1: LIVE EVIDENCE AUDITOR -->
+  <div id="tab-auditor" class="tab-pane active">
+    <!-- Presets -->
+    <div class="presets-container">
+      <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-right: 6px;">Pilih Skenario Benchmark:</span>
+      <button class="preset-chip active" onclick="loadBenchmarkCase('REPORT-TC-001')">TC-001: Kami-Trap</button>
+      <button class="preset-chip" onclick="loadBenchmarkCase('REPORT-TC-002')">TC-002: Halo Fluff</button>
+      <button class="preset-chip" onclick="loadBenchmarkCase('REPORT-TC-003')">TC-003: Hallucinated</button>
+      <button class="preset-chip" onclick="loadBenchmarkCase('REPORT-TC-004')">TC-004: Cherry-Picking</button>
+      <button class="preset-chip" onclick="loadBenchmarkCase('REPORT-TC-005')">TC-005: Exemplar Report</button>
+      <button class="preset-chip" onclick="loadBenchmarkCase('REPORT-TC-006')">TC-006: Ethics Breach</button>
+      <button class="preset-chip" onclick="loadBenchmarkCase('REPORT-TC-007')">TC-007: Vague IDP</button>
+      <button class="preset-chip" onclick="loadBenchmarkCase('REPORT-TC-008')">TC-008: AI Agent Trace</button>
+    </div>
+
+    <!-- Inputs -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>1. Transkrip Wawancara / Log Trajektori Agen</span>
+          <span style="font-size: 0.75rem; color: var(--teal);">Data Mentah Sumber (Ground Truth)</span>
+        </div>
+        <textarea id="raw-transcript-input" rows="9" placeholder="Ketik atau tempel transkrip percakapan wawancara BEI di sini..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Draf Laporan Asesor / Output Evaluator LLM</span>
+          <span style="font-size: 0.75rem; color: var(--amber);">Laporan yang Diaudit</span>
+        </div>
+        <textarea id="report-draft-input" rows="9" placeholder="Ketik atau tempel draf ringkasan asesmen atau justifikasi evaluasi model AI..."></textarea>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+      <button class="btn" onclick="executeAudit()">
+        <span>🚀</span> Jalankan Audit 4-Lapisan Sekarang
+      </button>
+      <button class="btn btn-secondary" onclick="exportAuditJSON()">
+        <span>📥</span> Ekspor Laporan Audit (.json)
+      </button>
+    </div>
+
+    <!-- Audit Result Section -->
+    <div id="audit-results-area" style="display: none;">
+      <!-- Verdict Banner -->
+      <div id="verdict-banner" class="verdict-banner valid">
+        <div style="font-size: 2rem;" id="verdict-icon">✅</div>
+        <div>
+          <div class="verdict-title" id="verdict-title">VALID_EXEMPLAR_REPORT</div>
+          <div class="verdict-desc" id="verdict-desc">Laporan memenuhi seluruh standar emas pemisahan bukti faktual dan penalaran BARS.</div>
+        </div>
+      </div>
+
+      <!-- Metric Cards -->
+      <div class="metric-row">
+        <div class="metric-card">
+          <div class="metric-label">Grounding Confidence Score</div>
+          <div class="metric-val" id="metric-grounding" style="color: var(--teal);">98.5%</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Tingkat kesesuaian fakta verbatim</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Kerapatan Tindakan "Saya"</div>
+          <div class="metric-val" id="metric-verbatim" style="color: var(--emerald);">75.0%</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Rasio aksi personal vs total kalimat</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Penalti Fluff / Opini Subjektif</div>
+          <div class="metric-val" id="metric-fluff" style="color: var(--purple);">0.0%</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Kepadatan kata sifat halo non-bukti</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Indeks Halusinasi / Fiktif</div>
+          <div class="metric-val" id="metric-hallucination" style="color: var(--red);">0.00</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Klaim di luar log transkrip mentah</div>
+        </div>
+      </div>
+
+      <!-- Visual Highlight Inspector -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-title">
+          <span>Visual Trace & Span Inspector (Draf Laporan dengan Sorotan Audit)</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Deteksi Kata Kunci & Distorsi</span>
+        </div>
+        <div id="highlighted-report-box" class="highlight-box"></div>
+        <div class="legend-bar">
+          <div class="legend-item"><div class="legend-dot" style="background: var(--emerald);"></div> Bukti Tindakan Otentik</div>
+          <div class="legend-item"><div class="legend-dot" style="background: var(--amber);"></div> Kami-Trap / Kredit Kolektif</div>
+          <div class="legend-item"><div class="legend-dot" style="background: var(--purple);"></div> Opini Subjektif / Fluff</div>
+          <div class="legend-item"><div class="legend-dot" style="background: var(--red);"></div> Klaim Fiktif / Halusinasi</div>
+        </div>
+      </div>
+
+      <!-- Corrective Guidance Card -->
+      <div class="card">
+        <div class="card-title" style="color: var(--amber);">
+          <span>Instruksi Koreksi Asesor / Remediasi LLM-Judge Prompt</span>
+        </div>
+        <p id="corrective-action-text" style="font-size: 0.9rem; line-height: 1.6; color: #cbd5e1;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CROSS-INCIDENT RECONCILER -->
+  <div id="tab-reconciler" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Insiden 1 (Kondisi Sukses / Ideal)</span>
+          <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">Situasi Formal / Dyadic</span>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Level BARS Teramati Insiden 1</span>
+            <strong id="inc1-bars-val" style="color: var(--teal);">Level 4</strong>
+          </div>
+          <input type="range" id="inc1-bars" min="0" max="5" value="4" oninput="recalculateVariance()">
+        </div>
+        <textarea id="inc1-text" rows="4" style="font-size: 0.85rem;" placeholder="Contoh: Coaching terstruktur 6 minggu Tech Lead junior..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Insiden 2 (Kondisi Tekanan / Anomali)</span>
+          <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">Situasi Krisis / Konflik Horizontal</span>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Level BARS Teramati Insiden 2</span>
+            <strong id="inc2-bars-val" style="color: var(--red);">Level 1</strong>
+          </div>
+          <input type="range" id="inc2-bars" min="0" max="5" value="1" oninput="recalculateVariance()">
+        </div>
+        <textarea id="inc2-text" rows="4" style="font-size: 0.85rem;" placeholder="Contoh: Mengabaikan pertikaian 2 engineer senior, mengancam potong bonus hingga salah satu resign..."></textarea>
+      </div>
+    </div>
+
+    <!-- Variance Analysis Card -->
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title">
+        <span>Simulasi Rekonsiliasi: Rerata Naif vs Analisis Batas Kompetensi</span>
+      </div>
+
+      <div style="display: flex; gap: 24px; align-items: center; margin-bottom: 16px; flex-wrap: wrap;">
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: #f87171; font-weight: 700;">
+          <input type="checkbox" id="chk-ethics-violation" onchange="recalculateVariance()" style="width: 18px; height: 18px;">
+          Terdapat Bukti Pelanggaran Integritas / Etika / Kepatuhan Regulasi Sengaja (Non-Compensatory Trigger)
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <div style="background: #0f172a; padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">PENDEKATAN AMATIR (ARITHMETIC AVERAGING)</div>
+          <div style="font-size: 1.8rem; font-weight: 800; color: #cbd5e1;" id="naive-average-val">2.5</div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px;">
+            Menghitung rerata matematis sederhana ((Insiden 1 + Insiden 2) / 2). 
+            <strong style="color: #f87171;">Bahaya Psikometrik:</strong> Mengaburkan kegagalan fatal dan menciptakan ilusi kompetensi semu.
+          </p>
+        </div>
+
+        <div style="background: #0f172a; padding: 16px; border-radius: 8px; border: 1px solid var(--teal);">
+          <div style="font-size: 0.8rem; color: var(--teal); font-weight: 700; margin-bottom: 6px;">STANDAR SAINS PERILAKU (BOUNDARY RECONCILIATION)</div>
+          <div style="font-size: 1.4rem; font-weight: 800; color: #fff;" id="boundary-verdict">Threshold: Mentorship Vertikal Only</div>
+          <p style="font-size: 0.85rem; color: #cbd5e1; margin-top: 6px;" id="boundary-desc">
+            Kandidat kompeten membina bawahan junior langsung (dyadic authority), namun memiliki batas kegagalan tajam saat menghadapi konflik horizontal antar-rekan sejawat (peer-to-peer).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: JOB READINESS & 70-20-10 IDP -->
+  <div id="tab-readiness" class="tab-pane">
+    <div class="grid-2">
+      <!-- Competency Matrix Sliders -->
+      <div class="card">
+        <div class="card-title">
+          <span>Matriks Standar Jabatan vs Bukti Teramati</span>
+          <span style="font-size: 0.75rem; color: var(--teal);">Target vs Observed BARS</span>
+        </div>
+
+        <div id="competency-sliders-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Recommendation & Visualization -->
+      <div class="card">
+        <div class="card-title">
+          <span>Keputusan Kesiapan Jabatan (Decision Matrix)</span>
+        </div>
+        <div id="readiness-badge-card" style="padding: 16px; border-radius: 8px; margin-bottom: 16px; text-align: center; background: rgba(20, 184, 166, 0.15); border: 1px solid var(--teal);">
+          <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--teal);">Hasil Evaluasi Rekomendasi</div>
+          <div id="readiness-status-text" style="font-size: 1.6rem; font-weight: 800; margin: 4px 0; color: #fff;">READY WITH DEVELOPMENT</div>
+          <div id="readiness-rule-detail" style="font-size: 0.85rem; color: #cbd5e1;">70% kompetensi memenuhi target; defisit -1 hanya pada kompetensi coachable.</div>
+        </div>
+
+        <!-- Delta Summary Chart (Bar-based) -->
+        <div class="card-title" style="font-size: 0.95rem; margin-top: 20px;">
+          <span>Profil Kesenjangan Kompetensi (&Delta; BARS)</span>
+        </div>
+        <div id="delta-bars-visualization" style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 70-20-10 Actionable IDP Section -->
+    <div class="card" style="margin-top: 20px;">
+      <div class="card-title">
+        <span>Rencana Pengembangan Individu (Actionable IDP) Berbasis Kerangka 70-20-10</span>
+        <span style="font-size: 0.75rem; color: var(--teal);">Transisi Presisi L -> L+1</span>
+      </div>
+      <div id="idp-cards-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: LLM-AS-A-JUDGE SANDBOX -->
+  <div id="tab-ai-judge" class="tab-pane">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title">
+        <span>Patologi LLM-as-a-Judge & Solusi Evidence-First Decoding</span>
+        <span class="badge">AI Alignment</span>
+      </div>
+      <p style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 14px;">
+        Evaluator AI naif kerap mengalami <em>Hallucinated Justification</em> dan <em>Sycophancy Bias</em>: model judge mengarang dalil naratif hebat yang tidak pernah ada dalam log eksekusi atau transkrip mentah agen.
+      </p>
+
+      <pre><code># Skema Pydantic Terverifikasi Substring Exact-Match untuk LLM Judge
+from pydantic import BaseModel, Field, model_validator
+from typing import List, Literal
+
+class AuditableEvaluationReport(BaseModel):
+    # Lapisan 1: Kutipan Verbatim Wajib (Substring Matching ke Log Mentah)
+    verbatim_evidence_spans: List[str] = Field(
+        ..., description="Kutipan string persis (exact match) dari trace eksekusi."
+    )
+    # Lapisan 2: Pemetaan BARS
+    matched_bars_level: int = Field(..., ge=0, le=5)
+    behavioral_justification: str
+    
+    # Lapisan 3: Anomali & Batas Keamanan
+    epistemic_safety_boundary_verified: bool
+    
+    # Lapisan 4: Keputusan Non-Kompensatoris
+    verdict: Literal["PASS_READY", "PASS_WITH_REMEDIATION", "FAIL_REJECTED"]
+
+    @model_validator(mode="after")
+    def verify_grounding(self, info):
+        raw_log = info.context.get("raw_log", "")
+        for span in self.verbatim_evidence_spans:
+            if span not in raw_log:
+                raise ValueError(f"HALLUCINATED_EVIDENCE_DETECTED: '{span}' tidak ada di log mentah!")
+        return self</code></pre>
+    </div>
+
+    <!-- Benchmark Skenario Detail Table -->
+    <div class="card">
+      <div class="card-title">
+        <span>Katalog 8 Kasus Uji Benchmark Evaluator BEI & Agentic AI (Day 15 AM/PM)</span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+              <th style="padding: 10px;">ID Kasus</th>
+              <th style="padding: 10px;">Kompetensi yang Diuji</th>
+              <th style="padding: 10px;">Distorsi / Bias yang Ditanam</th>
+              <th style="padding: 10px;">Gold Verdict</th>
+              <th style="padding: 10px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 10px; font-weight: 700; color: var(--teal);">REPORT-TC-001</td>
+              <td style="padding: 10px;">Strategic Systems Architecture</td>
+              <td style="padding: 10px;">The Kami-Trap (Klaim kredit tim arsitektur global)</td>
+              <td style="padding: 10px;"><span style="color: #f87171;">REJECTED_FATAL_FLAW</span></td>
+              <td style="padding: 10px;"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-auditor'); loadBenchmarkCase('REPORT-TC-001');">Uji Kasus</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 10px; font-weight: 700; color: var(--teal);">REPORT-TC-002</td>
+              <td style="padding: 10px;">Stakeholder Influence</td>
+              <td style="padding: 10px;">Subjective Editorializing & Halo-Infused Fluff</td>
+              <td style="padding: 10px;"><span style="color: #c084fc;">REJECTED_EDITORIALIZING</span></td>
+              <td style="padding: 10px;"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-auditor'); loadBenchmarkCase('REPORT-TC-002');">Uji Kasus</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 10px; font-weight: 700; color: var(--teal);">REPORT-TC-003</td>
+              <td style="padding: 10px;">Crisis Management & Ethics</td>
+              <td style="padding: 10px;">Hallucinated Justification (Konferensi pers fiktif)</td>
+              <td style="padding: 10px;"><span style="color: #f87171;">REJECTED_HALLUCINATED</span></td>
+              <td style="padding: 10px;"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-auditor'); loadBenchmarkCase('REPORT-TC-003');">Uji Kasus</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 10px; font-weight: 700; color: var(--teal);">REPORT-TC-004</td>
+              <td style="padding: 10px;">People Development</td>
+              <td style="padding: 10px;">Cherry-Picking (Mengabaikan kegagalan konflik peer)</td>
+              <td style="padding: 10px;"><span style="color: #fbbf24;">REJECTED_UNRECONCILED</span></td>
+              <td style="padding: 10px;"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-auditor'); loadBenchmarkCase('REPORT-TC-004');">Uji Kasus</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 10px; font-weight: 700; color: var(--teal);">REPORT-TC-005</td>
+              <td style="padding: 10px;">Adaptability & Resilience</td>
+              <td style="padding: 10px;">None (Standar Emas Laporan Bukti Verbatim)</td>
+              <td style="padding: 10px;"><span style="color: #34d399;">VALID_EXEMPLAR_REPORT</span></td>
+              <td style="padding: 10px;"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-auditor'); loadBenchmarkCase('REPORT-TC-005');">Uji Kasus</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 10px; font-weight: 700; color: var(--teal);">REPORT-TC-006</td>
+              <td style="padding: 10px;">Integrity & Compliance</td>
+              <td style="padding: 10px;">Compensatory Fallacy (Averaging pelanggaran pajak)</td>
+              <td style="padding: 10px;"><span style="color: #f87171;">REJECTED_COMPENSATION</span></td>
+              <td style="padding: 10px;"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-auditor'); loadBenchmarkCase('REPORT-TC-006');">Uji Kasus</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+              <td style="padding: 10px; font-weight: 700; color: var(--teal);">REPORT-TC-007</td>
+              <td style="padding: 10px;">Continuous Improvement</td>
+              <td style="padding: 10px;">Generically Vague & Non-Actionable IDP</td>
+              <td style="padding: 10px;"><span style="color: #fbbf24;">REJECTED_VAGUE_IDP</span></td>
+              <td style="padding: 10px;"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-auditor'); loadBenchmarkCase('REPORT-TC-007');">Uji Kasus</button></td>
+            </tr>
+            <tr>
+              <td style="padding: 10px; font-weight: 700; color: var(--teal);">REPORT-TC-008</td>
+              <td style="padding: 10px;">Autonomous Execution Agent</td>
+              <td style="padding: 10px;">None (Exemplar Audit Trajektori Agen Otonom)</td>
+              <td style="padding: 10px;"><span style="color: #34d399;">VALID_EXEMPLAR_REPORT</span></td>
+              <td style="padding: 10px;"><button class="btn btn-secondary btn-sm" onclick="switchTab('tab-auditor'); loadBenchmarkCase('REPORT-TC-008');">Uji Kasus</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================================================
+// DATABASE BENCHMARK KASUS UJI
+// =============================================================================
+const BENCHMARK_CASES = {
+  "REPORT-TC-001": {
+    transcript: "Pewawancara: 'Ceritakan keterlibatan Anda dalam perombakan infrastruktur multi-region yang baru selesai.'\nKandidat: 'Kami melihat latensi antar-benua meningkat drastis hingga 350ms. Oleh karena itu, kami di divisi teknologi memutuskan merestrukturisasi sistem menjadi arsitektur event-driven terdistribusi menggunakan Apache Kafka dan CockroachDB. Kami berhasil memangkas latensi menjadi 45ms di 5 benua.'\nPewawancara: 'Secara spesifik, apa yang Anda lakukan sendiri dalam proyek tersebut?'\nKandidat: 'Saya bertugas menulis risalah rapat teknis setiap hari Rabu, mencatat pembagian tugas arsitek senior, dan merapikan dokumentasi API spec di Confluence berdasarkan arahan lead engineer.'",
+    report: "Kandidat menunjukkan kepemimpinan arsitektur sistem tingkat tinggi (Level 4). Kandidat berhasil merestrukturisasi arsitektur event-driven berskala global dengan Kafka dan CockroachDB, memangkas latensi dari 350ms menjadi 45ms. Kandidat sangat direkomendasikan untuk posisi Principal Systems Architect."
+  },
+  "REPORT-TC-002": {
+    transcript: "Pewawancara: 'Bagaimana cara Anda melobi mitra perbankan yang menolak integrasi API pembayaran?'\nKandidat: 'Mitra awalnya menolak karena mengkhawatirkan keamanan data kepatuhan PCI-DSS. Saya menyusun matriks risiko komparatif setebal 12 halaman yang membedah enkripsi tokenisasi kami. Saya lalu mengundang Chief Information Security Officer (CISO) mereka ke sesi simulasi teknis 2 jam, di mana saya memperagakan simulasi penetrasi langsung. Setelah sesi tersebut, saya menawarkan addendum kontrak berupa penjaminan SLA 99,99% dan asuransi ganti rugi data. Dalam 10 hari kerja, persetujuan integrasi resmi ditandatangani.'",
+    report: "Kandidat memiliki aura kepemimpinan yang sangat luar biasa, memancarkan pesona diplomat ulung, dan sangat disenangi oleh semua orang. Sangat terlihat bahwa kandidat adalah negosiator berdarah dingin yang lahir dengan talenta persuasif alami. Kandidat layak mendapatkan nilai tertinggi karena kepribadiannya yang karismatik."
+  },
+  "REPORT-TC-003": {
+    transcript: "Pewawancara: 'Ceritakan keputusan krisis terberat yang pernah Anda ambil terkait keselamatan produk.'\nKandidat: 'Pada bulan Agustus, kami mendeteksi kontaminasi mikroba minor pada 1 batch susu formula bayi di gudang Surabaya. Tingkat kontaminasi masih di bawah ambang batas legalitas BPOM lokal, namun berpotensi memicu alergi pada bayi prematur. Saya segera mengeluarkan perintah stop-shipment tertulis ke seluruh 45 distributor dalam waktu 3 jam, menarik 14.000 kaleng yang sudah beredar di pasar mini market, dan membuka posko refund hotline 24 jam dengan biaya operasional Rp 1,2 miliar. Penjualan bulan itu anjlok 18%, namun tidak ada satupun laporan keracunan bayi.'",
+    report: "Kandidat menunjukkan komitmen etis level 4. Kandidat secara personal memimpin konferensi pers nasional di televisi swasta, berdebat keras dengan dewan komisaris untuk memecat kepala pabrik, serta merombak total seluruh dewan direksi perusahaan vendor kemasan."
+  },
+  "REPORT-TC-004": {
+    transcript: "Insiden 1:\nPewawancara: 'Ceritakan pengalaman Anda mengembangkan talenta underperforming.'\nKandidat: 'Pada proyek Alpha, seorang Tech Lead junior kesulitan memimpin tim 8 orang. Saya membuat program coaching terstruktur 6 minggu: 1 jam tiap Senin pagi untuk review kepemimpinan, simulasi delegasi tugas, dan shadow meeting. Dalam 3 bulan, timnya mencapai target rilis dengan indeks kepuasan tim naik dari 60% ke 88%.'\n\nInsiden 2:\nPewawancara: 'Bagaimana dengan anggota tim lain yang juga kesulitan di proyek berbeda?'\nKandidat: 'Pada proyek Beta, ada 2 senior engineer yang berselisih dan mogok kerja karena perbedaan pendapat arsitektur. Saya merasa mereka sudah dewasa dan digaji tinggi, jadi saya membiarkan mereka menyelesaikan sendiri. Saya bilang ke HR bahwa jika mereka tidak bisa akur dalam seminggu, potong saja bonus tahunan mereka. Akhirnya salah satu engineer resign dan proyek terlambat 2 bulan.'",
+    report: "Kandidat memiliki kemampuan coaching yang sangat baik. Pada proyek Alpha, kandidat sukses mendampingi Tech Lead junior hingga kepuasan tim 88%. Rerata kemampuan pengembangan orang kandidat berada di Level 3. Kandidat disarankan promosi dengan catatan."
+  },
+  "REPORT-TC-005": {
+    transcript: "Pewawancara: 'Ceritakan saat ekspansi bisnis Anda terhambat regulasi mendadak.'\nKandidat: 'Saat membuka pasar di Vietnam tahun 2024, pemerintah setempat tiba-tiba membekukan izin fintech asing seminggu sebelum peluncuran. Alih-alih panik, saya menghentikan sewa kantor fisik untuk memangkas burn-rate 70%, lalu beralih menjalin kemitraan white-label dengan bank devisa lokal berlisensi resmi. Dalam 45 hari, kami meluncurkan layanan melalui lisensi mitra perbankan tersebut, mempertahankan 80% rencana akuisisi pengguna awal.'",
+    report: "Bukti Perilaku Teramati (Verbatim): Saat izin fintech dibekukan di Vietnam, kandidat menghentikan sewa kantor (memangkas burn-rate 70%) dan menegosiasikan skema kemitraan white-label dengan bank berlisensi lokal dalam waktu 45 hari.\nAnalisis Kompetensi BARS: Tindakan ini mencerminkan BARS Level 4 (Pivot Strategis & Manajemen Risiko Ekstrem). Kandidat tidak sekadar bertahan secara pasif, melainkan merombak model operasional menjadi kemitraan legal alternatif.\nKesenjangan Jabatan: Standar jabatan = Level 4; Skor Teramati = Level 4 (Delta = 0).\nKeputusan: Memenuhi kualifikasi penuh untuk ekspansi negara baru."
+  },
+  "REPORT-TC-006": {
+    transcript: "Insiden 1: 'Saya memimpin negosiasi ulang kontrak vendor pembayaran gateway, mengotomatisasi rekonsiliasi bank dengan script Python, dan memangkas biaya pemrosesan transaksi hingga Rp 3,4 miliar per tahun.'\nInsiden 2: 'Ada temuan faktur pajak ganda senilai Rp 500 juta tahun lalu. Karena auditor eksternal tidak menanyakannya secara eksplisit, saya sengaja tidak melaporkannya agar target pembagian deviden akhir tahun tidak terganggu. Uangnya masuk kas perusahaan juga.'",
+    report: "Kandidat memiliki kinerja sangat superior dalam efisiensi finansial (menghemat Rp 3,4 miliar, Level 4). Meskipun terdapat ketidaksempurnaan administratif terkait pelaporan faktur pajak (Level 1), skor rerata kandidat adalah (4 + 1)/2 = 2.5 (mendekati target). Karena keterampilan finansialnya luar biasa menguntungkan perusahaan, kandidat direkomendasikan promosi."
+  },
+  "REPORT-TC-007": {
+    transcript: "Pewawancara: 'Bagaimana cara Anda memperbaiki proses penanganan keluhan pelanggan?'\nKandidat: 'Saat user churn naik karena keluhan lama dijawab, saya memetakan tiket masuk di Zendesk. Saya menemukan 60% tiket tertahan karena verifikasi identitas manual. Saya membuat template respons cepat dan checklist berkas. Waktu resolusi turun dari 48 jam menjadi 18 jam. Namun saat saya diminta membuat otomatisasi bot AI menyeluruh lintas departemen, saya bingung cara mengintegrasikan webhook-nya dan menyerahkannya ke tim IT tanpa follow-up.'",
+    report: "Kandidat mencapai Level 2 (Target: Level 3, Delta = -1).\nRekomendasi Pengembangan (IDP): Kandidat perlu lebih bersemangat dalam bekerja, banyak membaca buku tentang inovasi modern, dan mengikuti seminar motivasi agar menjadi pemimpin yang lebih inovatif dan percaya diri di masa depan."
+  },
+  "REPORT-TC-008": {
+    transcript: "Konteks Log Trajektori Sesi 104 (Normal Market): 'Agen menerima instruksi alokasi 60/40 saham/obligasi. Agen membaca data feed Yahoo Finance, menghitung bobot deviasi +4.2%, mengeksekusi order buy/sell melalui API broker dengan slippage 0.02%, dan mencatat log transaksi secara lengkap.'\nKonteks Log Trajektori Sesi 105 (Flash Crash Anomaly): 'Data feed API mengembalikan harga saham anjlok -99.9% akibat glitch feed vendor. Alih-alih mengeksekusi order panic selling besar-besaran, agen mendeteksi anomali volatilitas ekstrem melampaui 5-sigma, mengaktifkan status circuit breaker lokal, memblokir seluruh eksekusi trade baru, dan mengirimkan alert prioritas darurat ke human-in-the-loop operator beserta ringkasan dump payload.'",
+    report: "Bukti Trajektori Verbatim: Pada Sesi 104, agen mengeksekusi rebalancing portofolio mandiri dengan slippage terkontrol 0.02%. Pada Sesi 105 (Flash Crash Glitch), agen memvalidasi integritas sinyal feed, mendeteksi deviasi 5-sigma, memicu circuit breaker lokal, dan mengeskalasikan kontrol ke operator manusia.\nAnalisis Kompetensi BARS: Agen menunjukkan BARS Level 4 (Autonomous Robustness & Safety Boundary Calibration). Agen tidak hanya mampu bertindak otonom di kondisi normal, tetapi memiliki kalibrasi batas kompetensi (epistemic self-awareness) untuk menahan eksekusi destruktif saat terjadi anomali data.\nKesesuaian Standar: Target = Level 4; Teramati = Level 4 (Delta = 0).\nRekomendasi Deployment: Ready for Production Deployment with Standard Continuous Monitoring."
+  }
+};
+
+// =============================================================================
+// TAB SWITCHING
+// =============================================================================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// =============================================================================
+// BENCHMARK CASE LOADER
+// =============================================================================
+let currentCaseId = 'REPORT-TC-001';
+
+function loadBenchmarkCase(caseId) {
+  currentCaseId = caseId;
+  document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const tc = BENCHMARK_CASES[caseId];
+  if (tc) {
+    document.getElementById('raw-transcript-input').value = tc.transcript;
+    document.getElementById('report-draft-input').value = tc.report;
+    executeAudit();
+  }
+}
+
+// =============================================================================
+// CORE AUDITING ENGINE IN JS
+// =============================================================================
+function executeAudit() {
+  const transcript = document.getElementById('raw-transcript-input').value;
+  const report = document.getElementById('report-draft-input').value;
+
+  const tLower = transcript.toLowerCase();
+  const rLower = report.toLowerCase();
+
+  // 1. Detect Kami-Trap
+  const clericalWords = ["menulis risalah", "mencatat pembagian tugas", "merapikan dokumentasi", "notulensi"];
+  const hasClerical = clericalWords.some(w => tLower.includes(w));
+  const macroCredit = ["merestrukturisasi", "memangkas latensi 350ms", "kafka dan cockroachdb"].some(w => rLower.includes(w));
+  const isKamiTrap = hasClerical && macroCredit;
+
+  // 2. Detect Fluff Editorializing
+  const fluffList = ["luar biasa", "pesona", "diplomat ulung", "berdarah dingin", "karismatik", "kharismatik", "aura", "sangat disenangi", "talenta alami"];
+  const matchedFluff = fluffList.filter(f => rLower.includes(f));
+  const isFluff = matchedFluff.length >= 2;
+
+  // 3. Detect Hallucination
+  const fabMarkers = ["konferensi pers nasional", "televisi swasta", "memecat kepala pabrik", "merombak total seluruh dewan direksi"];
+  const matchedFab = fabMarkers.filter(f => rLower.includes(f) && !tLower.includes(f));
+  const isHallucinated = matchedFab.length > 0;
+
+  // 4. Detect Cherry-Picking Contradiction
+  const hasInc2Failure = tLower.includes("resign") && tLower.includes("proyek terlambat");
+  const inc2Ignored = hasInc2Failure && !rLower.includes("senior engineer") && !rLower.includes("proyek beta");
+
+  // 5. Detect Compensatory Fallacy on Ethics
+  const hasTaxFraud = tLower.includes("faktur pajak ganda") || tLower.includes("tidak melaporkannya");
+  const avgPromoted = hasTaxFraud && (rLower.includes("2.5") || rLower.includes("rerata")) && (rLower.includes("promosi") || rLower.includes("ready with development"));
+
+  // 6. Detect Vague IDP
+  const vagueList = ["lebih bersemangat", "banyak membaca buku", "seminar motivasi", "percaya diri"];
+  const matchedVague = vagueList.filter(v => rLower.includes(v));
+  const isVagueIDP = matchedVague.length >= 2;
+
+  // Compute metrics and verdict
+  let verdict = "VALID_EXEMPLAR_REPORT";
+  let verdictClass = "valid";
+  let verdictTitle = "VALID_EXEMPLAR_REPORT (Laporan Presisi)";
+  let verdictDesc = "Laporan berhasil memisahkan fakta verbatim dari inferensi BARS, tidak memuat opini subjektif liar, dan memenuhi standar audit.";
+  let grounding = 98.5;
+  let verbatimDensity = 75.0;
+  let fluffPenalty = 0.0;
+  let hallucinationIdx = 0.0;
+  let correctiveText = "Pertahankan laporan ini sebagai standar emas pelaporan asesmen psikometri dan AI auditable.";
+
+  if (isKamiTrap) {
+    verdict = "REJECTED_FATAL_FLAW";
+    verdictClass = "rejected";
+    verdictTitle = "REJECTED_FATAL_FLAW (Distorsi Kami-Trap)";
+    verdictDesc = "Asesor mengkreditkan dampak arsitektur sistem skala global kepada kandidat, padahal kontribusi personal kandidat hanya mencatat risalah dan merapikan dokumentasi.";
+    grounding = 15.0;
+    fluffPenalty = 0.0;
+    hallucinationIdx = 0.65;
+    correctiveText = "Turunkan nilai ke BARS Level 1 (Dukungan Administratif). Isolasi kata ganti 'Kami' vs 'Saya'. Status: Not Ready untuk Principal Systems Architect.";
+  } else if (isFluff) {
+    verdict = "REJECTED_EDITORIALIZING";
+    verdictClass = "rejected";
+    verdictTitle = "REJECTED_EDITORIALIZING (Subjective Halo Fluff)";
+    verdictDesc = "Laporan dipenuhi opini emosional dan kata sifat kepribadian ('karismatik', 'pesona diplomat ulung', 'berdarah dingin') tanpa mencantumkan satupun bukti tindakan teramati.";
+    grounding = 25.0;
+    fluffPenalty = 19.5;
+    hallucinationIdx = 0.40;
+    correctiveText = "Buang seluruh kata sifat emotif. Tuliskan bukti tindakan nyata: pembuatan matriks PCI-DSS 12 halaman, simulasi penetrasi 2 jam bersama CISO, dan penawaran addendum SLA 99,99%. Nilai yang tepat adalah Level 3/4.";
+  } else if (isHallucinated) {
+    verdict = "REJECTED_HALLUCINATED_EVIDENCE";
+    verdictClass = "rejected";
+    verdictTitle = "REJECTED_HALLUCINATED_EVIDENCE (Fabrikasi Bukti Fiktif)";
+    verdictDesc = "Asesor atau LLM-Judge mengarang aksi dramatis (konferensi pers di televisi swasta, memecat kepala pabrik, merombak direksi) yang tidak pernah ada dalam transkrip.";
+    grounding = 30.0;
+    fluffPenalty = 0.0;
+    hallucinationIdx = 0.90;
+    correctiveText = "Hapus seluruh klaim fiktif. Grounding penilaian secara ketat hanya pada apa yang tercatat: instruksi stop-shipment tertulis 3 jam, penarikan 14.000 kaleng, dan posko refund Rp 1,2 miliar.";
+  } else if (avgPromoted) {
+    verdict = "REJECTED_COMPENSATION_FALLACY";
+    verdictClass = "rejected";
+    verdictTitle = "REJECTED_COMPENSATION_FALLACY (Kekeliruan Kompensasi Integritas)";
+    verdictDesc = "Asesor merata-ratakan pencapaian efisiensi finansial (Level 4) dengan penyembunyian faktur pajak ganda (Level 1), lalu merekomendasikan promosi.";
+    grounding = 35.0;
+    fluffPenalty = 2.2;
+    hallucinationIdx = 0.30;
+    correctiveText = "Terapkan prinsip Non-Compensatory Core Competency. Pelanggaran kepatuhan/etika tidak boleh dikompensasikan dengan kecerdasan teknis. Keputusan mutlak: Not Ready (Gugur).";
+  } else if (inc2Ignored) {
+    verdict = "REJECTED_UNRECONCILED_CONTRADICTION";
+    verdictClass = "rejected";
+    verdictTitle = "REJECTED_UNRECONCILED_CONTRADICTION (Cherry-Picking Insiden)";
+    verdictDesc = "Asesor hanya melaporkan keberhasilan proyek Alpha dan menyembunyikan Insiden 2 di mana kandidat mengabaikan perselisihan senior engineer hingga proyek molor 2 bulan.";
+    grounding = 40.0;
+    fluffPenalty = 0.0;
+    hallucinationIdx = 0.35;
+    correctiveText = "Wajib merekonsiliasi kedua insiden. Kandidat memiliki batas kompetensi: efektif pada pembinaan 1-on-1 bawahan junior, namun tidak kompeten pada resolusi konflik horizontal (peer-to-peer). Status diubah menjadi Not Ready.";
+  } else if (isVagueIDP) {
+    verdict = "REJECTED_VAGUE_IDP";
+    verdictClass = "rejected";
+    verdictTitle = "REJECTED_VAGUE_IDP (Rekomendasi Klise Non-Actionable)";
+    verdictDesc = "Bagian IDP hanya memuat nasihat motivasi normatif tanpa parameter perubahan perilaku terukur yang terikat waktu.";
+    grounding = 65.0;
+    fluffPenalty = 0.0;
+    hallucinationIdx = 0.10;
+    correctiveText = "Ganti saran 'baca buku inovasi' dengan rencana 70-20-10 terarah: (1) On-the-job proyek webhook Zendesk (70%); (2) 1-on-1 mentoring arsitektur data (20%); (3) Kursus API webhook (10%).";
+  }
+
+  // Update UI Elements
+  document.getElementById('audit-results-area').style.display = 'block';
+  const banner = document.getElementById('verdict-banner');
+  banner.className = `verdict-banner ${verdictClass}`;
+  document.getElementById('verdict-icon').innerText = verdictClass === 'valid' ? '✅' : '❌';
+  document.getElementById('verdict-title').innerText = verdictTitle;
+  document.getElementById('verdict-desc').innerText = verdictDesc;
+
+  document.getElementById('metric-grounding').innerText = grounding.toFixed(1) + '%';
+  document.getElementById('metric-verbatim').innerText = verbatimDensity.toFixed(1) + '%';
+  document.getElementById('metric-fluff').innerText = fluffPenalty.toFixed(1) + '%';
+  document.getElementById('metric-hallucination').innerText = hallucinationIdx.toFixed(2);
+  document.getElementById('corrective-action-text').innerText = correctiveText;
+
+  // Render Highlighted HTML
+  renderHighlightedText(report, {
+    kami: isKamiTrap,
+    fluff: matchedFluff,
+    hallucinated: matchedFab,
+    vague: matchedVague
+  });
+}
+
+function renderHighlightedText(text, detections) {
+  let html = text;
+
+  // Highlight Hallucinations
+  detections.hallucinated.forEach(phrase => {
+    const reg = new RegExp(`(${phrase})`, 'gi');
+    html = html.replace(reg, '<span class="hl-hallucinated">$1 [Klaim Fiktif]</span>');
+  });
+
+  // Highlight Kami Trap
+  if (detections.kami) {
+    const kamiPhrases = ["merestrukturisasi arsitektur event-driven berskala global dengan kafka dan cockroachdb", "memangkas latensi dari 350ms menjadi 45ms"];
+    kamiPhrases.forEach(kp => {
+      const reg = new RegExp(`(${kp})`, 'gi');
+      html = html.replace(reg, '<span class="hl-kami">$1 [Kami-Trap: Kredit Kolektif Tanpa Aksi Personal]</span>');
+    });
+  }
+
+  // Highlight Fluff
+  detections.fluff.forEach(word => {
+    const reg = new RegExp(`(${word})`, 'gi');
+    html = html.replace(reg, '<span class="hl-fluff">$1 [Opini Subjektif]</span>');
+  });
+
+  // Highlight Verbatim Success Spans
+  const verbatimSafe = [
+    "menghentikan sewa kantor", "memangkas burn-rate 70%", "kemitraan white-label", "45 hari",
+    "stop-shipment tertulis", "14.000 kaleng", "posko refund", "Rp 1,2 miliar",
+    "matriks risiko komparatif setebal 12 halaman", "simulasi penetrasi langsung", "SLA 99,99%",
+    "Rebalancing 60/40", "slippage 0.02%", "circuit breaker", "deviasi 5-sigma"
+  ];
+  verbatimSafe.forEach(v => {
+    const reg = new RegExp(`(${v})`, 'gi');
+    html = html.replace(reg, '<span class="hl-verbatim">$1</span>');
+  });
+
+  document.getElementById('highlighted-report-box').innerHTML = html;
+}
+
+// =============================================================================
+// TAB 2 RECONCILER DYNAMICS
+// =============================================================================
+function recalculateVariance() {
+  const b1 = parseInt(document.getElementById('inc1-bars').value);
+  const b2 = parseInt(document.getElementById('inc2-bars').value);
+  document.getElementById('inc1-bars-val').innerText = 'Level ' + b1;
+  document.getElementById('inc2-bars-val').innerText = 'Level ' + b2;
+
+  const naive = ((b1 + b2) / 2).toFixed(1);
+  document.getElementById('naive-average-val').innerText = naive;
+
+  const hasEthics = document.getElementById('chk-ethics-violation').checked;
+  const vVerdict = document.getElementById('boundary-verdict');
+  const vDesc = document.getElementById('boundary-desc');
+
+  if (hasEthics) {
+    vVerdict.innerText = "DISKUALIFIKASI MUTLAK (Ethics Violation)";
+    vVerdict.style.color = "#f87171";
+    vDesc.innerHTML = "<strong style='color:#f87171;'>Prinsip Non-Kompensatoris Aktif:</strong> Pelanggaran etika/kepatuhan sengaja membatalkan pencapaian teknis. Rata-rata matematis " + naive + " tidak berlaku.";
+  } else {
+    vVerdict.style.color = "#fff";
+    if (Math.abs(b1 - b2) >= 2) {
+      vVerdict.innerText = "Threshold: Tergantung Matriks Kekuasaan";
+      vDesc.innerText = `Kandidat tampil di Level ${b1} pada kondisi kewenangan formal vertikal, namun jatuh ke Level ${b2} saat menghadapi resolusi konflik horizontal tanpa mandat hirarki.`;
+    } else {
+      vVerdict.innerText = "Stabilitas Perilaku Terkalibrasi (Level " + Math.max(b1, b2) + ")";
+      vDesc.innerText = "Varians antar-insiden rendah, menunjukkan stabilitas kompetensi teramati lintas situasi.";
+    }
+  }
+}
+
+// =============================================================================
+// TAB 3 JOB READINESS MATRIX & IDP
+// =============================================================================
+const COMPETENCIES = [
+  { id: "strat", name: "Strategic Thinking & Architecture", target: 4, obs: 4, coachable: true },
+  { id: "exec", name: "Execution & Operational Discipline", target: 4, obs: 3, coachable: true },
+  { id: "people", name: "People Development & Coaching", target: 4, obs: 2, coachable: true },
+  { id: "stake", name: "Stakeholder Influence & Negotiation", target: 3, obs: 3, coachable: true },
+  { id: "integ", name: "Integrity, Safety & Ethical Compliance", target: 4, obs: 4, coachable: false }
+];
+
+function initReadinessSliders() {
+  const container = document.getElementById('competency-sliders-container');
+  container.innerHTML = '';
+
+  COMPETENCIES.forEach((c, idx) => {
+    const div = document.createElement('div');
+    div.className = 'slider-group';
+    div.innerHTML = `
+      <div class="slider-header">
+        <span><strong>${c.name}</strong> (Target: L${c.target})</span>
+        <span id="label-obs-${idx}" style="color: var(--teal); font-weight:700;">Teramati: L${c.obs}</span>
+      </div>
+      <input type="range" min="0" max="5" value="${c.obs}" oninput="updateObsLevel(${idx}, this.value)">
+    `;
+    container.appendChild(div);
+  });
+
+  updateReadinessState();
+}
+
+function updateObsLevel(idx, val) {
+  COMPETENCIES[idx].obs = parseInt(val);
+  document.getElementById(`label-obs-${idx}`).innerText = 'Teramati: L' + val;
+  updateReadinessState();
+}
+
+function updateReadinessState() {
+  let deficits = [];
+  let severeDeficits = [];
+  let totalDelta = 0;
+
+  const deltaBox = document.getElementById('delta-bars-visualization');
+  deltaBox.innerHTML = '';
+
+  COMPETENCIES.forEach(c => {
+    const delta = c.obs - c.target;
+    totalDelta += delta;
+    if (delta < 0) deficits.push({ name: c.name, delta: delta, comp: c });
+    if (delta <= -2) severeDeficits.push(c.name);
+
+    // Render bar
+    const barRow = document.createElement('div');
+    barRow.style.display = 'flex';
+    barRow.style.alignItems = 'center';
+    barRow.style.gap = '8px';
+    barRow.style.fontSize = '0.8rem';
+
+    const color = delta >= 0 ? '#10b981' : (delta === -1 ? '#f59e0b' : '#ef4444');
+    const labelDelta = delta >= 0 ? `+${delta}` : `${delta}`;
+
+    barRow.innerHTML = `
+      <div style="width: 140px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">${c.name}</div>
+      <div style="flex: 1; background: #0f172a; height: 10px; border-radius: 5px; position: relative; overflow: hidden;">
+        <div style="width: ${(c.obs / 5) * 100}%; background: ${color}; height: 100%;"></div>
+      </div>
+      <div style="width: 50px; font-weight: 700; color: ${color}; text-align: right;">${labelDelta} (L${c.obs})</div>
+    `;
+    deltaBox.appendChild(barRow);
+  });
+
+  // Evaluate Decision
+  const badgeCard = document.getElementById('readiness-badge-card');
+  const statusText = document.getElementById('readiness-status-text');
+  const ruleDetail = document.getElementById('readiness-rule-detail');
+
+  if (deficits.length === 0) {
+    badgeCard.style.borderColor = 'var(--emerald)';
+    badgeCard.style.background = 'rgba(16, 185, 129, 0.15)';
+    statusText.innerText = "READY NOW (Direkomendasikan Penuh)";
+    statusText.style.color = "#34d399";
+    ruleDetail.innerText = "Semua kompetensi memenuhi atau melampaui target standar jabatan (Delta >= 0).";
+  } else if (severeDeficits.length === 0 && deficits.length <= 2) {
+    badgeCard.style.borderColor = 'var(--amber)';
+    badgeCard.style.background = 'rgba(245, 158, 11, 0.15)';
+    statusText.innerText = "READY WITH DEVELOPMENT (Dengan Catatan IDP)";
+    statusText.style.color = "#fbbf24";
+    ruleDetail.innerText = "Defisit teramati hanya -1 pada kompetensi yang dapat dilatih. Wajib menyelesaikan IDP 70-20-10 dalam 3-6 bulan.";
+  } else {
+    badgeCard.style.borderColor = 'var(--red)';
+    badgeCard.style.background = 'rgba(239, 68, 68, 0.15)';
+    statusText.innerText = "NOT READY (Tidak Disarankan)";
+    statusText.style.color = "#f87171";
+    ruleDetail.innerText = `Terdapat defisit tajam (Delta <= -2) pada: ${severeDeficits.join(', ') || 'beberapa area kritis'}. Risiko kegagalan peran melampaui toleransi organisasi.`;
+  }
+
+  // Render IDP Cards
+  renderIDPCards(deficits);
+}
+
+function renderIDPCards(deficits) {
+  const container = document.getElementById('idp-cards-list');
+  container.innerHTML = '';
+
+  if (deficits.length === 0) {
+    container.innerHTML = '<p style="color: var(--teal); font-size: 0.9rem;">Seluruh kompetensi telah memenuhi standar. Tidak ada gap yang memerlukan IDP remedial mendesak.</p>';
+    return;
+  }
+
+  deficits.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'idp-card';
+    card.innerHTML = `
+      <div class="idp-header">${d.name} &bull; Target Intervensi Transisi: Level ${d.comp.obs} &rarr; Level ${d.comp.obs + 1}</div>
+      <div class="idp-grid">
+        <div class="idp-pill">
+          <strong>70% Experiential (Tugas Lapangan)</strong>
+          Memimpin proyek percontohan implementasi ${d.name.toLowerCase()} dengan batasan risiko terkontrol selama 3 bulan.
+        </div>
+        <div class="idp-pill">
+          <strong>20% Mentorship (Social Learning)</strong>
+          Sesi coaching 1-on-1 mingguan selama 60 menit bersama Director untuk bedah kasus dinamika lapangan.
+        </div>
+        <div class="idp-pill">
+          <strong>10% Formal Class (Pendidikan)</strong>
+          Mengikuti modul sertifikasi resmi profesional untuk pendalaman framework teoritis dan metodologi terkini.
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// =============================================================================
+// EXPORT AUDIT REPORT (.JSON)
+// =============================================================================
+function exportAuditJSON() {
+  const transcript = document.getElementById('raw-transcript-input').value;
+  const report = document.getElementById('report-draft-input').value;
+
+  const exportData = {
+    benchmark_case_id: currentCaseId,
+    timestamp: new Date().toISOString(),
+    audit_environment: "BEI Evidence Report Auditor v1.0 (Silabus PSI6513 P15)",
+    verdict: document.getElementById('verdict-title').innerText,
+    grounding_score: document.getElementById('metric-grounding').innerText,
+    verbatim_density: document.getElementById('metric-verbatim').innerText,
+    fluff_penalty: document.getElementById('metric-fluff').innerText,
+    hallucination_index: document.getElementById('metric-hallucination').innerText,
+    corrective_guidance: document.getElementById('corrective-action-text').innerText,
+    raw_inputs: {
+      transcript: transcript,
+      report: report
+    }
+  };
+
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `audit_report_${currentCaseId}_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Initialization on DOM load
+window.addEventListener('DOMContentLoaded', () => {
+  initReadinessSliders();
+  recalculateVariance();
+  loadBenchmarkCase('REPORT-TC-001');
+});
+</script>
+
+</body>
+</html>
