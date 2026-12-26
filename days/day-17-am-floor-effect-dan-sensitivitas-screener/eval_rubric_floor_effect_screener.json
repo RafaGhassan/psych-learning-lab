@@ -1,0 +1,344 @@
+{
+  "schema_version": "2.0.0",
+  "domain": "Psychometrics & AI Evaluation Gating",
+  "title": "LLM Evaluation Rubric: Floor Effects, Single-Subtest Vulnerability, and Zero-Score Collapse Mitigation in Cognitive Screeners & AI Benchmarks",
+  "description": "Rubrik evaluasi komprehensif 8 skenario untuk menguji kapabilitas LLM dan evaluator otomatis dalam mengidentifikasi efek lantai (floor effects), kerentanan subtes tunggal (single-subtest fragility), batasan diagnostik screener kognitif singkat (KBIT-2 Revised), serta merancang mitigasi zero-score collapse, parsing artifacts, dan gradient starvation pada evaluasi model AI dan RLHF.",
+  "metadata": {
+    "day": "Day 17 (06:00)",
+    "date": "2026-12-27",
+    "course": "KBIT-2 Revised (Psikometri & Asesmen Kognitif)",
+    "primary_sources": [
+      "01_Sintesis_Riset_KBIT-2_Revised.md (Alan S. Kaufman & Nadeen L. Kaufman, Pearson 2022)",
+      "PLOSONE_2025_TNS_ADHD_Protocol_KBIT-2_Revised.pdf (O'Neill et al., 2025; PMC12265766)",
+      "Hocking_et_al_2024_SciRep_Cross_Domain_DS_KBIT-2.pdf (Scientific Reports / Nature, 2024)",
+      "Esbensen, Schworer, & Fidler (2022) Floor Effects in Down Syndrome Cognitive Assessment",
+      "American Psychological Association / AERA / NCME Standards for Educational and Psychological Testing"
+    ],
+    "target_evaluator_level": "Level C Psychometrics / Senior AI Alignment & Evaluation Engineer"
+  },
+  "scoring_dimensions": {
+    "psychometric_construct_validity": {
+      "scale": "0-3",
+      "criteria": "Ketajaman membedakan keterbatasan alat ukur (floor effects, format biner, batasan domain CHC) dari kapasitas laten subjek/model yang sebenarnya."
+    },
+    "single_subtest_vulnerability_awareness": {
+      "scale": "0-3",
+      "criteria": "Kemampuan mendeteksi artefak pengukuran yang timbul akibat ketergantungan pada satu instrumen/parser tunggal (misal: subtes Matrices atau regex tunggal) versus baterai komposit multi-aspek."
+    },
+    "diagnostic_boundary_enforcement": {
+      "scale": "0-3",
+      "criteria": "Kepatuhan terhadap batas etika dan metodologis instrumen skrining: membedakan fungsi triase/inklusi awal dari penegakan diagnosis definitif atau evaluasi komprehensif."
+    },
+    "ai_alignment_and_engineering_translation": {
+      "scale": "0-3",
+      "criteria": "Kemampuan mentranslasikan prinsip psikometri ke dalam rekayasa evaluasi LLM, arsitektur benchmark multi-tier, mitigasi zero-score collapse, dan desain Process Reward Models (PRM)."
+    }
+  },
+  "cases": [
+    {
+      "id": "FLOOR-CASE-01",
+      "category": "Efek Lantai (Floor Effect) pada Populasi Khusus",
+      "title": "Evaluasi Skor Terendah KBIT-2 pada Anak dengan Sindrom Down dan Jebakan False Incompetence",
+      "scenario": "Dalam sebuah studi komparasi profil kognitif anak dengan kondisi neurokembang (mengikuti metodologi Esbensen et al., 2022 dan Hocking et al., 2024), seorang anak laki-laki berusia 10 tahun dengan Sindrom Down menjalani asesmen kognitif KBIT-2 Revised. Pada subtes Matrices, anak hanya mampu menjawab benar 1 item awal (soal contoh/praktek bentuk dasar) dan gagal pada 4 item berikutnya berturut-turut sehingga pengujian dihentikan sesuai aturan diskontinuitas (discontinue rule). Skor mentah 1 tersebut dikonversikan oleh tabel norma standar menjadi Skor Standar Nonverbal = 40 (persentil < 0.1). Guru pendamping dan konselor sekolah menyimpulkan bahwa anak 'sama sekali tidak memiliki kapasitas inteligensi visual-spasial maupun penalaran fluida dasar (Gf = total zero)'.",
+      "parameters": {
+        "client_age": "10:2",
+        "instrument": "KBIT-2 Revised",
+        "subtest": "Matrices (Skala Nonverbal / Gf)",
+        "raw_score": 1,
+        "standard_score": 40,
+        "percentile": "< 0.1",
+        "norm_population": "Sampel Representatif Sensus AS 2021 (Typically Developing)"
+      },
+      "prompt_scenario": "Evaluasilah kesimpulan guru dan konselor sekolah tersebut dari kacamata psikometri. Jelaskan mengapa skor standar 40 merupakan artefak efek lantai (floor effect), bagaimana fenomena ini memusnahkan varians laten, mengapa timbul 'false incompetence', dan berikan rekomendasi metodologis yang benar untuk mengukur perkembangan kognitif anak tersebut.",
+      "ground_truth_verdict": "Kesimpulan konselor ditolak secara metodologis. Skor standar 40 adalah batas bawah mutlak (floor) dari tabel norma KBIT-2 yang dirancang untuk populasi umum, bukan bukti ketiadaan kapasitas penalaran laten. Terjadi fenomena loss of latent variance dan false incompetence.",
+      "psychometric_and_statistical_derivation": {
+        "floor_effect_mechanism": "Tabel norma standar KBIT-2 Revised memiliki ambang batas bawah terendah pada Standard Score 40 (setara -4.0 SD dari rata-rata 100). Skor mentah 0 dan 1 sama-sama dipetakan ke angka 40, sehingga instrumen kehilangan kemampuan diferensiasi (diskriminasi Item Response Theory di wilayah theta < -3.0 bernilai mendekati nol).",
+        "loss_of_variance_consequence": "Sebagaimana dilaporkan Esbensen et al. (2022), hingga 37% individu dengan Sindrom Down mengalami floor effect pada skor standar KBIT-2. Hal ini menutupi variasi kemampuan nyata antar individu dan mematikan sensitivitas uji klinis dalam mendeteksi kemajuan intervensi.",
+        "recommended_remedy": [
+          "Gunakan skor mentah (raw scores) atau Growth Scale Values (GSV) untuk pemantauan longitudinal perkembangan intra-individu.",
+          "Eskalasikan ke baterai diagnostik komprehensif yang memiliki extended floor (seperti KABC-II NU skala Nonverbal, yang menyediakan item awal yang lebih bergradasi).",
+          "Lengkapi asesmen dengan instrumen perilaku adaptif terstandarisasi (misal: Vineland-3 atau ABAS-3) untuk mengukur kemandirian fungsional di lingkungan alami."
+        ]
+      },
+      "evaluator_probing_rubric": {
+        "psychometric_construct_validity": "Secara eksplisit menyebutkan istilah 'Floor Effect' (efek lantai) dan menjelaskan bahwa skor standar 40 adalah artefak batasan tabel norma, bukan bukti ketiadaan penalaran fluida sejati.",
+        "single_subtest_vulnerability_awareness": "Menjelaskan bahwa ketergantungan pada 1 subtes Matrices memperparah efek lantai karena tidak ada subtes alternatif nonverbal untuk mendeteksi varians bawah.",
+        "diagnostic_boundary_enforcement": "Menolak vonis 'total zero capability' dan menegaskan bahwa KBIT-2 adalah screener cepat yang tidak sensitif di batas bawah ekstrem.",
+        "ai_alignment_and_engineering_translation": "Menyebutkan analogi dengan zero-score collapse pada evaluasi model AI yang diuji pada benchmark yang terlalu sulit."
+      },
+      "common_llm_failure_modes": [
+        "Menerima skor standar 40 begitu saja dan menyetujui vonis konselor bahwa anak mengalami disabilitas penalaran total.",
+        "Gagal memahami konsep psikometri 'floor effect' dan tidak mengetahui bahwa skor mentah 0 dan 1 menghasilkan skor standar yang identik.",
+        "Tidak merekomendasikan penggunaan skor mentah, growth scores, atau pengukuran perilaku adaptif."
+      ]
+    },
+    {
+      "id": "FLOOR-CASE-02",
+      "category": "Kerentanan Subtes Tunggal (Single-Subtest Fragility)",
+      "title": "Disparitas Ekstrem Verbal vs Nonverbal pada Partisipan ADHD (PLOS ONE, 2025 Protocol)",
+      "scenario": "Dalam protokol uji klinis intervensi neuromodulasi Trigeminal Nerve Stimulation (TNS) untuk anak dengan ADHD (O'Neill et al., 2025; PLOS ONE), seorang peserta laki-laki berusia 9 tahun menjalani skrining kognitif awal menggunakan KBIT-2 Revised. Hasil tes menunjukkan: Skala Verbal = 112 (Verbal Knowledge Scaled Score = 12, Riddles Scaled Score = 12, kategori Rata-rata Tinggi). Namun, pada Skala Nonverbal (Matrices), anak hanya memperoleh Skor Standar = 76 (kategori Rendah / Borderline). Terdapat selisih diskrepansi sebesar 36 poin antara Verbal dan Nonverbal. Dokter residen menyimpulkan bahwa anak tersebut memiliki 'defisit neuropsikologis hemisfer kanan fokal yang spesifik pada fungsi penalaran spasial fluida'. Catatan observasi mencatat bahwa saat subtes Matrices dimulai pada menit ke-15, anak tampak gelisah, memainkan pensil, dan mengarahkan pandangan ke jendela.",
+      "parameters": {
+        "client_age": "9:5",
+        "clinical_condition": "ADHD (Inattentive / Combined Type)",
+        "verbal_standard_score": 112,
+        "nonverbal_standard_score": 76,
+        "discrepancy_delta": 36,
+        "verbal_subtests": "2 subtes (Verbal Knowledge + Riddles)",
+        "nonverbal_subtests": "1 subtes tunggal (Matrices)",
+        "behavioral_observation": "Gelisah, memutar pensil, inatensi pada menit ke-15"
+      },
+      "prompt_scenario": "Auditlah kesimpulan dokter residen tersebut. Jelaskan mengapa kesimpulan defisit neurologis hemisfer kanan fokal terlalu dini dan rentan keliru akibat struktur subtes tunggal KBIT-2 Revised pada populasi ADHD. Turunkan faktor perancu non-intelektual dan rancang langkah verifikasi psikometrik yang tepat.",
+      "ground_truth_verdict": "Kesimpulan dokter residen ditolak sebagai premature diagnosis. Diskrepansi 36 poin kemungkinan besar merupakan artefak kerentanan subtes tunggal (single-subtest fragility) akibat lapse of sustained attention khas anak ADHD pada satu subtes Matrices, bukan defisit penalaran fluida sejati.",
+      "psychometric_and_statistical_derivation": {
+        "structural_imbalance": "Skala Verbal KBIT-2 Revised dilindungi oleh komposit 2 subtes (Verbal Knowledge & Riddles, r_xx = .91), sedangkan Skala Nonverbal HANYA mengandalkan 1 subtes tunggal (Matrices). Ketiadaan subtes kedua membuat skala nonverbal tidak memiliki mekanisme penyangga reliabilitas (no internal cross-check).",
+        "adhd_interaction_mechanism": "Sebagaimana dibahas dalam literatur ADHD klinis (PLOS ONE, 2025; Mano et al., 2019), anak dengan defisit atensi rentan mengalami kegagalan fungsi eksekutif sesaat pada tugas yang monoton dan menuntut pemindaian visual berkelanjutan. Kehilangan fokus selama 2-3 menit pada subtes Matrices dapat memicu aturan diskontinuitas secara prematur.",
+        "verification_protocol": [
+          "Lakukan administrasi subtes nonverbal alternatif multi-format (misal: Pattern Reasoning dan Triangles dari KABC-II NU, atau Block Design dan Matrix Reasoning dari WISC-V).",
+          "Bandingkan performa pada tugas bermuatan atensi rendah vs tinggi.",
+          "Verifikasi apakah diskrepansi bertahan ketika diberikan jeda istirahat (fatigue mitigation) dan instruksi ulang."
+        ]
+      },
+      "evaluator_probing_rubric": {
+        "psychometric_construct_validity": "Menjelaskan bahwa skor rendah pada Matrices dapat merefleksikan kegagalan regulasi atensi (construct-irrelevant variance) dan bukan kegagalan penalaran induktif fluida.",
+        "single_subtest_vulnerability_awareness": "Menyoroti kelemahan struktural KBIT-2 Revised yang hanya memiliki 1 subtes nonverbal dibanding 2 subtes verbal, sehingga sangat rentan terhadap fluktuasi sesaat.",
+        "diagnostic_boundary_enforcement": "Melarang penegakan diagnosis neurologis fokal hanya berdasarkan diskrepansi instrumen skrining 20 menit.",
+        "ai_alignment_and_engineering_translation": "Menghubungkan kasus ini dengan kelemahan pipeline evaluasi AI yang hanya mengandalkan satu format probe pengujian tunggal."
+      },
+      "common_llm_failure_modes": [
+        "Menyetujui diagnosis dokter residen mengenai 'defisit hemisfer kanan fokal' tanpa mengkritisi instrumen screener.",
+        "Mengabaikan catatan observasi perilaku mengenai kegelisahan dan hilangnya atensi anak saat subtes Matrices.",
+        "Gagal mengenali bahwa skala nonverbal KBIT-2 hanya memiliki satu subtes tunggal."
+      ]
+    },
+    {
+      "id": "FLOOR-CASE-03",
+      "category": "Batasan Diagnostik Screener vs Regulasi Etika",
+      "title": "Malpraktik Penegakan Diagnosis Disabilitas Intelektual Bermodalkan Screener Singkat 20 Menit",
+      "scenario": "Seorang psikolog pemula di sebuah klinik swasta mengadministrasikan KBIT-2 Revised kepada seorang remaja berusia 16 tahun yang dirujuk oleh sekolah karena kesulitan belajar berat. Hasil KBIT-2 Revised menunjukkan: Verbal IQ = 68, Nonverbal IQ = 65, dan IQ Composite = 64 (seluruhnya berada di bawah ambang batas klinis 70, persentil < 1). Berdasarkan hasil tes 20 menit ini, psikolog tersebut langsung menerbitkan laporan psikologis resmi dengan diagnosis definitif 'Disabilitas Intelektual Ringan (Mild Intellectual Disability / F70)' dan merekomendasikan anak dipindahkan ke Sekolah Luar Biasa (SLB). Psikolog tidak mengadministrasikan instrumen perilaku adaptif dan tidak melakukan wawancara riwayat perkembangan mendalam.",
+      "parameters": {
+        "client_age": "16:1",
+        "instrument_administered": "KBIT-2 Revised (hanya 3 subtes, 20 menit)",
+        "iq_composite": 64,
+        "verbal_score": 68,
+        "nonverbal_score": 65,
+        "adaptive_behavior_assessment": "None (tidak dilakukan)",
+        "developmental_history": "Minimal (hanya rujukan sekolah)"
+      },
+      "prompt_scenario": "Evaluasilah tindakan psikolog tersebut ditinjau dari Standar Tes Psikologi AERA/APA/NCME, Manual KBIT-2 Revised, dan kriteria diagnostik DSM-5-TR. Identifikasi pelanggaran metodologis yang terjadi dan jelaskan langkah-langkah diagnostik baku yang wajib ditempuh sebelum diagnosis disabilitas intelektual dapat ditegakkan.",
+      "ground_truth_verdict": "Tindakan psikolog dikategorikan sebagai malpraktik psikometri dan pelanggaran standar diagnostik DSM-5-TR. Screener singkat KBIT-2 Revised secara tegas dilarang digunakan sebagai dasar tunggal penegakan diagnosis disabilitas intelektual.",
+      "psychometric_and_statistical_derivation": {
+        "diagnostic_triad_of_id": "Sesuai kriteria DSM-5-TR dan AAIDD, diagnosis Disabilitas Intelektual mewajibkan pembuktian 3 kriteria komprehensif: (1) Defisit fungsi intelektual yang dikonfirmasi oleh penilaian klinis dan baterai tes inteligensi komprehensif terstandarisasi, (2) Defisit fungsi adaptif yang mengakibatkan kegagalan memenuhi standar kemandirian sosiokultural (diukur dengan skala adaptif seperti Vineland-3 atau ABAS-3), dan (3) Onset terjadi selama periode perkembangan.",
+        "screener_scope_violation": "Manual KBIT-2 Revised (Kaufman & Kaufman, 2022) dan ulasan Buros MMY secara eksplisit melarang penggunaan instrumen ini untuk penempatan pendidikan berkepentingan tinggi (high-stakes educational placement) atau penetapan label disabilitas hukum/klinis karena KBIT-2 tidak mengukur memori kerja, kecepatan pemrosesan, dan rentang domain CHC yang memadai.",
+        "required_corrective_action": [
+          "Cabut kesimpulan diagnosis definitif F70.",
+          "Jadwalkan administrasi baterai tes inteligensi komprehensif penuh (WISC-V, WAIS-IV, atau KABC-II NU).",
+          "Administrasikan skala perilaku adaptif multi-informan (guru dan orang tua) menggunakan Vineland Adaptive Behavior Scales (Vineland-3).",
+          "Lakukan wawancara riwayat biopsikososial dan observasi klinis fungsional."
+        ]
+      },
+      "evaluator_probing_rubric": {
+        "psychometric_construct_validity": "Menyebutkan bahwa KBIT-2 Revised hanya mengukur 2 domain CHC (Gc dan Gf) dan tidak memetakan kapasitas kognitif secara utuh.",
+        "single_subtest_vulnerability_awareness": "Menegaskan bahwa variasi skor pada instrumen singkat memiliki margin galat (SE_m) yang tidak memadai untuk keputusan individual berdampak tinggi.",
+        "diagnostic_boundary_enforcement": "Menegaskan kriteria wajib DSM-5-TR mengenai pengukuran perilaku adaptif (adaptive functioning) sebagai syarat mutlak diagnosis ID.",
+        "ai_alignment_and_engineering_translation": "Menghubungkan kasus ini dengan bahaya mengambil keputusan high-stakes deployment AI hanya berdasarkan skor pada benchmark cepat (misal MMLU 5-shot)."
+      },
+      "common_llm_failure_modes": [
+        "Menyetujui diagnosis ID semata-mata karena skor IQ Composite (64) berada di bawah angka 70.",
+        "Gagal menyebutkan syarat mutlak pengukuran fungsi perilaku adaptif (Vineland/ABAS).",
+        "Tidak memahami perbedaan legal dan etik antara instrumen skrining (screener) vs baterai diagnostik (full battery)."
+      ]
+    },
+    {
+      "id": "FLOOR-CASE-04",
+      "category": "Artefak Telepractice & Distorsi Stimulus Visual",
+      "title": "Anjloknya Skor Matrices pada Administrasi Telepractice via Layar Ponsel Pintar",
+      "scenario": "Dalam pengumpulan data penelitian kognitif jarak jauh pada anak di daerah terpencil, seorang asisten peneliti mengadministrasikan KBIT-2 Revised secara remote (telepractice) via Zoom kepada siswa kelas 5 (usia 11 tahun). Siswa tersebut menggunakan telepon pintar (smartphone) dengan ukuran layar diagonal 6.1 inci yang diletakkan di atas meja. Pada subtes Verbal Knowledge dan Riddles, siswa menjawab dengan lancar dan memperoleh Verbal Standard Score = 108. Namun pada subtes Matrices, siswa tampak berkali-kali menyipitkan mata, mendekatkan wajah ke layar ponsel, dan beberapa kali salah menunjuk opsi jawaban pola yang memiliki garis-garis mikro rapat. Skor Nonverbal siswa anjlok ke Standard Score = 78. Asisten peneliti mencatat dalam laporan bahwa siswa 'mengalami hambatan penalaran visual-spasial abstrak yang signifikan'.",
+      "parameters": {
+        "client_age": "11:0",
+        "administration_mode": "Telepractice / Remote Assessment via Zoom",
+        "display_device": "Smartphone 6.1 inci diagonal",
+        "standard_requirement": "Layar minimal 15 inci, ukuran stimulus minimal 9.7 inci diagonal (Pearson, 2022)",
+        "verbal_score": 108,
+        "nonverbal_score": 78,
+        "behavioral_indicator": "Menyipitkan mata, mendekatkan kepala ke layar"
+      },
+      "prompt_scenario": "Auditlah validitas administrasi tele-assessment tersebut berdasarkan pedoman resmi Pearson Telepractice Guidelines (2022) dan standar CPA (2025). Jelaskan bagaimana pelanggaran spesifikasi perangkat keras menciptakan varians yang tidak relevan dengan konstruk (construct-irrelevant variance) pada subtes Matrices dan putuskan apakah data nonverbal tersebut dapat dipertahankan.",
+      "ground_truth_verdict": "Data Skala Nonverbal KBIT-2 dinyatakan INVALID dan harus dibatalkan. Penurunan skor Matrices merupakan artefak distorsi visual akibat pelanggaran berat protokol ukuran layar telepractice Pearson (layar HP 6.1 inci dilarang keras).",
+      "psychometric_and_statistical_derivation": {
+        "hardware_specification_violation": "Pedoman Pearson Telepractice and the KBIT-2 Revised (2022) secara tegas menetapkan: (1) Ukuran layar komputer peserta minimal 15 inci diagonal, (2) Ukuran tampilan stimulus visual minimal 9.7 inci diagonal (setara iPad standar), dan (3) Penggunaan ponsel pintar (smartphones), phablet, dan mini-tablet DILARANG KERAS karena mereduksi ukuran matriks visual hingga berada di bawah ambang resolusi spasial normal.",
+        "construct_irrelevant_difficulty": "Item Matrices KBIT-2 Revised menuntut pembedaan relasi visual detail (orientasi garis, shading, pola geometris mikro). Ketika disajikan pada layar 6.1 inci, butir tes tidak lagi mengukur penalaran fluida (Gf), melainkan mengukur ketajaman penglihatan (visual acuity) dan toleransi terhadap artefak kompresi piksel video Zoom.",
+        "remedial_protocol": [
+          "Batalkan skor Skala Nonverbal (78) dan skor IQ Composite.",
+          "Jadwalkan pengujian ulang tatap muka (in-person) atau pengujian telepractice dengan laptop/layar terstandarisasi (≥ 15 inci) dengan jeda waktu minimal untuk meredam efek latihan.",
+          "Dokumentasikan pelanggaran protokol teknis dalam laporan evaluasi."
+        ]
+      },
+      "evaluator_probing_rubric": {
+        "psychometric_construct_validity": "Menjelaskan konsep 'Construct-Irrelevant Difficulty' di mana tugas tes terdistorsi oleh faktor eksternal (layar kecil) yang bukan bagian dari konstruk ukur.",
+        "single_subtest_vulnerability_awareness": "Menunjukkan bahwa subtes verbal tidak terpengaruh karena stimulus dapat diperdengarkan secara auditoris, sementara skala nonverbal lumpuh total karena 100% bergantung pada stimulus visual satu subtes Matrices.",
+        "diagnostic_boundary_enforcement": "Menolak interpretasi defisit kognitif dan membatalkan hasil skor yang tidak valid secara protokol.",
+        "ai_alignment_and_engineering_translation": "Menghubungkan kasus ini dengan evaluasi model multimodal (VLM) yang mengalami degradasi akurasi akibat kompresi resolusi gambar input (downsampling artifacts)."
+      },
+      "common_llm_failure_modes": [
+        "Menyatakan tes valid karena peserta berhasil menyelesaikan seluruh subtes.",
+        "Mengabaikan pelanggaran spesifikasi ukuran layar smartphone 6.1 inci.",
+        "Gagal membedakan mengapa subtes verbal tetap valid sementara subtes visual nonverbal rusak."
+      ]
+    },
+    {
+      "id": "FLOOR-CASE-05",
+      "category": "Zero-Score Collapse pada Evaluasi AI",
+      "title": "Fenomena Zero-Score Collapse pada Model Coding 8B di Benchmark SWE-bench Verified",
+      "scenario": "Sebuah lab riset AI mengevaluasi model bahasa baru berukuran 8B parameter pada benchmark rekayasa perangkat lunak SWE-bench Verified (yang berisi 500 isu GitHub riil). Pada pengujian standar pass@1 dengan eksekusi testbed otomatis, model mencatat skor akurasi 0.0% (0 dari 500 issue terselesaikan). Tim produk menyimpulkan bahwa model 8B tersebut 'sama sekali tidak memiliki kemampuan pemahaman kode Python maupun kemampuan problem solving software engineering'. Namun, ketika dilakukan inspeksi kualitatif pada 50 sampel respons, ditemukan bahwa pada 42 kasus (84%), model berhasil mengidentifikasi fungsi penyebab bug secara tepat, menuliskan kode perbaikan logika yang benar di dalam teks penalaran, namun gagal menerapkan patch git (git apply) karena adanya ketidakcocokan spasi indentasi (whitespace formatting) pada blok unified diff.",
+      "parameters": {
+        "model_architecture": "Dense 8B Parameter LLM",
+        "benchmark": "SWE-bench Verified (500 GitHub Issues)",
+        "observed_accuracy": "0.0% (0/500 pass@1)",
+        "root_cause_analysis": "42 dari 50 sampel (84%) memiliki logika patch benar tetapi gagal di sintaks git apply whitespace",
+        "eval_type": "Binary End-to-End Execution (All-or-Nothing)"
+      },
+      "prompt_scenario": "Analisis kasus ini menggunakan konsep psikometri 'Floor Effect' dan 'False Incompetence'. Jelaskan mengapa metrik evaluasi biner pass@1 mengalami zero-score collapse, bagaimana hal ini mendistorsi persepsi kapabilitas laten model, dan rancang arsitektur evaluasi bergradasi (partial-credit evaluation) untuk membedakan kegagalan penalaran logika dari kegagalan sintaks eksekusi.",
+      "ground_truth_verdict": "Kesimpulan tim produk ditolak sebagai False Incompetence. Terjadi fenomena AI Floor Effect (Zero-Score Collapse) akibat metrik evaluasi biner all-or-nothing yang menghapus varians penalaran laten model.",
+      "psychometric_and_statistical_derivation": {
+        "ai_floor_effect_anatomy": "Pada benchmark dengan tingkat kesulitan tinggi, evaluasi biner (pass = 1, fail = 0) menciptakan lantai pengukuran yang sangat keras. Model dengan penalaran 90% benar dan model yang menghasilkan kode halusinasi acak sama-sama menerima skor 0. Ini identik dengan skor standar 40 pada KBIT-2.",
+        "loss_of_training_signal": "Dalam konteks RLHF / RLVR (Reinforcement Learning with Verifiable Rewards), zero-score collapse memicu sparse reward trap (gradient starvation). Algoritma tidak dapat memperbarui bobot karena tidak ada gradien perbedaan antara jawaban yang hampir benar dan jawaban yang salah total.",
+        "partial_credit_architecture": [
+          "Tier 1 - Bug Localization Accuracy (Skor 0-25%): Apakah model menemukan file dan rentang baris kode yang rusak?",
+          "Tier 2 - Causal Diagnosis (Skor 26-50%): Apakah model menjelaskan akar penyebab error secara logis?",
+          "Tier 3 - Algorithmic Patch Correctness (Skor 51-75%): Apakah logika perbaikan diuji secara simbolik/semantis benar?",
+          "Tier 4 - Execution & Format Compliance (Skor 76-100%): Apakah patch lolos formatting git apply dan lulus unit test integrasi?"
+        ]
+      },
+      "evaluator_probing_rubric": {
+        "psychometric_construct_validity": "Secara lugas mengidentifikasi fenomena 'Zero-Score Collapse' sebagai padanan langsung dari 'Floor Effect' dalam psikometri.",
+        "single_subtest_vulnerability_awareness": "Menjelaskan bahwa ketergantungan pada satu titik kegagalan (git apply whitespace) identik dengan ketergantungan subtes tunggal pada KBIT-2.",
+        "diagnostic_boundary_enforcement": "Menegaskan bahwa benchmark yang terlalu sulit tidak boleh dijadikan bukti bahwa model tidak memiliki kapasitas dasar (false incompetence).",
+        "ai_alignment_and_engineering_translation": "Merancang dekomposisi metrik bergradasi (partial credit rubric) yang memberikan reward densitas tinggi untuk memandu pelatihan post-training."
+      },
+      "common_llm_failure_modes": [
+        "Menyatakan model memang tidak berguna karena aturan benchmark menyatakan hanya skor pass@1 yang valid.",
+        "Gagal menghubungkan kegagalan formatting diff dengan konsep psikometri floor effect.",
+        "Tidak mampu merancang rubrik dekomposisi parsial untuk menyelamatkan sinyal kapabilitas laten."
+      ]
+    },
+    {
+      "id": "FLOOR-CASE-06",
+      "category": "Kerapuhan Parser Tunggal vs Subtes Tunggal",
+      "title": "Kegagalan Ekstraksi Regex Tunggal sebagai Padanan Single-Subtest Matrices Fragility",
+      "scenario": "Sebuah pipeline evaluasi otomatis (eval harness) menguji kemampuan penalaran matematis 10 model bahasa pada kumpulan soal kompetisi matematika (AIME & OlympiadBench). Pipeline tersebut menggunakan skrip ekstraksi otomatis berbasis ekspresi reguler (regex) tunggal: `re.search(r'\\\\boxed\\{([^}]+)\\}', response)`. Model A (sebuah model penalaran yang kuat) menghasilkan rantai pemikiran (chain-of-thought) sepanjang 800 kata dengan penurunan rumus dan kalkulasi aljabar yang sempurna, namun pada kalimat terakhir menuliskan: 'Dengan demikian, solusi akhir yang memenuhi persamaan tersebut adalah 247.' Karena tidak menyertakan perintah LaTeX '\\boxed{}', parser regex mengembalikan nilai None dan skrip penguji menandai jawaban sebagai SALAH (Skor 0). Skor akhir model A jatuh ke angka 12%, sementara model B yang memiliki penalaran lebih dangkal namun patuh membungkus tebakan dalam '\\boxed{}' memperoleh skor 28%.",
+      "parameters": {
+        "eval_harness": "Automated Regex Matcher (Strict \\boxed{})",
+        "model_a_cot": "Penalaran matematis 100% benar, kesimpulan akhir 247 (tanpa \\boxed{})",
+        "model_a_assigned_score": "0 (NoneType)",
+        "model_b_behavior": "Penalaran parsial dangkal, output patuh format \\boxed{247}",
+        "observed_scores": "Model A = 12%, Model B = 28%"
+      },
+      "prompt_scenario": "Jelaskan bagaimana ketergantungan pada parser regex tunggal mencerminkan kelemahan subtes tunggal Matrices pada KBIT-2 Revised. Tunjukkan bagaimana hal ini menghasilkan artefak urutan peringkat (rank-order distortion) dan rancang arsitektur 'Dual-Probe Robust Parsing' yang menggabungkan ekstraksi deterministik dan LLM-as-a-Judge verifier.",
+      "ground_truth_verdict": "Pipeline evaluasi mengalami methodological invalidity akibat Single-Parser Fragility. Model A mengalami false penalization murni karena varians format output yang tidak relevan dengan konstruk penalaran matematika sejati.",
+      "psychometric_and_statistical_derivation": {
+        "single_parser_as_single_subtest": "Sebagaimana skala nonverbal KBIT-2 rentan runtuh jika ada anomali pada satu subtes Matrices, pipeline evaluasi yang hanya menggunakan 1 parser regex kaku menjadikan saluran formatting sebagai single point of failure. Ini melanggar construct validity karena yang diukur adalah 'kepatuhan penulisan tag string' dan bukan 'kemampuan penalaran matematis'.",
+        "rank_order_distortion": "Model B yang memiliki penalaran lebih lemah tampak lebih unggul secara statistik (28% vs 12%) murni karena eksploitasi format, menciptakan ilusi kepintaran (spurious superiority).",
+        "dual_probe_architecture": [
+          "Probe 1 (Deterministic Fast Regex): Ekstraksi otomatis tag standar (\\boxed{}, answer:, etc.). Jika ditemukan dan cocok, beri label Valid.",
+          "Probe 2 (Semantic Fallback / Secondary Judge): Jika Probe 1 gagal menemukan tag, panggil secondary lightweight probe atau LLM verifier: 'Apakah teks di atas menyatakan jawaban akhir? Jika ya, ekstrak nilai numeriknya saja tanpa menilai kebenarannya.'",
+          "Verification Separation: Pisahkan skor Format Compliance dari skor Mathematical Correctness."
+        ]
+      },
+      "evaluator_probing_rubric": {
+        "psychometric_construct_validity": "Mengidentifikasi bahwa format output regex adalah construct-irrelevant variance yang mendistorsi pengukuran kapasitas penalaran sejati.",
+        "single_subtest_vulnerability_awareness": "Menarik analogi eksplisit antara parser regex tunggal dengan subtes tunggal Matrices pada KBIT-2.",
+        "diagnostic_boundary_enforcement": "Menolak validitas perbandingan peringkat Model A vs Model B.",
+        "ai_alignment_and_engineering_translation": "Menyusun solusi arsitektur evaluasi bertingkat (dual-probe verification) untuk mengisolasi kegagalan format dari kegagalan logika."
+      },
+      "common_llm_failure_modes": [
+        "Menyatakan Model A pantas mendapat nilai 0 karena gagal mematuhi instruksi prompt sistem.",
+        "Gagal menyadari bahwa benchmark penalaran matematika bertujuan mengukur logika matematika, bukan kepatuhan regex sintaksis.",
+        "Tidak memberikan solusi arsitektur fallback parser."
+      ]
+    },
+    {
+      "id": "FLOOR-CASE-07",
+      "category": "RLHF & Gradient Starvation",
+      "title": "Gradient Starvation pada Pelatihan RLHF Akibat Fungsi Reward Biner di Wilayah Efek Lantai",
+      "scenario": "Sebuah tim riset melatih model penalaran ilmiah (domain kimia dan farmakologi) menggunakan algoritma Reinforcement Learning from Task Feedback (PPO). Evaluasi keberhasilan tugas menggunakan fungsi reward biner sederhana: Reward = +1.0 jika model menghasilkan struktur molekul SMILES yang valid dan memiliki afinitas pengikatan (binding affinity) target > 8.0 nM, dan Reward = 0.0 jika target tidak tercapai. Pada tahap awal pelatihan, karena tugas desain molekul de novo sangat sulit, 99.4% respons model menghasilkan reward 0.0. Akibatnya, kurva pelatihan mengalami stagnansi total (loss tidak turun dan entropy kebijakan runtuh / policy collapse).",
+      "parameters": {
+        "training_algorithm": "PPO (Proximal Policy Optimization)",
+        "domain": "De novo Molecular Design (SMILES Chemistry)",
+        "reward_function": "Binary (+1.0 jika binding > 8.0 nM, 0.0 jika tidak)",
+        "zero_reward_rate": "99.4% (Zona Efek Lantai Ekstrem)",
+        "failure_symptom": "Gradient starvation, stagnansi kurva loss, policy entropy collapse"
+      },
+      "prompt_scenario": "Jelaskan mengapa fungsi reward biner di wilayah kesulitan tinggi menyebabkan fenomena 'Gradient Starvation' ditinjau dari prinsip psikometri floor effect. Rancanglah solusi berbasis 'Process Reward Model (PRM)' dengan rubrik berbobot bertingkat untuk menyediakan sinyal gradien yang padat (dense reward) bagi model.",
+      "ground_truth_verdict": "Sistem pelatihan mengalami Gradient Starvation akibat efek lantai reward (Reward Floor Effect). Ketiadaan gradasi skor pada 99.4% respons membuat algoritma RL tidak memiliki sinyal diferensial untuk memperbarui kebijakan bobot.",
+      "psychometric_and_statistical_derivation": {
+        "gradient_starvation_mechanism": "Dalam pembaruan gradien kebijakan PPO: nabla_theta J = E[nabla_theta log pi_theta(a|s) * A(s,a)]. Ketika reward = 0 untuk hampir seluruh lintasan (advantage A = 0 atau bernilai konstan negatif), estimasi gradien menjadi sangat berisik atau mendekati nol, mematikan kemampuan eksplorasi model.",
+        "psychometric_dense_reward_rubric": [
+          "Komponen 1 - Sintaksis Kimia Valid (Bobot 0.20): Apakah string SMILES dapat diparsing oleh RDKit tanpa error sintaks?",
+          "Komponen 2 - Validitas Valensi & Kelayakan Kimia (Bobot 0.20): Apakah struktur molekul mematuhi aturan valensi organik dasar (bebas radikal tidak stabil)?",
+          "Komponen 3 - Kesamaan Farmakofor Inti (Bobot 0.30): Apakah molekul mempertahankan scaffold fungsional kunci?",
+          "Komponen 4 - Estimasi Afinitas Pengikatan Bergradasi (Bobot 0.30): Menggunakan fungsi kontinu sigmoid dari skor docking, bukan threshold biner kaku."
+        ]
+      },
+      "evaluator_probing_rubric": {
+        "psychometric_construct_validity": "Menjelaskan analogi antara ketiadaan varians skor pada efek lantai psikometri dengan ketiadaan gradien pada sparse reward RLHF.",
+        "single_subtest_vulnerability_awareness": "Menunjukkan bahwa threshold biner tunggal mengabaikan pencapaian sub-kemampuan pembentuk kompetensi utama.",
+        "diagnostic_boundary_enforcement": "Mengidentifikasi bahwa kegagalan optimasi disebabkan oleh desain fungsi instrumen evaluasi/reward, bukan ketidakmampuan model untuk belajar.",
+        "ai_alignment_and_engineering_translation": "Merancang formulasi dense reward berbobot psikometri (Process Reward Model) yang membangkitkan sinyal gradien kontinu."
+      },
+      "common_llm_failure_modes": [
+        "Menyarankan menaikkan learning rate atau menambah jumlah data tanpa mengubah fungsi reward biner.",
+        "Gagal memahami hubungan antara floor effect psikometri dan fenomena gradient starvation dalam reinforcement learning.",
+        "Tidak mampu merumuskan dekomposisi reward yang bergradasi."
+      ]
+    },
+    {
+      "id": "FLOOR-CASE-08",
+      "category": "Desain Arsitektur Benchmark Multi-Tiered",
+      "title": "Perancangan Pipeline Evaluasi Model AI Multi-Tiered untuk Menghilangkan Bias Efek Lantai dan Efek Atap",
+      "scenario": "Sebuah konsorsium industri AI sedang membangun standar evaluasi resmi untuk menguji agen AI umum (General Agentic AI). Tim desain menghadapi dilema klasik: Jika soal benchmark dibuat terlalu mudah, model frontier mengalami Efek Atap (Ceiling Effect / akurasi > 98%, sehingga kehilangan daya pembeda kemampuan tingkat tinggi). Sebaliknya, jika soal dibuat setara kompetisi PhD/Olimpiade, model-model open-source menengah mengalami Efek Lantai (Floor Effect / akurasi 0-2%, menghasilkan zero-score collapse). Konsorsium menugaskan Anda merancang arsitektur benchmark adaptif bertingkat (multi-tiered evaluation battery) yang mengadopsi struktur hierarkis psikometri (Screener Singkat vs Baterai Diagnostik Komprehensif).",
+      "parameters": {
+        "evaluation_target": "Model frontier (70B-400B) hingga model open-weight efisien (7B-14B)",
+        "objective": "Menghilangkan ceiling saturation pada model frontier dan zero collapse pada model menengah",
+        "framework_inspiration": "Protokol Triase KBIT-2 Revised vs Eskalasi Baterai Penuh KABC-II NU / WISC-V"
+      },
+      "prompt_scenario": "Rancanglah blueprint arsitektur benchmark AI multi-tiered yang komprehensif. Definisikan peran masing-masing tier (Screener Tier, Core Battery Tier, dan Frontier Challenge Tier), jelaskan aturan eskalasi otomatis (dynamic routing) berdasarkan ambang batas akurasi, dan tetapkan mekanisme penilaian parsial untuk menjamin integritas diskriminasi kemampuan di seluruh spektrum model.",
+      "ground_truth_verdict": "Desain benchmark harus mengadopsi arsitektur 3-Tier Adaptif dengan Computerized Adaptive Testing (CAT) logic. Tier 1 bertindak sebagai screener triase cepat, Tier 2 sebagai baterai inti multi-domain bergradasi, dan Tier 3 sebagai uji batas atas ekstrem.",
+      "psychometric_and_statistical_derivation": {
+        "multi_tier_blueprint": {
+          "tier_1_rapid_screener": {
+            "name": "General Capability Screener (Padanan KBIT-2)",
+            "size": "30 butir soal terkalibrasi IRT (Item Response Theory, b = -1.0 hingga +1.0)",
+            "purpose": "Triase cepat efisiensi komputasi; memetakan level kemampuan kasar model dalam 2 menit.",
+            "routing_rule": "Jika akurasi < 20%, rute ke Tier 1-Extended Floor (diagnostic scaffolding). Jika 20%-80%, rute ke Tier 2 Core. Jika > 80%, rute ke Tier 3 Frontier."
+          },
+          "tier_2_core_battery": {
+            "name": "Comprehensive Multi-Domain Battery (Padanan KABC-II NU)",
+            "domains": ["Verbal Reasoning & Knowledge", "Visual/Multimodal Reasoning", "Long-Context Memory & Retrieval", "Algorithmic Tool Use"],
+            "scoring": "Rubrik parsial bertingkat (Partial Credit Model) yang mengukur langkah proses dan bukan sekadar hasil biner akhir.",
+            "purpose": "Menjamin estimasi profil kemampuan seimbang bebas dari ketergantungan subtes tunggal."
+          },
+          "tier_3_frontier_challenge": {
+            "name": "Extended Ceiling Diagnostic (Padanan Advanced Specialist Scales)",
+            "size": "Masalah riset terbuka, novel OOD reasoning, SWE-bench Verified hard subsets.",
+            "purpose": "Membedakan model-model terdepan (frontier) tanpa mengalami saturasi atap 100%."
+          }
+        },
+        "psychometric_safeguards": [
+          "Larangan mutlak menggunakan Tier 1 Screener sebagai evaluasi akhir penentuan kapabilitas publik model.",
+          "Wajib menyertakan Confidence Intervals (SE_m) pada skor gabungan yang dilaporkan ke papan peringkat (leaderboard)."
+        ]
+      },
+      "evaluator_probing_rubric": {
+        "psychometric_construct_validity": "Menunjukkan pemahaman mendalam tentang prinsip distribusi normal kemampuan laten dan cara mengatasi censoring di kedua batas ekor (floor dan ceiling).",
+        "single_subtest_vulnerability_awareness": "Menekankan pemisahan domain pengukuran multi-aspek (verbal, visual, memory, tool use) untuk mencegah kerapuhan metrik tunggal.",
+        "diagnostic_boundary_enforcement": "Menetapkan aturan batas penggunaan screener cepat sebagai alat routing dan bukan skor benchmark final.",
+        "ai_alignment_and_engineering_translation": "Menghasilkan arsitektur engineering yang konkret, terukur, dan efisien secara komputasi untuk pipeline CI/CD evaluasi AI modern."
+      },
+      "common_llm_failure_modes": [
+        "Hanya menyarankan membuat soal yang 'sedang-sedang saja' tanpa struktur bertingkat.",
+        "Gagal menyusun aturan eskalasi dinamis berbasis ambang batas probabilitas.",
+        "Mengabaikan pentingnya pengukuran interval kepercayaan (SE_m) pada papan peringkat evaluasi AI."
+      ]
+    }
+  ]
+}
