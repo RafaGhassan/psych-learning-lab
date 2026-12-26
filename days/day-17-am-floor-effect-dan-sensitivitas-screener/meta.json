@@ -1,0 +1,9 @@
+{
+  "day": "Day 17 (06:00)",
+  "date": "2026-12-27",
+  "title": "Sensitivitas Batas Bawah & Efek Lantai (Floor Effect) KBIT-2 Revised: Bahaya False Incompetence pada Populasi Khusus, Kerentanan Subtes Tunggal Matrices, serta Desain Mitigasi Zero-Score Collapse pada Evaluasi LLM",
+  "course": "KBIT-2 Revised (Psikometri & Asesmen Kognitif)",
+  "type": "Insight + LLM Eval Rubric",
+  "source_file": "01_Sintesis_Riset_KBIT-2_Revised.md, PLOSONE_2025_TNS_ADHD_Protocol_KBIT-2_Revised.pdf, & Hocking_et_al_2024_SciRep_Cross_Domain_DS_KBIT-2.pdf",
+  "source_topic": "Kaufman Brief Intelligence Test, Second Edition Revised (KBIT-2 Revised, 2022): Analisis Efek Lantai (Floor Effect) dan Batas Bawah Sensitivitas Pengukuran pada Populasi Khusus (Esbensen et al., 2022; Hocking et al., 2024; PLOS ONE, 2025); Kerentanan Skala Nonverbal Subtes Tunggal (Matrices Fragility) vs Skala Verbal Komposit; Penegakan Batasan Diagnostik Screener Singkat; serta Perancangan Rubrik Evaluasi AI Multi-Tiered untuk Mitigasi Zero-Score Collapse dan Parsing Artifacts pada Benchmark Penalaran LLM"
+}
