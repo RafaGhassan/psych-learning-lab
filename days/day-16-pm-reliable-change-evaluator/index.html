@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIAS-2 NU Reliable Change Evaluator & AI Benchmark CI/CD Gating Suite</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-color: #334155;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-green: #34d399;
+      --accent-yellow: #fbbf24;
+      --accent-red: #f87171;
+      --accent-purple: #c084fc;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e2e8f0;
+      --accent-blue: #0284c7;
+      --accent-indigo: #4f46e5;
+      --accent-green: #059669;
+      --accent-yellow: #d97706;
+      --accent-red: #dc2626;
+      --accent-purple: #7c3aed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 24px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .title-area h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-area p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease-in-out;
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+    button:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    button.primary {
+      background: var(--accent-blue);
+      color: #0f172a;
+      border-color: var(--accent-blue);
+    }
+    button.primary:hover {
+      filter: brightness(1.1);
+    }
+
+    /* Tab switcher */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+    }
+    .tab-btn.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+    }
+
+    /* Grid & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-primary);
+    }
+
+    /* Presets bar */
+    .presets-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .preset-chip {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+    .preset-chip:hover, .preset-chip.active {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    /* Inputs */
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-group label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input[type="number"], select, input[type="text"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    /* Sliders */
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-blue);
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-card);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    th {
+      background: rgba(0, 0, 0, 0.05);
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+    .badge-p01 { background: rgba(52, 211, 153, 0.2); color: var(--accent-green); border: 1px solid var(--accent-green); }
+    .badge-p05 { background: rgba(52, 211, 153, 0.15); color: var(--accent-green); }
+    .badge-ns { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
+    .badge-warn { background: rgba(251, 191, 36, 0.2); color: var(--accent-yellow); border: 1px solid var(--accent-yellow); }
+    .badge-danger { background: rgba(248, 113, 113, 0.2); color: var(--accent-red); border: 1px solid var(--accent-red); }
+
+    /* Canvas plot */
+    .canvas-box {
+      width: 100%;
+      height: 220px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Explanation Banner */
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--accent-blue);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--text-primary);
+    }
+    .alert-banner.warning {
+      border-left-color: var(--accent-yellow);
+      background: rgba(251, 191, 36, 0.1);
+    }
+    .alert-banner.danger {
+      border-left-color: var(--accent-red);
+      background: rgba(248, 113, 113, 0.1);
+    }
+    .alert-banner strong { font-weight: 700; }
+
+    /* Code & Output Area */
+    .log-box {
+      font-family: var(--font-mono);
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi-card .val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+    .kpi-card .lbl {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="title-area">
+      <h1>🧠 RIAS-2 NU Reliable Change & AI Benchmark Gating Suite</h1>
+      <p>Kalkulator Standar Error Perbedaan ($SE_{diff}$), Koreksi Efek Latihan Chelune, Dekomposisi RTM Kelley, dan Protocol CI/CD MLOps Gating</p>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" onclick="toggleTheme()">☀️ Terang</button>
+      <button class="primary" onclick="copyReport()">📋 Salin Ringkasan Audit</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('rias')">1. Asesmen Longitudinal RIAS-2 NU (Manusia)</button>
+    <button class="tab-btn" onclick="switchTab('ai')">2. Audit Regresi Benchmark Model AI (MLOps CI/CD)</button>
+  </div>
+
+  <!-- ==================== TAB 1: RIAS-2 NU PSYCHOMETRICS ==================== -->
+  <div id="tab-rias" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>Skenario Preset Pembelajaran Empiris</span>
+        <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted)">PAR 2026 Standardization Sample</span>
+      </div>
+      <div class="presets-bar">
+        <button class="preset-chip active" onclick="applyRiasPreset('par_sample')">Skenario A: PAR 2026 Sample Case (14yo Gifted Retest)</button>
+        <button class="preset-chip" onclick="applyRiasPreset('chelune_vix')">Skenario B: VIX Practice Effect (+14 poin -> ns tersembunyi)</button>
+        <button class="preset-chip" onclick="applyRiasPreset('tbi_recovery')">Skenario C: Pasca-TBI & Pemulihan Palsu Kelley RTM (76 -> 92)</button>
+        <button class="preset-chip" onclick="applyRiasPreset('cmx_ceiling')">Skenario D: Ekstrem Kurva Normal (CMX 137 -> 146, p=.15)</button>
+      </div>
+
+      <div class="control-row">
+        <div class="field-group">
+          <label>Interval Tes Ulang</label>
+          <select id="riasInterval" onchange="recalculateRias()">
+            <option value="3mo">3 Bulan (~12 minggu)</option>
+            <option value="6mo" selected>6 Bulan (~26 minggu)</option>
+            <option value="12mo">12 Bulan (~52 minggu)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Koreksi Latihan Chelune (1993)</label>
+          <select id="riasCheluneToggle" onchange="recalculateRias()">
+            <option value="on" selected>Aktif (Kurangi D_practice)</option>
+            <option value="off">Nonaktif (RCI Mentah Jacobson-Truax)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Tingkat Signifikansi Kritis</label>
+          <select id="riasAlpha" onchange="recalculateRias()">
+            <option value="0.05" selected>Alpha = .05 (Z >= 1.96 / 95% CI)</option>
+            <option value="0.01">Alpha = .01 (Z >= 2.58 / 99% CI)</option>
+            <option value="0.10">Alpha = .10 (Z >= 1.65 / 90% CI)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live 8-Index Table -->
+    <div class="card">
+      <div class="card-title">
+        <span>Matriks 8 Indeks Kognitif RIAS-2 NU (Standard Error & RCI Breakdown)</span>
+      </div>
+
+      <div id="riasAlertBanner" class="alert-banner">
+        <strong>Analisis Diagnostik:</strong> Melakukan kalkulasi interaktif...
+      </div>
+
+      <div class="table-container">
+        <table id="riasTable">
+          <thead>
+            <tr>
+              <th>Indeks</th>
+              <th>Nama Indeks</th>
+              <th>Reliabilitas ($r_{xx}$)</th>
+              <th>Waktu 1 ($T_1$)</th>
+              <th>Waktu 2 ($T_2$)</th>
+              <th>$\Delta$ Teramati</th>
+              <th>$SE_{diff}$</th>
+              <th>$MDC_{95}$</th>
+              <th>RCI Mentah</th>
+              <th>Status Mentah</th>
+              <th>RCI Terkoreksi</th>
+              <th>Status Akhir</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Diisi JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Normal Distribution Bell Curve Plot -->
+      <div class="card">
+        <div class="card-title">
+          <span>Visualisasi Kurva Normal & Wilayah Signifikansi Z</span>
+          <span id="selectedIndicatorLabel" class="badge badge-p05">CIX</span>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:8px;">
+          Posisi nilai Z Reliable Change Index terhadap ambang kritis $\pm 1.96$ ($p < .05$) dan $\pm 2.58$ ($p < .01$).
+        </p>
+        <div class="canvas-box">
+          <canvas id="bellCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Composite Reliability Buffering Explainer -->
+      <div class="card">
+        <div class="card-title">
+          <span>Prinsip Composite Reliability Buffering</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <div id="kpiCixSediff" class="val">4.74</div>
+            <div class="lbl">CIX SE_diff (r=0.95)</div>
+          </div>
+          <div class="kpi-card">
+            <div id="kpiNixSediff" class="val">7.04</div>
+            <div class="lbl">NIX SE_diff (r=0.89)</div>
+          </div>
+          <div class="kpi-card">
+            <div id="kpiBufferRatio" class="val">1.48x</div>
+            <div class="lbl">Rasio Presisi CIX vs NIX</div>
+          </div>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.6;">
+          <strong>Mengapa CIX (+13) signifikan ($p < .01$) sedangkan NIX (+7) tidak signifikan ($ns$)?</strong><br/>
+          Komposit Inteligensi Inti (CIX) menggabungkan 4 subtes sehingga varians galat unik saling teredam, menghasilkan reliabilitas sangat tinggi ($0.95$) dan $SE_{diff}$ ramping ($4.74$). Sebaliknya, NIX hanya memiliki 2 subtes ($r_{xx}=0.89$), memerlukan lompatan minimal <strong>14 poin</strong> untuk mencapai taraf $p < .05$.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: AI MODEL BENCHMARK GATING ==================== -->
+  <div id="tab-ai" class="tab-content" style="display:none;">
+    <div class="card">
+      <div class="card-title">
+        <span>Skenario Evaluasi Model AI (MLOps & Alignment)</span>
+      </div>
+      <div class="presets-bar">
+        <button class="preset-chip active" onclick="applyAiPreset('mmlu_panic')">Skenario 1: MMLU-Pro Panic Rollback Prevention (-0.65% -> ns)</button>
+        <button class="preset-chip" onclick="applyAiPreset('prompt_overfit')">Skenario 2: GSM8K Prompt Overfitting / Digital Practice Effect (+9.3% vs -0.3%)</button>
+        <button class="preset-chip" onclick="applyAiPreset('valid_promote')">Skenario 3: Generalisasi Sah (Auto-Promote ke Tier-2)</button>
+        <button class="preset-chip" onclick="applyAiPreset('severe_reject')">Skenario 4: Regresi Andal & Degradasi Model (Auto-Reject CI/CD)</button>
+      </div>
+
+      <div class="control-row">
+        <div class="field-group">
+          <label>Model Candidate</label>
+          <input type="text" id="aiModelName" value="Antigravity-Reasoning-8B (v2.4 DPO)">
+        </div>
+        <div class="field-group">
+          <label>Instabilitas Seed Stokastik ($\sigma_{seed}^2$)</label>
+          <input type="number" id="aiSeedVariance" value="0.00001" step="0.000005" onchange="recalculateAi()">
+        </div>
+        <div class="field-group">
+          <label>Estimasi Penghematan Compute Tier-2</label>
+          <input type="text" id="aiComputeSaved" value="$1,420 / PR (Tolak Evaluasi Manusia)" readonly>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Benchmark Suite Table -->
+    <div class="card">
+      <div class="card-title">
+        <span>Multi-Benchmark Evaluation Suite (Statistical Gating Matrix)</span>
+        <span id="aiGlobalGatingBadge" class="badge badge-warn">FLAG_FOR_REVIEW</span>
+      </div>
+
+      <div id="aiAlertBanner" class="alert-banner warning">
+        <strong>Peringatan CI/CD:</strong> Mendeteksi lonjakan terisolasi pada format prompt.
+      </div>
+
+      <div class="table-container">
+        <table id="aiTable">
+          <thead>
+            <tr>
+              <th>Benchmark</th>
+              <th>Items (N)</th>
+              <th>Baseline Acc (%)</th>
+              <th>Candidate Acc (%)</th>
+              <th>$\Delta$ Acc (%)</th>
+              <th>Binomial $SE_{diff}$</th>
+              <th>$MDC_{95}$</th>
+              <th>AI-RCI (Z)</th>
+              <th>p-value</th>
+              <th>CI/CD Action</th>
+              <th>Diagnosa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Diisi JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button onclick="addBenchmarkRow()">+ Tambah Benchmark Kustom</button>
+        <div style="font-size:0.85rem; color:var(--text-secondary);">
+          <strong>Aturan Gating:</strong> 🟢 AUTO_PROMOTE ($Z \ge +1.96$) · 🟡 HOLD_INCONCLUSIVE ($|Z| < 1.96$) · 🔴 AUTO_REJECT ($Z \le -1.96$)
+        </div>
+      </div>
+    </div>
+
+    <!-- Architecture Visualizer -->
+    <div class="card">
+      <div class="card-title">
+        <span>Arsitektur Two-Tier Statistical Gating pada MLOps Pipeline</span>
+      </div>
+      <div class="log-box" id="aiWorkflowLog">
+[CI/CD Workflow Triggered] PR #142 - "dpo-reasoning-alignment"
+Step 1: Automated Benchmarking Battery (Tier-1) -> MMLU-Pro, GSM8K, MATH-500, HumanEval
+Step 2: AI-RCI Calculation Engine (SE_diff integrating Binomial N & Seed Variance)
+Step 3: Statistical Gating Decision:
+   - MMLU-Pro: Delta = -0.65%, Z = -0.94 (ns) -> Tolak Rollback Panik (Hemat waktu dev)
+   - GSM8K:    Delta = +9.30%, Z = +5.63 (p < .01) -> Lonjakan Signifikan Lokal
+   - MATH-500: Delta = -0.30%, Z = -0.10 (ns) -> Invarian / Gagal Transfer
+   [TRIGGER AUDIT]: Digital Practice Effect Detected! (Format regex cheating suspected).
+Decision: FLAG_FOR_REVIEW (Tahan deployment sebelum review kurasi prompt mendalam).
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Psych Learning Lab — Day 16 (18:00 WIB) · Didasarkan pada RIAS-2 NU Reliable Change Report (PAR, 2026), Jacobson-Truax (1991), & Chelune et al. (1993)</p>
+  </footer>
+</div>
+
+<script>
+// ==============================================================================
+// DATA & STATE
+// ==============================================================================
+
+const RIAS_INDICES = [
+  { code: 'VIX', name: 'Verbal Intelligence Index', r: 0.92, t1: 97, t2: 111, p3: 3.5, p6: 4.5, p12: 2.0 },
+  { code: 'NIX', name: 'Nonverbal Intelligence Index', r: 0.89, t1: 102, t2: 109, p3: 4.0, p6: 3.0, p12: 1.5 },
+  { code: 'CIX', name: 'Composite Intelligence Index', r: 0.95, t1: 99, t2: 112, p3: 4.0, p6: 4.0, p12: 2.0 },
+  { code: 'CMX', name: 'Composite Memory Index', r: 0.90, t1: 137, t2: 146, p3: 3.0, p6: 2.5, p12: 1.0 },
+  { code: 'SPI', name: 'Speeded Processing Index', r: 0.88, t1: 100, t2: 100, p3: 2.0, p6: 1.5, p12: 0.5 },
+  { code: 'TVB', name: 'Total Verbal Battery Index', r: 0.93, t1: 137, t2: 145, p3: 3.0, p6: 3.5, p12: 1.5 },
+  { code: 'TNB', name: 'Total Nonverbal Battery Index', r: 0.91, t1: 81, t2: 91, p3: 3.5, p6: 2.5, p12: 1.0 },
+  { code: 'TTB', name: 'Total Test Battery Index', r: 0.96, t1: 110, t2: 121, p3: 3.5, p6: 3.5, p12: 1.5 }
+];
+
+let aiBenchmarks = [
+  { name: "MMLU-Pro", n: 12000, base: 65.40, cand: 64.75 },
+  { name: "GSM8K", n: 1319, base: 74.20, cand: 83.50 },
+  { name: "MATH-500", n: 500, base: 34.10, cand: 33.80 },
+  { name: "HumanEval", n: 164, base: 71.30, cand: 71.95 }
+];
+
+let selectedRiasIndex = 'CIX';
+
+// ==============================================================================
+// MATH FUNCTIONS
+// ==============================================================================
+
+function erf(x) {
+  // Approximation of erf
+  const a1 =  0.254829592, a2 = -0.284496736, a3 =  1.421413741;
+  const a4 = -1.453152027, a5 =  1.061405429, p  =  0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x);
+  const t = 1.0 / (1.0 + p * x);
+  const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return sign * y;
+}
+
+function normalCdf(z) {
+  return 0.5 * (1.0 + erf(z / Math.SQRT2));
+}
+
+function zToP(z) {
+  const pOne = 1.0 - normalCdf(Math.abs(z));
+  return 2.0 * pOne;
+}
+
+// ==============================================================================
+// RIAS-2 RECALCULATION
+// ==============================================================================
+
+function recalculateRias() {
+  const interval = document.getElementById('riasInterval').value;
+  const cheluneOn = document.getElementById('riasCheluneToggle').value === 'on';
+  const alphaCrit = parseFloat(document.getElementById('riasAlpha').value);
+  const tbody = document.querySelector('#riasTable tbody');
+  tbody.innerHTML = '';
+
+  let cixRes = null;
+  let nixRes = null;
+
+  RIAS_INDICES.forEach((idx, i) => {
+    const se_m = 15.0 * Math.sqrt(1.0 - idx.r);
+    const se_diff = 15.0 * Math.sqrt(2.0 * (1.0 - idx.r));
+    const mdc95 = 1.95996 * se_diff;
+    const delta = idx.t2 - idx.t1;
+    const raw_z = delta / se_diff;
+    const raw_p = zToP(raw_z);
+
+    const d_prac = interval === '3mo' ? idx.p3 : (interval === '6mo' ? idx.p6 : idx.p12);
+    const adj_delta = cheluneOn ? (delta - d_prac) : delta;
+    const adj_z = adj_delta / se_diff;
+    const adj_p = zToP(adj_z);
+
+    if (idx.code === 'CIX') cixRes = { se_diff, adj_z, adj_p };
+    if (idx.code === 'NIX') nixRes = { se_diff, adj_z, adj_p };
+
+    // Format badges
+    let rawBadge = formatBadge(raw_p, raw_z);
+    let adjBadge = formatBadge(adj_p, adj_z);
+
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    if (idx.code === selectedRiasIndex) tr.style.background = 'rgba(56, 189, 248, 0.08)';
+
+    tr.onclick = () => {
+      selectedRiasIndex = idx.code;
+      document.getElementById('selectedIndicatorLabel').innerText = idx.code;
+      recalculateRias();
+      drawBellCurve(adj_z, idx.code);
+    };
+
+    tr.innerHTML = `
+      <td><strong>${idx.code}</strong></td>
+      <td>${idx.name}</td>
+      <td>${idx.r.toFixed(2)}</td>
+      <td><input type="number" style="width:65px;" value="${idx.t1}" onchange="updateScore(${i}, 't1', this.value)"></td>
+      <td><input type="number" style="width:65px;" value="${idx.t2}" onchange="updateScore(${i}, 't2', this.value)"></td>
+      <td style="font-weight:700; color:${delta > 0 ? 'var(--accent-green)' : (delta < 0 ? 'var(--accent-red)' : 'var(--text-secondary)')}">${delta > 0 ? '+' : ''}${delta}</td>
+      <td>${se_diff.toFixed(2)}</td>
+      <td>${mdc95.toFixed(2)}</td>
+      <td>${raw_z > 0 ? '+' : ''}${raw_z.toFixed(2)}</td>
+      <td>${rawBadge}</td>
+      <td>${adj_z > 0 ? '+' : ''}${adj_z.toFixed(2)}</td>
+      <td>${adjBadge}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Update explainer KPI
+  if (cixRes && nixRes) {
+    document.getElementById('kpiCixSediff').innerText = cixRes.se_diff.toFixed(2);
+    document.getElementById('kpiNixSediff').innerText = nixRes.se_diff.toFixed(2);
+    document.getElementById('kpiBufferRatio').innerText = (nixRes.se_diff / cixRes.se_diff).toFixed(2) + 'x';
+  }
+
+  // Update banner
+  const selIdx = RIAS_INDICES.find(x => x.code === selectedRiasIndex);
+  if (selIdx) {
+    const se_diff = 15.0 * Math.sqrt(2.0 * (1.0 - selIdx.r));
+    const d_prac = interval === '3mo' ? selIdx.p3 : (interval === '6mo' ? selIdx.p6 : selIdx.p12);
+    const delta = selIdx.t2 - selIdx.t1;
+    const adj_delta = cheluneOn ? (delta - d_prac) : delta;
+    const adj_z = adj_delta / se_diff;
+    const adj_p = zToP(adj_z);
+
+    const banner = document.getElementById('riasAlertBanner');
+    if (adj_p < 0.05 && adj_z > 0) {
+      banner.className = 'alert-banner';
+      banner.innerHTML = `<strong>🟢 Terverifikasi Kemajuan Andal Sejati pada ${selIdx.code}:</strong> Kenaikan skor teramati (+${delta} poin) lolos koreksi efek latihan (-${d_prac} poin), menghasilkan RCI Z = ${adj_z.toFixed(2)} (p = ${adj_p.toFixed(4)} < .05). Bukan artefak familiaritas tes!`;
+    } else if (delta > 0 && adj_p >= 0.05) {
+      banner.className = 'alert-banner warning';
+      banner.innerHTML = `<strong>🟡 Peringatan Ilusi Angka Mentah pada ${selIdx.code}:</strong> Kenaikan +${delta} poin ${cheluneOn ? `terpangkas menjadi +${adj_delta.toFixed(1)} pasca-koreksi efek latihan (-${d_prac})` : `masih di bawah margin galat MDC95 (${(1.96*se_diff).toFixed(1)} poin)`}. Status akhir: ns (tidak signifikan, p = ${adj_p.toFixed(3)}). Dilarang menyimpulkan kemajuan kognitif!`;
+    } else if (adj_p < 0.05 && adj_z < 0) {
+      banner.className = 'alert-banner danger';
+      banner.innerHTML = `<strong>🔴 Regresi Kognitif Andal pada ${selIdx.code}:</strong> Penurunan performa (${delta} poin) melampaui toleransi galat acak (Z = ${adj_z.toFixed(2)}, p < .05). Perlu evaluasi intervensi klinis!`;
+    } else {
+      banner.className = 'alert-banner';
+      banner.innerHTML = `<strong>Status ${selIdx.code}:</strong> Skor tergolong stabil dan berada dalam batas fluktuasi acak harian.`;
+    }
+
+    drawBellCurve(adj_z, selIdx.code);
+  }
+}
+
+function formatBadge(p, z) {
+  if (p < 0.01) return `<span class="badge badge-p01">${z > 0 ? '▲' : '▼'} p &lt; .01</span>`;
+  if (p < 0.05) return `<span class="badge badge-p05">${z > 0 ? '▲' : '▼'} p &lt; .05</span>`;
+  if (p <= 0.15) return `<span class="badge badge-warn">Weak (.15)</span>`;
+  return `<span class="badge badge-ns">ns (jitter)</span>`;
+}
+
+function updateScore(index, field, val) {
+  RIAS_INDICES[index][field] = parseFloat(val) || 0;
+  recalculateRias();
+}
+
+// ==============================================================================
+// BELL CURVE CANVAS PLOT
+// ==============================================================================
+
+function drawBellCurve(zValue, label) {
+  const canvas = document.getElementById('bellCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const width = canvas.parentElement.clientWidth;
+  const height = canvas.parentElement.clientHeight;
+
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  ctx.scale(dpr, dpr);
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Background grid
+  const padX = 40;
+  const padY = 30;
+  const plotW = width - padX * 2;
+  const plotH = height - padY * 2;
+  const baseY = height - padY;
+
+  const minZ = -4.0;
+  const maxZ = 4.0;
+  const zToX = z => padX + ((z - minZ) / (maxZ - minZ)) * plotW;
+  const normalPdf = z => (1.0 / Math.sqrt(2.0 * Math.PI)) * Math.exp(-0.5 * z * z);
+  const maxPdf = normalPdf(0);
+  const pdfToY = pdf => baseY - (pdf / maxPdf) * plotH * 0.85;
+
+  // Draw shade for critical region (|Z| >= 1.96)
+  ctx.fillStyle = 'rgba(248, 113, 113, 0.15)';
+  // Left tail
+  ctx.beginPath();
+  ctx.moveTo(zToX(minZ), baseY);
+  for (let z = minZ; z <= -1.96; z += 0.05) {
+    ctx.lineTo(zToX(z), pdfToY(normalPdf(z)));
+  }
+  ctx.lineTo(zToX(-1.96), baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Right tail (Green or Blue for gain)
+  ctx.fillStyle = 'rgba(52, 211, 153, 0.2)';
+  ctx.beginPath();
+  ctx.moveTo(zToX(1.96), baseY);
+  for (let z = 1.96; z <= maxZ; z += 0.05) {
+    ctx.lineTo(zToX(z), pdfToY(normalPdf(z)));
+  }
+  ctx.lineTo(zToX(maxZ), baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Draw Bell Curve Line
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let z = minZ; z <= maxZ; z += 0.05) {
+    const x = zToX(z);
+    const y = pdfToY(normalPdf(z));
+    if (z === minZ) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Base axis line
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padX, baseY);
+  ctx.lineTo(width - padX, baseY);
+  ctx.stroke();
+
+  // Draw cutoffs (-1.96 and +1.96)
+  [-1.96, 0, 1.96].forEach(cutoff => {
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = cutoff === 0 ? '#64748b' : (cutoff > 0 ? '#34d399' : '#f87171');
+    ctx.beginPath();
+    ctx.moveTo(zToX(cutoff), baseY);
+    ctx.lineTo(zToX(cutoff), pdfToY(normalPdf(cutoff)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(cutoff === 0 ? 'Mean' : `${cutoff > 0 ? '+' : ''}${cutoff}`, zToX(cutoff), baseY + 16);
+  });
+
+  // Clamp zValue for drawing
+  const clampedZ = Math.max(minZ, Math.min(maxZ, zValue));
+  const curX = zToX(clampedZ);
+  const curY = pdfToY(normalPdf(clampedZ));
+
+  // Current Z marker
+  ctx.fillStyle = Math.abs(zValue) >= 1.96 ? '#38bdf8' : '#fbbf24';
+  ctx.beginPath();
+  ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Label
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 12px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${label} (Z = ${zValue > 0 ? '+' : ''}${zValue.toFixed(2)})`, curX, curY - 14);
+}
+
+// ==============================================================================
+// TAB 2: AI EVALUATION SUITE
+// ==============================================================================
+
+function recalculateAi() {
+  const seedVar = parseFloat(document.getElementById('aiSeedVariance').value) || 0.0;
+  const tbody = document.querySelector('#aiTable tbody');
+  tbody.innerHTML = '';
+
+  let hasReject = false;
+  let hasPromote = false;
+  let isolatedGain = false;
+  let zeroOrNegativeCount = 0;
+
+  aiBenchmarks.forEach((bm, i) => {
+    const baseP = bm.base / 100.0;
+    const candP = bm.cand / 100.0;
+    const delta = candP - baseP;
+    const pPool = (baseP + candP) / 2.0;
+    const seP = Math.sqrt((pPool * (1.0 - pPool)) / bm.n);
+    const seDiff = Math.sqrt(2.0 * (seP * seP + seedVar));
+    const mdc95 = 1.95996 * seDiff * 100.0;
+    const z = delta / seDiff;
+    const pVal = zToP(z);
+
+    let action = 'HOLD_INCONCLUSIVE';
+    let actionBadge = '<span class="badge badge-warn">HOLD (Jitter)</span>';
+    let diag = 'Fluktuasi stokastik wajar (ns). Simpan komputasi Tier-2.';
+
+    if (z >= 1.95996) {
+      action = 'AUTO_PROMOTE';
+      actionBadge = '<span class="badge badge-p01">AUTO_PROMOTE</span>';
+      diag = 'Peningkatan andal signifikan (p < .05). Layak ke Tier-2.';
+      hasPromote = true;
+      if (z >= 3.0) isolatedGain = true;
+    } else if (z <= -1.95996) {
+      action = 'AUTO_REJECT';
+      actionBadge = '<span class="badge badge-danger">AUTO_REJECT</span>';
+      diag = 'Regresi andal terdeteksi! Auto-block PR di CI/CD.';
+      hasReject = true;
+    }
+
+    if (delta <= 0.001) zeroOrNegativeCount++;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${bm.name}</strong></td>
+      <td><input type="number" style="width:75px;" value="${bm.n}" onchange="updateAiBench(${i}, 'n', this.value)"></td>
+      <td><input type="number" step="0.1" style="width:70px;" value="${bm.base}" onchange="updateAiBench(${i}, 'base', this.value)"></td>
+      <td><input type="number" step="0.1" style="width:70px;" value="${bm.cand}" onchange="updateAiBench(${i}, 'cand', this.value)"></td>
+      <td style="font-weight:700; color:${delta > 0 ? 'var(--accent-green)' : (delta < 0 ? 'var(--accent-red)' : 'var(--text-secondary)')}">${(delta*100) > 0 ? '+' : ''}${(delta*100).toFixed(2)}%</td>
+      <td>${(seDiff*100).toFixed(2)}%</td>
+      <td>${mdc95.toFixed(2)}%</td>
+      <td>${z > 0 ? '+' : ''}${z.toFixed(2)}</td>
+      <td>${pVal < 0.0001 ? '< .0001' : pVal.toFixed(4)}</td>
+      <td>${actionBadge}</td>
+      <td style="font-size:0.8rem; color:var(--text-secondary);">${diag}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const promptExploit = isolatedGain && (zeroOrNegativeCount >= 1);
+  const globalBadge = document.getElementById('aiGlobalGatingBadge');
+  const banner = document.getElementById('aiAlertBanner');
+
+  if (hasReject) {
+    globalBadge.className = 'badge badge-danger';
+    globalBadge.innerText = 'AUTO_REJECT';
+    banner.className = 'alert-banner danger';
+    banner.innerHTML = '<strong>🔴 Gagal CI/CD Gate:</strong> Terdeteksi regresi andal pada setidaknya 1 benchmark kritis. PR ditolak otomatis guna mencegah degradasi model produksi.';
+  } else if (promptExploit) {
+    globalBadge.className = 'badge badge-warn';
+    globalBadge.innerText = 'FLAG_FOR_REVIEW';
+    banner.className = 'alert-banner warning';
+    banner.innerHTML = '<strong>⚠️ Peringatan Digital Practice Effect:</strong> Terdeteksi lonjakan terisolasi (Z >= 3.0) pada satu benchmark sementara domain penalaran lain stagnan/negatif. Diduga kuat overfitting parsing prompt regex, bukan kenaikan kecerdasan umum.';
+  } else if (hasPromote) {
+    globalBadge.className = 'badge badge-p01';
+    globalBadge.innerText = 'AUTO_PROMOTE';
+    banner.className = 'alert-banner';
+    banner.innerHTML = '<strong>🟢 Lolos Tier-1 Automated Gate:</strong> Kemajuan andal sejati terverifikasi lintas domain tanpa regresi. Promosikan ke evaluasi mendalam Tier-2 (LLM-as-a-Judge & Reviewer Manusia).';
+  } else {
+    globalBadge.className = 'badge badge-ns';
+    globalBadge.innerText = 'HOLD_INCONCLUSIVE';
+    banner.className = 'alert-banner';
+    banner.innerHTML = '<strong>🟡 Status Inconclusive:</strong> Selisih akurasi berada di dalam rentang galat pengukuran stokastik (ns). Tolak rollback darurat, simpan anggaran evaluasi manusia.';
+  }
+}
+
+function updateAiBench(index, field, val) {
+  aiBenchmarks[index][field] = parseFloat(val) || 0;
+  recalculateAi();
+}
+
+function addBenchmarkRow() {
+  const name = prompt("Masukkan nama benchmark baru (misal: IFEval, DROP, OlympiadBench):", "Custom-Bench");
+  if (!name) return;
+  aiBenchmarks.push({ name: name, n: 1000, base: 70.0, cand: 70.5 });
+  recalculateAi();
+}
+
+// ==============================================================================
+// PRESETS
+// ==============================================================================
+
+function applyRiasPreset(type) {
+  document.querySelectorAll('#tab-rias .preset-chip').forEach(c => c.classList.remove('active'));
+  if (event) event.target.classList.add('active');
+
+  if (type === 'par_sample') {
+    RIAS_INDICES[0].t1 = 97;  RIAS_INDICES[0].t2 = 111; // VIX
+    RIAS_INDICES[1].t1 = 102; RIAS_INDICES[1].t2 = 109; // NIX
+    RIAS_INDICES[2].t1 = 99;  RIAS_INDICES[2].t2 = 112; // CIX
+    RIAS_INDICES[3].t1 = 137; RIAS_INDICES[3].t2 = 146; // CMX
+    RIAS_INDICES[4].t1 = 100; RIAS_INDICES[4].t2 = 100; // SPI
+    RIAS_INDICES[5].t1 = 137; RIAS_INDICES[5].t2 = 145; // TVB
+    RIAS_INDICES[6].t1 = 81;  RIAS_INDICES[6].t2 = 91;  // TNB
+    RIAS_INDICES[7].t1 = 110; RIAS_INDICES[7].t2 = 121; // TTB
+    selectedRiasIndex = 'CIX';
+  } else if (type === 'chelune_vix') {
+    selectedRiasIndex = 'VIX';
+  } else if (type === 'tbi_recovery') {
+    RIAS_INDICES[2].t1 = 76; RIAS_INDICES[2].t2 = 92; // CIX
+    selectedRiasIndex = 'CIX';
+  } else if (type === 'cmx_ceiling') {
+    selectedRiasIndex = 'CMX';
+  }
+
+  recalculateRias();
+}
+
+function applyAiPreset(type) {
+  document.querySelectorAll('#tab-ai .preset-chip').forEach(c => c.classList.remove('active'));
+  if (event) event.target.classList.add('active');
+
+  if (type === 'mmlu_panic') {
+    aiBenchmarks = [
+      { name: "MMLU-Pro", n: 12000, base: 65.40, cand: 64.75 },
+      { name: "GSM8K", n: 1319, base: 74.20, cand: 74.40 },
+      { name: "MATH-500", n: 500, base: 34.10, cand: 34.20 },
+      { name: "HumanEval", n: 164, base: 71.30, cand: 71.30 }
+    ];
+  } else if (type === 'prompt_overfit') {
+    aiBenchmarks = [
+      { name: "MMLU-Pro", n: 12000, base: 65.40, cand: 65.30 },
+      { name: "GSM8K", n: 1319, base: 74.20, cand: 83.50 },
+      { name: "MATH-500", n: 500, base: 34.10, cand: 33.80 },
+      { name: "HumanEval", n: 164, base: 71.30, cand: 71.95 }
+    ];
+  } else if (type === 'valid_promote') {
+    aiBenchmarks = [
+      { name: "MMLU-Pro", n: 12000, base: 65.40, cand: 67.20 },
+      { name: "GSM8K", n: 1319, base: 74.20, cand: 78.50 },
+      { name: "MATH-500", n: 500, base: 34.10, cand: 38.00 },
+      { name: "HumanEval", n: 164, base: 71.30, cand: 75.00 }
+    ];
+  } else if (type === 'severe_reject') {
+    aiBenchmarks = [
+      { name: "MMLU-Pro", n: 12000, base: 65.40, cand: 62.10 },
+      { name: "GSM8K", n: 1319, base: 74.20, cand: 68.00 },
+      { name: "MATH-500", n: 500, base: 34.10, cand: 29.50 },
+      { name: "HumanEval", n: 164, base: 71.30, cand: 64.00 }
+    ];
+  }
+
+  recalculateAi();
+}
+
+// ==============================================================================
+// UI HELPERS
+// ==============================================================================
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+
+  if (tab === 'rias') {
+    document.querySelectorAll('.tab-btn')[0].classList.add('active');
+    document.getElementById('tab-rias').style.display = 'block';
+    recalculateRias();
+  } else {
+    document.querySelectorAll('.tab-btn')[1].classList.add('active');
+    document.getElementById('tab-ai').style.display = 'block';
+    recalculateAi();
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('themeToggle').innerText = next === 'light' ? '🌙 Gelap' : '☀️ Terang';
+  recalculateRias();
+}
+
+function copyReport() {
+  const activeTab = document.getElementById('tab-rias').style.display !== 'none' ? 'rias' : 'ai';
+  let text = '';
+  if (activeTab === 'rias') {
+    text = `=== LAPORAN EVALUASI PERUBAHAN ANDAL RIAS-2 NU ===\n`;
+    RIAS_INDICES.forEach(idx => {
+      const se_diff = (15.0 * Math.sqrt(2.0 * (1.0 - idx.r))).toFixed(2);
+      const delta = idx.t2 - idx.t1;
+      const z = (delta / se_diff).toFixed(2);
+      text += `[${idx.code}] T1=${idx.t1}, T2=${idx.t2}, Delta=${delta > 0 ? '+' : ''}${delta}, SE_diff=${se_diff}, RCI_Z=${z}\n`;
+    });
+  } else {
+    text = `=== LAPORAN CI/CD GATING EVALUASI AI ===\n`;
+    aiBenchmarks.forEach(bm => {
+      text += `[${bm.name}] Base=${bm.base}%, Cand=${bm.cand}%, Delta=${(bm.cand - bm.base).toFixed(2)}%\n`;
+    });
+    text += `Keputusan Gating: ${document.getElementById('aiGlobalGatingBadge').innerText}\n`;
+  }
+
+  navigator.clipboard.writeText(text).then(() => {
+    alert("Laporan audit berhasil disalin ke clipboard!");
+  });
+}
+
+// Init
+window.onload = () => {
+  recalculateRias();
+};
+window.onresize = () => {
+  recalculateRias();
+};
+</script>
+
+</body>
+</html>
