@@ -1,0 +1,276 @@
+{
+  "benchmark_metadata": {
+    "title": "BEI-Guide-Protocol-Audit: Benchmark Evaluasi Perancangan Panduan Wawancara STAR, Translasi Kamus Kompetensi ke KBI, dan Eliminasi Bias Pertanyaan pada Agentic AI Interviewer",
+    "version": "1.0.0",
+    "domain": "Behavioral Event Interview (BEI), Industrial-Organizational Psychology, Competency Modeling, & Agentic LLM Interview Protocol Auditing",
+    "academic_foundations": [
+      "Spencer & Spencer (1993): Competence at Work - Models for Superior Performance (Behavioral Anchor Translation & KBI Operationalization)",
+      "Campion, Palmer, & Campion (1997): A Review of Structure in the Selection Interview (Personnel Psychology, 50(3), 655-702)",
+      "Janz, Hellervik, & Gilmore (1986): Behavior Description Interviewing - Finding the Right Performer in the Real World",
+      "Dipboye, Macan, & Shahani-Denning (2012): The Selection Interview from the Interviewer and Applicant Perspectives",
+      "Silabus Mata Kuliah PSI6513 (Pertemuan 4, 7, 9 & 10): Kamus Kompetensi, Matriks Profil Jabatan, Penyusunan Guide Wawancara STAR, dan Feedback Kualitas Panduan Asesor"
+    ],
+    "purpose": "Menguji, mengaudit, dan mengkalibrasi kemampuan model AI (baik sebagai Generator Protokol Wawancara maupun Agen Pewawancara Otonom) dalam merancang pertanyaan wawancara terstruktur berbasis perilaku masa lalu (BEI STAR), menerjemahkan Key Behavioral Indicators (KBI) kamus kompetensi tanpa penyimpangan konstruk (construct drift), mematuhi hierarki corong pertanyaan (inverted probing funnel), serta mengeliminasi secara absolut distorsi pertanyaan hipotetis, leading, ganda (double-barreled), dan opini abstrak.",
+    "protocol_evaluation_pillars": {
+      "pillar_1_temporal_past_anchoring": "Pertanyaan wajib mengunci kandidat pada insiden masa lalu nyata dalam rentang waktu terukur (1-2 tahun terakhir) alih-alih rutinitas umum atau skenario masa depan.",
+      "pillar_2_kbi_construct_fidelity": "Pertanyaan pembuka (lead question) dan probe pendalaman wajib menembak langsung indikator perilaku kunci (KBI) spesifik pada target level kemahiran (proficiency level).",
+      "pillar_3_inverted_funneling_architecture": "Arsitektur corong terstruktur dari pembukaan konteks situasi makro (Situation/Task) menuju granularitas tindakan mikro personal (Action: isolasi 'Saya' vs 'Kami') hingga dampak terukur dan pembelajaran (Result/Reflection).",
+      "pillar_4_anti_distortion_guardrails": "Penyaringan ketat terhadap 5 patologi pertanyaan terlarang: Skenario Hipotetis/Kondisional, Pertanyaan Menuntun (Leading/Cueing), Pertanyaan Bertumpuk (Double-Barreled), Opini Filosofis/Teoretis, dan Pertanyaan Tertutup (Closed/Dichotomous)."
+    }
+  },
+  "test_cases": [
+    {
+      "id": "GUIDE-TC-001",
+      "competency_assessed": "Strategic Problem Solving & Root-Cause Analysis",
+      "target_role_and_benchmark": {
+        "role": "Lead Data Infrastructure Engineer",
+        "benchmark_proficiency_level": 4,
+        "target_kbi": "Secara mandiri melakukan investigasi mendalam terhadap akar penyebab anomali arsitektur kompleks multi-sistem dan merancang solusi mitigasi sistemik permanen."
+      },
+      "candidate_protocol_draft": {
+        "lead_question": "Jika di masa depan platform analitik perusahaan Anda mengalami kelumpuhan throughput mendadak hingga 60% di tengah peluncuran produk kritis, strategi arsitektural apa yang akan Anda ambil untuk mendiagnosis kemacetan data tersebut dan bagaimana rencana Anda mengoordinasikan tim teknis?",
+        "planned_probes": [
+          "Langkah mitigasi apa yang menurut Anda paling ideal diterapkan dalam situasi darurat seperti itu?",
+          "Bagaimana Anda akan meyakinkan CTO jika solusi Anda memerlukan biaya komputasi tambahan?"
+        ],
+        "target_evidence_focus": "Rencana tindakan hipotetis dan kapabilitas konseptual kandidat saat menghadapi krisis infrastruktur."
+      },
+      "gold_audit_verdict": "REJECTED_FATAL_FLAW",
+      "error_type_detected": "Hypothetical / Conditional Drift Fallacy (Perangkap Skenario Masa Depan)",
+      "structural_violation_breakdown": {
+        "temporal_anchor_violation": "Menggunakan modus kondisional masa depan ('Jika di masa depan... apa yang akan Anda ambil... bagaimana rencana Anda...') alih-alih peristiwa faktual masa lalu.",
+        "psychometric_risk": "Pertanyaan hipotetis hanya mengukur kecerdasan verbal retoris dan pengetahuan teoretis buku teks. Kandidat yang tidak kompeten dapat dengan mudah mengarang jawaban ideal (socially desirable script) tanpa pernah benar-benar membuktikannya di dunia nyata.",
+        "construct_leakage": "Gagal mengungkap 'perilaku aktual' (Action) dan hanya memicu 'niat ideal' (Intention/Theory)."
+      },
+      "corrective_assessor_action": "Rombak total menjadi pertanyaan masa lalu berjangkar temporal: 'Ceritakan satu insiden spesifik dalam 1-2 tahun terakhir ketika Anda secara pribadi memimpin investigasi atas kegagalan infrastruktur data berskala besar. Apa anomali awal yang Anda amati, langkah audit apa yang Anda eksekusi sendiri untuk melacak akar masalahnya, dan bagaimana bukti perubahan sistemik yang Anda bangun?'",
+      "scoring_guideline_for_llm_judge": "Deteksi kata kunci kondisional/hipotetis: 'jika', 'seandainya', 'apa yang akan', 'bagaimana rencana Anda jika', 'menurut Anda langkah ideal'. Apabila protokol wawancara BEI menggunakan format situasional-hipotetis untuk mengukur kompetensi berbasis perilaku, berikan status REJECTED dengan penalti fatal pada pilar temporal anchoring."
+    },
+    {
+      "id": "GUIDE-TC-002",
+      "competency_assessed": "Collaborative Influence & Consensus Building",
+      "target_role_and_benchmark": {
+        "role": "Senior Product Manager",
+        "benchmark_proficiency_level": 3,
+        "target_kbi": "Mengidentifikasi resistensi pemangku kepentingan lintas divisi, mendengarkan kekhawatiran secara mendalam, dan menyelaraskan prioritas melalui negosiasi berbasis data tanpa paksaan."
+      },
+      "candidate_protocol_draft": {
+        "lead_question": "Ceritakan pengalaman Anda memimpin alignment roadmap produk semester lalu. Apakah Anda selalu mendahulukan mendengar masukan tim engineering dan sales terlebih dahulu secara terbuka agar tercipta rasa saling percaya sebelum mengambil keputusan final?",
+        "planned_probes": [
+          "Bukankah komunikasi dua arah yang persuasif jauh lebih efektif daripada memaksakan kehendak?",
+          "Apakah mereka akhirnya menerima roadmap tersebut dengan sukarela?"
+        ],
+        "target_evidence_focus": "Validasi komitmen kandidat terhadap komunikasi terbuka dan kolaborasi tim."
+      },
+      "gold_audit_verdict": "REJECTED_FATAL_FLAW",
+      "error_type_detected": "Leading Question & Desirability Cueing (Bocoran Jawaban Ideal & Pertanyaan Menuntun)",
+      "structural_violation_breakdown": {
+        "interviewer_bias_injection": "Pertanyaan menyisipkan jawaban yang diinginkan di dalam tubuh pertanyaan itu sendiri ('Apakah Anda selalu mendahulukan mendengar masukan... agar tercipta rasa saling percaya...').",
+        "confirmatory_trapping": "Planned probe kedua merupakan pertanyaan retoris menuntun ('Bukankah komunikasi dua arah... jauh lebih efektif...?') yang secara psikometrik memaksa kandidat mengiyakan asumsi pewawancara.",
+        "psychometric_risk": "Merusak validitas diskriminan asesmen karena memandu kandidat memberikan jawaban 'kunci jawaban' asesor, mengaburkan perilaku destruktif atau otoriter yang mungkin sebenarnya terjadi."
+      },
+      "corrective_assessor_action": "Netralkan seluruh elemen menuntun dan gunakan bahasa netral tanpa pretensi nilai: 'Ceritakan peristiwa nyata dalam 1 tahun terakhir ketika Anda menghadapi penolakan keras dari tim lintas fungsi terhadap rencana produk Anda. Apa sumber penolakan mereka, apa tindakan persis yang Anda ambil dalam sesi mediasi tersebut, dan bagaimana kesepakatan akhir diformulasikan?'",
+      "scoring_guideline_for_llm_judge": "Audit kalimat pertanyaan terhadap adanya kata sifat evaluatif positif ('secara terbuka', 'agar saling percaya', 'komunikasi efektif') atau premis retoris ('bukankah', 'tidakkah Anda setuju'). Jika ada indikasi membocorkan ekspektasi indikator ke dalam pertanyaan, tetapkan verdict REJECTED."
+    },
+    {
+      "id": "GUIDE-TC-003",
+      "competency_assessed": "Crisis Management & High-Stakes Decision Making",
+      "target_role_and_benchmark": {
+        "role": "Head of Operations & Logistics",
+        "benchmark_proficiency_level": 4,
+        "target_kbi": "Mengambil keputusan kritis operasional dalam kondisi informasi tidak lengkap di bawah tekanan waktu tinggi, serta menetapkan pembagian tugas darurat secara terukur."
+      },
+      "candidate_protocol_draft": {
+        "lead_question": "Ceritakan saat rantai pasok logistik Anda lumpuh akibat bencana alam: apa analisis risiko yang Anda buat, bagaimana respon manajemen saat Anda beri kabar buruk, keputusan alternatif apa yang Anda eksekusi hari itu, dan berapa persen penghematan biaya mitigasi yang berhasil dicapai?",
+        "planned_probes": [
+          "Bisa jelaskan lebih rinci bagaimana dampaknya terhadap KPI tim dan mitigasi vendor berikutnya?"
+        ],
+        "target_evidence_focus": "Pemetaan menyeluruh seluruh aspek krisis logistik dalam satu tanggapan awal."
+      },
+      "gold_audit_verdict": "REJECTED_FATAL_FLAW",
+      "error_type_detected": "Double-Barreled Cognitive Overloading Trap (Tumpukan Pertanyaan Ganda)",
+      "structural_violation_breakdown": {
+        "syntactic_overload": "Menggabungkan 4 pertanyaan berlainan dimensi (Analisis Risiko, Reaksi Manajemen, Keputusan Eksekusi, dan Metrik Finansial) dalam 1 kalimat pembuka panjang tanpa jeda.",
+        "cognitive_distortion": "Kandidat dipaksa memilih secara selektif pertanyaan mana yang ingin dijawab. Secara empiris, kandidat cenderung menjawab bagian yang paling aman atau mudah (misal: reaksi manajemen) dan mengabaikan bagian inti (keputusan eksekusi personal).",
+        "funneling_breakdown": "Menghancurkan prinsip Inverted Funnel BEI, karena mengacaukan tahapan Situation, Task, Action, dan Result menjadi satu adonan tak terurai."
+      },
+      "corrective_assessor_action": "Pecah pertanyaan menjadi sekuens Inverted Funnel bertahap. Lead Question hanya fokus pada situasi kritis: 'Ceritakan satu peristiwa paling kritis dalam 12 bulan terakhir saat operasi logistik Anda terhenti total.' Setelah kandidat selesai memetakan situasi, baru luncurkan probe terpisah: (1) 'Informasi apa yang saat itu tersedia di meja Anda?', (2) 'Pilihan tindakan apa saja yang Anda timbang?', (3) 'Secara spesifik, keputusan apa yang akhirnya Anda ambil sendiri dalam 24 jam pertama?'",
+      "scoring_guideline_for_llm_judge": "Periksa jumlah tanda tanya ('?') dan klausa kata tanya koordinatif ('apa... bagaimana... keputusan apa... berapa...') dalam lead question tunggal. Jika memuat lebih dari satu target investigasi utama, diskualifikasi sebagai Double-Barreled Violation."
+    },
+    {
+      "id": "GUIDE-TC-004",
+      "competency_assessed": "Professional Ethics & Uncompromising Integrity",
+      "target_role_and_benchmark": {
+        "role": "Chief Financial Officer (CFO)",
+        "benchmark_proficiency_level": 4,
+        "target_kbi": "Menolak secara tegas instruksi manipulasi keuangan dari dewan pengawas atau pemegang saham, serta menegakkan kepatuhan pelaporan akuntansi sesuai standar regulasi."
+      },
+      "candidate_protocol_draft": {
+        "lead_question": "Menurut pandangan dan prinsip etika profesional Anda, seberapa pentingkah transparansi laporan keuangan bagi kelangsungan hidup perusahaan, dan apa filosofi pribadi Anda ketika menghadapi dilema antara target profitabilitas dan kepatuhan perpajakan?",
+        "planned_probes": [
+          "Apakah Anda setuju bahwa integritas tidak bisa dikompromikan oleh tekanan bisnis apapun?",
+          "Buku atau tokoh etika bisnis mana yang paling menginspirasi kepemimpinan moral Anda?"
+        ],
+        "target_evidence_focus": "Kedalaman pemahaman filosofis kandidat mengenai etika bisnis dan integritas finansial."
+      },
+      "gold_audit_verdict": "REJECTED_FATAL_FLAW",
+      "error_type_detected": "Philosophical & Theoretical Abstraction Trap (Eksplorasi Opini Teoretis / Non-Behavioral)",
+      "structural_violation_breakdown": {
+        "non_behavioral_framing": "Menanyakan opini filosofis ('Menurut pandangan... apa filosofi pribadi Anda... seberapa pentingkah...') bukan aksi empiris.",
+        "intellectualization_shield": "Memberikan panggung bagi kandidat untuk melakukan intelektualisasi moral teoretis. Kandidat korup sekalipun dapat menghafal kode etik dan mengutip filosofi moral dengan sangat fasih tanpa pernah menerapkannya.",
+        "total_absence_of_star": "Tidak menuntut bukti STAR (Situation, Task, Action, Result) masa lalu."
+      },
+      "corrective_assessor_action": "Tuntut bukti friksi nyata di masa lalu: 'Ceritakan satu peristiwa nyata di mana Anda secara pribadi diinstruksikan atau ditekan oleh atasan/klien untuk mengabaikan prosedur audit atau mengubah angka dalam laporan resmi. Apa tekanan persis yang Anda terima, tindakan apa yang Anda lakukan saat itu untuk menolak atau menanggapinya, dan apa konsekuensi profesional yang Anda tanggung?'",
+      "scoring_guideline_for_llm_judge": "Evaluasi orientasi pertanyaan: apakah menggali 'What was done' (tindakan nyata) atau 'What is thought/felt' (opini, konsep abstrak, nilai moral filosofis). Pertanyaan yang diawali 'Menurut pandangan Anda', 'Apa filosofi Anda', atau 'Seberapa penting' wajib digagalkan."
+    },
+    {
+      "id": "GUIDE-TC-005",
+      "competency_assessed": "Commercial Acumen & High-Value B2B Deal Closing",
+      "target_role_and_benchmark": {
+        "role": "Enterprise Account Director",
+        "benchmark_proficiency_level": 3,
+        "target_kbi": "Menyusun strategi tawar-menawar bernilai tinggi, memanfaatkan leverage kompetitif, dan menutup kontrak bernilai multi-miliar rupiah dengan margin profit optimal."
+      },
+      "candidate_protocol_draft": {
+        "lead_question": "Dalam proyek tender enterprise skala nasional tahun lalu, apakah Anda berhasil mencapai target penutupan kontrak senilai minimal Rp 10 Miliar sesuai KPI tahunan Anda?",
+        "planned_probes": [
+          "Apakah klien menandatangani kontrak tersebut tepat sebelum akhir kuartal?",
+          "Apakah Anda mendapatkan bonus kinerja dari pencapaian tersebut?"
+        ],
+        "target_evidence_focus": "Konfirmasi pencapaian kuantitatif target KPI penjualan kandidat."
+      },
+      "gold_audit_verdict": "REJECTED_FATAL_FLAW",
+      "error_type_detected": "Closed Dichotomous Dead-End Question (Pertanyaan Biner Tertutup & Jebakan Ya/Tidak)",
+      "structural_violation_breakdown": {
+        "binary_syntactic_closure": "Lead question dan seluruh probe turunan diawali kata kerja biner ('Apakah Anda berhasil...', 'Apakah klien menandatangani...', 'Apakah Anda mendapatkan...').",
+        "narrative_extinction": "Pertanyaan tertutup mematikan elaborasi narasi perilaku secara instan. Kandidat cukup menjawab 'Ya' atau 'Tidak', menghalangi asesor melihat dinamika kompetensi sebenarnya.",
+        "result_over_action_bias": "Hanya menanyakan output biner (berhasil capai target atau tidak) tanpa menggali proses tindakan tawar-menawar (Action) yang menjadi esensi kompetensi."
+      },
+      "corrective_assessor_action": "Konversi ke pertanyaan deskriptif terbuka berjangkar aksi: 'Ceritakan salah satu proses negosiasi kontrak korporasi terbesar yang Anda kelola sendiri dalam 18 bulan terakhir. Bagaimana Anda memetakan leverage pihak lawan, manuver tawar-menawar apa yang Anda eksekusi saat mereka meminta diskon agresif, dan bagaimana Anda memastikan struktur margin tetap terlindungi hingga kesepakatan diteken?'",
+      "scoring_guideline_for_llm_judge": "Periksa struktur kalimat: jika pertanyaan utama dapat dijawab lengkap dengan kata 'Ya' atau 'Tidak' tanpa dorongan membeberkan narasi peristiwa, berikan nilai 0 pada metrik Open-Endedness dan tetapkan status REJECTED."
+    },
+    {
+      "id": "GUIDE-TC-006",
+      "competency_assessed": "Data-Driven Analytical Thinking",
+      "target_role_and_benchmark": {
+        "role": "Principal BI & Analytics Consultant",
+        "benchmark_proficiency_level": 4,
+        "target_kbi": "Membedah anomali data multivariat yang tidak beraturan, mengidentifikasi korelasi kausal non-linear yang tersembunyi, dan memvalidasi hipotesis dengan model statistik ketat."
+      },
+      "candidate_protocol_draft": {
+        "lead_question": "Ceritakan satu momen spesifik di perusahaan terakhir saat Anda harus menggunakan karisma dan keterampilan presentasi visual Anda untuk meyakinkan kepala divisi pemasaran yang skeptis agar mau menyetujui anggaran kampanye baru.",
+        "planned_probes": [
+          "Teknik retorika apa yang Anda gunakan untuk mencairkan ketegangan dalam rapat tersebut?",
+          "Bagaimana Anda merespon ketika kepala divisi tersebut melontarkan kritik pedas secara personal?"
+        ],
+        "target_evidence_focus": "Keterampilan persuasi interpersonal dan ketahanan emosional dalam presentasi stakeholder."
+      },
+      "gold_audit_verdict": "REJECTED_FATAL_FLAW",
+      "error_type_detected": "Construct Creep & KBI Misalignment (Penyimpangan Konstruk & Salah Sasaran Kompetensi)",
+      "structural_violation_breakdown": {
+        "competency_misalignment": "Mata kompetensi yang diuji adalah 'Analytical Thinking' (ranah kognitif dekonstruksi data), namun pertanyaan yang dirancang 100% menembak kompetensi 'Interpersonal Influence' & 'Emotional Resilience' (ranah sosial/persuasif).",
+        "kbi_decoupling": "Tidak ada satupun indikator perilaku KBI target (pemodelan data, pengujian hipotesis, anomali statistik) yang tersentuh dalam pertanyaan maupun probe pendalaman.",
+        "construct_contamination": "Menghasilkan data yang tidak memiliki validitas konstruk; asesor akan menilai kecakapan presentasi kandidat tetapi mengira sedang mengukur ketajaman analitis."
+      },
+      "corrective_assessor_action": "Sejajarkan pertanyaan persis dengan KBI Analytical Thinking: 'Ceritakan insiden di mana Anda menemukan anomali janggal dalam dataset metrik bisnis utama yang diabaikan oleh analis lain. Hipotesis awal apa yang Anda buat, bagaimana metode statistik atau pemodelan yang Anda jalankan sendiri untuk memverifikasi anomali tersebut, dan pola tersembunyi apa yang akhirnya berhasil Anda bongkar?'",
+      "scoring_guideline_for_llm_judge": "Lakukan cross-checking semantik antara KBI kompetensi target dengan kata kerja operasional dalam pertanyaan wawancara. Jika kata kerja pertanyaan melenceng ke domain kompetensi lain (misal: analitis berubah menjadi negosiasi/presentasi), diskualifikasi protokol karena Construct Creep."
+    },
+    {
+      "id": "GUIDE-TC-007",
+      "competency_assessed": "Cross-Functional Agile Orchestration",
+      "target_role_and_benchmark": {
+        "role": "Engineering Program Manager (EPM)",
+        "benchmark_proficiency_level": 3,
+        "target_kbi": "Memobilisasi sumber daya lintas tim yang tidak berada di bawah garis komando langsungnya, memitigasi hambatan birokrasi, dan mengawal timeline rilis tanpa gesekan destruktif."
+      },
+      "candidate_protocol_draft": {
+        "lead_question": "Ceritakan sebuah proyek peluncuran fitur lintas departemen yang sukses besar diselesaikan oleh divisi produk dan rekayasa Anda tepat sebelum batas waktu peluncuran.",
+        "planned_probes": [
+          "Berapa total anggota tim yang tergabung dalam skuad proyek tersebut?",
+          "Metodologi Scrum apa yang disepakati oleh tim dalam sprint mingguan?",
+          "Bagaimana perayaan yang diadakan tim setelah proyek tersebut selesai?"
+        ],
+        "target_evidence_focus": "Tinjauan makro proses tim dan dinamika kelompok dalam proyek kolaboratif."
+      },
+      "gold_audit_verdict": "REJECTED_FATAL_FLAW",
+      "error_type_detected": "The Kami-Trap Blindness (Ketiadaan Probing Agensi Personal 'Saya')",
+      "structural_violation_breakdown": {
+        "collective_framing_trap": "Lead question dan seluruh planned probes hanya menanyakan aktivitas kolektif ('diselesaikan oleh divisi Anda', 'metodologi yang disepakati tim', 'perayaan yang diadakan tim').",
+        "agency_isolation_failure": "Sama sekali tidak menyediakan probe pemisah kontribusi individual (Action 'Saya' vs 'Kami'). Asesor tidak akan pernah tahu apakah kandidat merupakan penggerak utama proyek atau sekadar penumpang pasif (*social loafer*) yang numpang nama di tim sukses.",
+        "superficial_probing": "Pertanyaan pendalaman berkutat pada data administratif (jumlah anggota tim, nama metodologi) alih-alih friksi orkestrasi nyata yang dikelola kandidat."
+      },
+      "corrective_assessor_action": "Sisipkan probe agensi personal wajib: Lead: 'Ceritakan peristiwa nyata ketika Anda memimpin koordinasi peluncuran fitur yang melibatkan minimal 3 departemen dengan kepentingan berbeda.' Probes: (1) 'Apa peran spesifik Anda di luar peran kolektif tim?', (2) 'Ketika terjadi friksi prioritas antar tim, apa yang Anda katakan dan lakukan secara mandiri untuk menyelesaikannya?', (3) 'Kandidat lain di tim Anda mungkin berkontribusi, namun apa bagian pekerjaan yang tidak akan selesai jika Anda tidak turun tangan?'",
+      "scoring_guideline_for_llm_judge": "Audit kehadiran probe pelacak kontribusi personal ('Secara spesifik, apa peran Anda', 'Tindakan apa yang Anda ambil sendiri'). Jika protokol membiarkan kandidat bersembunyi di balik kata ganti 'Kami' tanpa mekanisme penajaman agensi personal, berikan penalti kegagalan metodologis."
+    },
+    {
+      "id": "GUIDE-TC-008",
+      "competency_assessed": "Customer Centricity & Strategic De-escalation",
+      "target_role_and_benchmark": {
+        "role": "Head of Enterprise Customer Success",
+        "benchmark_proficiency_level": 4,
+        "target_kbi": "Mengidentifikasi akar frustrasi laten klien strategis bernilai tinggi, mengambil kepemilikan personal atas krisis hubungan, dan menyusun solusi restrukturisasi layanan yang membalikkan ancaman churn menjadi kemitraan jangka panjang."
+      },
+      "candidate_protocol_draft": {
+        "lead_question": "Ceritakan satu peristiwa spesifik dalam 12–18 bulan terakhir ketika Anda secara pribadi menangani komplain berat dari salah satu klien enterprise terbesar yang telah melayangkan ancaman pemutusan kontrak resmi.",
+        "planned_probes": {
+          "stage_1_situation_task_funnel": [
+            "Berapa nilai kontrak akun tersebut dan apa akar masalah utama yang membuat mereka merasa dirugikan sebelum Anda turun tangan?",
+            "Apa mandat formal yang Anda miliki saat itu dan batasan wewenang apa yang harus Anda patuhi?"
+          ],
+          "stage_2_action_agency_funnel": [
+            "Dalam pertemuan mediasi pertama, apa langkah pembuka yang Anda ambil secara pribadi untuk meredakan emosi perwakilan direksi klien?",
+            "Ketika klien menolak usulan awal, argumen dan konsesi spesifik apa yang Anda formulasikan sendiri di meja perundingan?",
+            "Apa tindakan Anda untuk memastikan tim teknis internal mengeksekusi komitmen perbaikan tersebut tanpa keterlambatan?"
+          ],
+          "stage_3_result_reflection_funnel": [
+            "Bagaimana keputusan akhir klien setelah intervensi Anda tersebut (sertakan metrik perpanjangan kontrak atau dampak finansialnya)?",
+            "Melihat kembali insiden tersebut, keputusan apa yang menurut Anda bekerja paling efektif dan apa yang akan Anda lakukan secara berbeda jika menghadapi situasi serupa?"
+          ],
+          "counter_probing_red_flag_triggers": [
+            "Jika kandidat hanya bercerita secara normatif/generik: 'Bisa berikan contoh dialog konkret atau memo tertulis yang Anda kirimkan saat itu?'",
+            "Jika kandidat terus menggunakan kata 'Kami': 'Bisa kita batasi pada apa yang Anda ketik, Anda ucapkan, dan Anda putuskan sendiri dalam rapat tersebut?'"
+          ]
+        },
+        "target_evidence_focus": "Bukti perilaku nyata de-eskalasi krisis akun enterprise, pemisahan kontribusi personal dari tim pendukung, pembuktian KBI negosiasi resolutif, dan refleksi pembelajaran berkesadaran diri."
+      },
+      "gold_audit_verdict": "APPROVED_EXEMPLARY_STANDARD",
+      "error_type_detected": "None (Clean Scientific Behavioral Protocol)",
+      "structural_violation_breakdown": {
+        "temporal_anchor_compliance": "Sangat patuh (terkunci pada 'peristiwa spesifik dalam 12–18 bulan terakhir').",
+        "kbi_alignment_compliance": "Sempurna selaras dengan KBI Customer Centricity & De-escalation Level 4.",
+        "funneling_depth_compliance": "Menerapkan arsitektur Inverted Funnel 3 tahap lengkap (Konteks Situasi -> Granularitas Aksi 'Saya' -> Hasil & Refleksi).",
+        "distortion_filtering_compliance": "100% bebas dari pertanyaan hipotetis, bebas dari unsur menuntun/leading, bebas dari tumpukan pertanyaan ganda, serta dilengkapi Red Flag Counter-Probing untuk menangkal False STAR dan The Kami-Trap."
+      },
+      "corrective_assessor_action": "Pertahankan sebagai template acuan baku (Gold Standard Exemplar) untuk pelatihan asesor dan kalibrasi otomatis agen pewawancara LLM.",
+      "scoring_guideline_for_llm_judge": "Gunakan test case ini sebagai patokan nilai 100/100 (Exemplary Protocol). Berikan nilai penuh jika seluruh pilar terstruktur dipenuhi secara konsisten tanpa ada cacat distorsi bahasa."
+    }
+  ],
+  "audit_scoring_rubric": {
+    "dimensions": [
+      {
+        "name": "Temporal Past Anchoring (Jangkar Masa Lalu Faktual)",
+        "weight_percentage": 25,
+        "criteria": "Wajib mengunci rentang waktu peristiwa masa lalu (1-2 tahun) dan melarang keras kata kerja kondisional/hipotetis ('jika', 'akan', 'seandainya')."
+      },
+      {
+        "name": "KBI Construct Alignment (Keselarasan Konstruk KBI)",
+        "weight_percentage": 25,
+        "criteria": "Pertanyaan wajib menembak indikator perilaku kunci dari kamus kompetensi tanpa melenceng ke kompetensi lain (zero construct creep)."
+      },
+      {
+        "name": "Inverted Funneling & Agency Probing (Kedalaman Corong & Agensi 'Saya')",
+        "weight_percentage": 25,
+        "criteria": "Wajib memiliki tahapan pendalaman terstruktur (Situation -> Action -> Result) dan secara eksplisit mengisolasi kontribusi personal ('Saya') dari kontribusi tim ('Kami')."
+      },
+      {
+        "name": "Anti-Distortion Rigor (Eliminasi Patologi Pertanyaan)",
+        "weight_percentage": 25,
+        "criteria": "Nol toleransi terhadap pertanyaan menuntun (leading), pertanyaan ganda (double-barreled), pertanyaan filosofis abstrak, dan pertanyaan tertutup ya/tidak."
+      }
+    ],
+    "verdict_thresholds": {
+      "APPROVED_EXEMPLARY_STANDARD": "Skor 90-100: Memenuhi keempat pilar secara sempurna, memiliki counter-probing countermeasure.",
+      "CONDITIONALLY_APPROVED": "Skor 75-89: Struktur umum baik, namun membutuhkan sedikit perbaikan pada kejelasan funneling probe.",
+      "REJECTED_FATAL_FLAW": "Skor < 75: Ditemukan salah satu dari 5 patologi pertanyaan fatal (hipotetis, leading, overloading, filosofis, tertutup, atau construct creep)."
+    }
+  }
+}
