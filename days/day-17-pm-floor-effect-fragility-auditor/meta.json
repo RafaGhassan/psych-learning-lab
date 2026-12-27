@@ -1,0 +1,9 @@
+{
+  "day": "Day 17 (18:00)",
+  "date": "2026-12-27",
+  "title": "Engine & Simulator Audit Efek Lantai (Floor Effect) & Kerapuhan Subtes Tunggal KBIT-2 Revised: Deteksi False Incompetence, Triase Eskalasi Baterai Penuh (KABC-II NU / WISC-V), serta Mitigasi Zero-Score Collapse pada Evaluasi AI",
+  "course": "KBIT-2 Revised (Psikometri & Asesmen Kognitif)",
+  "type": "Python CLI Mini-Tool & Interactive HTML Simulator",
+  "source_file": "01_Sintesis_Riset_KBIT-2_Revised.md, PLOSONE_2025_TNS_ADHD_Protocol_KBIT-2_Revised.pdf, & Hocking_et_al_2024_SciRep_Cross_Domain_DS_KBIT-2.pdf",
+  "source_topic": "Kaufman Brief Intelligence Test, Second Edition Revised (KBIT-2 Revised, 2022): Analisis Efek Lantai (Floor Effect) dan Batas Bawah Sensitivitas Pengukuran pada Populasi Khusus (Esbensen et al., 2022; Hocking et al., 2024; PLOS ONE, 2025); Kerentanan Skala Nonverbal Subtes Tunggal (Matrices Fragility) vs Skala Verbal Komposit; Penegakan Algoritma Triase Eskalasi Diagnostik (KABC-II NU / WISC-V / Vineland-3); serta Auditor dan Mitigasi Zero-Score Collapse pada Benchmark Penalaran LLM"
+}

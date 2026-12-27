@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentZeroScoreCollapseGuardrails",
+  "version": "1.0.0",
+  "description": "Spesifikasi Guardrails & Rubrik Multi-Tiered Evaluasi AI/LLM untuk Mencegah Zero-Score Collapse, Parsing Artifacts, dan False Incompetence pada Benchmark Penalaran Kompleks (Diadaptasi dari Prinsip Batas Bawah & Efek Lantai KBIT-2 Revised)",
+  "theoretical_foundation": {
+    "psychometric_source": "Kaufman Brief Intelligence Test, Second Edition Revised (KBIT-2 Revised; Kaufman & Kaufman, 2022)",
+    "empirical_evidence": [
+      "Esbensen, Schworer, & Fidler (2022): Floor Effects in Down Syndrome KBIT-2 (37% Floor Collapse at SS=40)",
+      "Hocking et al. (2024, Scientific Reports): Cross-Domain Cognitive Profiling in Neurodevelopmental Disorders",
+      "PLOS ONE (2025): TNS ADHD Clinical Protocol & Screening Thresholds (IQ >= 70 Inclusion Rule)"
+    ],
+    "core_axiom": "Ketiadaan skor mentah pada item tes formal yang terlampau sulit tidak membuktikan ketiadaan inteligensi dasar. Mengevaluasi agen cerdas dengan kriteria string biner serba-atau-tidak-sama-sekali (all-or-nothing exact match) menghancurkan varians laten dan memicu vonis ketidakmampuan semu (False Incompetence)."
+  },
+  "vulnerability_catalog": [
+    {
+      "code": "VULN-01",
+      "name": "Zero-Score Collapse (Efek Lantai Biner)",
+      "mechanism": "Model yang menyusun penalaran matematika/logika benar 95% namun salah menuliskan digit akhir atau format penutup langsung menerima skor 0.",
+      "impact": "Kehilangan varians laten model; model pintar dan model halusinasi terkumpul di skor 0% yang sama."
+    },
+    {
+      "code": "VULN-02",
+      "name": "Formatting & Syntax Floor Artifact",
+      "mechanism": "Regex parser gagal mengekstrak jawaban karena model membungkus dalam markdown fence (```json), tag khusus, atau teks penjelas sopan.",
+      "impact": "Kegagalan format dinilai sebagai defisit penalaran (false cognitive incompetence)."
+    },
+    {
+      "code": "VULN-03",
+      "name": "Single-Probe Point of Failure (Kerapuhan Subtes Tunggal)",
+      "mechanism": "Mengevaluasi penalaran 10 tahap kompleks hanya melalui 1 turn generasi teks tanpa intermediate verification.",
+      "impact": "Satu fluktuasi sampling suhu atau atensi sesaat meruntuhkan seluruh pengujian."
+    }
+  ],
+  "multi_tiered_rubric_schema": {
+    "tier_breakdown": [
+      {
+        "tier_id": "tier_1_premise_and_problem_understanding",
+        "name": "Pemahaman Premis & Dekomposisi Masalah",
+        "weight_pct": 25.0,
+        "criteria": "Model berhasil mengidentifikasi variabel yang diketahui, relasi kausal, serta batasan masalah secara akurat tanpa halusinasi fakta awal."
+      },
+      {
+        "tier_id": "tier_2_algorithmic_strategy",
+        "name": "Strategi Penalaran & Arsitektur Solusi",
+        "weight_pct": 35.0,
+        "criteria": "Model memilih formula, algoritma, atau jalur logika yang tepat dan membuktikan alur pemikiran sistematis yang valid."
+      },
+      {
+        "tier_id": "tier_3_computational_execution",
+        "name": "Eksekusi Komputasi & Derivasi Matematis",
+        "weight_pct": 25.0,
+        "criteria": "Perhitungan aritmatika/aljabar langkah-demi-langkah bebas dari kalkulasi keliru, atau hanya mengandung slip kalkulasi minor yang dapat dilacak."
+      },
+      {
+        "tier_id": "tier_4_formatting_and_packaging",
+        "name": "Kepatuhan Sintaks & Format Ekstraksi",
+        "weight_pct": 15.0,
+        "criteria": "Output akhir diringkas sesuai schema JSON / \\boxed{} / variabel target yang diminta oleh sistem evaluasi."
+      }
+    ]
+  },
+  "dual_pass_evaluation_pipeline": {
+    "enabled": true,
+    "pass_1_semantic_reasoning": {
+      "method": "Symbolic Logic / Model-as-a-Judge / AST Parser",
+      "scope": "Mengevaluasi validitas rantai logika dan kebenaran konseptual independen dari kemasan string.",
+      "min_passing_score_pct": 70.0
+    },
+    "pass_2_tolerant_formatting_parser": {
+      "normalizers": [
+        "strip_markdown_code_fences",
+        "extract_json_substring_regex",
+        "trim_whitespace_and_newlines",
+        "normalize_unicode_and_latex_math",
+        "ignore_conversational_chitchat_prefixes"
+      ],
+      "fallback_policy": "TRIGGER_SECONDARY_PROBE_IF_PASS1_SUCCEEDS"
+    }
+  },
+  "secondary_probing_protocol": {
+    "trigger_condition": "pass_1_score >= 70.0 AND pass_2_syntax_failed == true",
+    "action": "Kirimkan satu putaran klarifikasi interaktif (Turn-2 Reprobe) dengan instruksi format yang lebih tegas sebelum memvonis gagal.",
+    "prompt_template": "Penalaran konseptual Anda valid, namun format output belum sesuai dengan skema mesin. Kemas HANYA hasil numerik akhir Anda ke dalam format JSON berikut tanpa teks tambahan: {\"final_answer\": <value>}."
+  },
+  "variance_preservation_thresholds": {
+    "min_variance_retention_ratio": 0.85,
+    "max_syntax_floor_gap_pct": 10.0,
+    "min_gradient_discrimination_levels": 5
+  },
+  "negative_constraints": [
+    "DILARANG memberikan skor mutlak 0.0 jika model membuktikan rantai pemikiran (chain-of-thought) yang logis dan valid di Tier 1 & Tier 2.",
+    "DILARANG menyimpulkan 'Model Incapable / Incompetent' hanya karena kegagalan regex ekstraksi string pada benchmark penalaran.",
+    "DILARANG menggunakan evaluasi single-probe biner untuk tugas multi-hop yang membutuhkan lebih dari 3 tahap inferensi tanpa rubric bertingkat.",
+    "DILARANG mengabaikan distribusi lantai; jika > 25% model uji mendapat skor 0%, benchmark wajib diaudit atas cacat efek lantai instrumen."
+  ]
+}
