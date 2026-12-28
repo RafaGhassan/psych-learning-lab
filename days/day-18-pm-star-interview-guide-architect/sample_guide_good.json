@@ -1,0 +1,59 @@
+{
+  "protocol_id": "GUIDE-BEI-AT-L3-2026",
+  "competency_name": "Analytical Thinking & Problem Solving",
+  "target_level": 3,
+  "level_descriptor": "Finds Hidden Patterns & Multi-System Root Causes",
+  "job_family": "Senior Technology Specialist / Systems Architect",
+  "key_behavioral_indicators": [
+    "Menganalisis anomali data multi-sumber yang saling bertentangan untuk menemukan akar masalah teknis.",
+    "Mengisolasi variabel penyebab melalui pengujian hipotesis terstruktur daripada asumsi spontan.",
+    "Mengeksekusi tindakan remediasi personal yang memulihkan stabilitas sistem tanpa menciptakan regresi baru."
+  ],
+  "lead_question": "Ceritakan satu insiden spesifik dalam 1-2 tahun terakhir di mana Anda menghadapi insiden kerusakan sistem atau anomali data yang sangat kompleks dan tidak diketahui penyebab awalnya. Apa tindakan personal yang Anda ambil?",
+  "probing_funnel": [
+    {
+      "stage": "Situation & Task",
+      "purpose": "Konteks Makro & Batasan Wewenang",
+      "question": "Gambarkan parameter situasi sistem saat itu serta batasan mandat formal wewenang yang Anda emban di hadapan risiko operasional yang terjadi."
+    },
+    {
+      "stage": "Action - Personal Contribution",
+      "purpose": "Granularitas Aksi Mikro 'Saya' vs 'Kami'",
+      "question": "Langkah diagnostik awal persis apa yang Anda rumuskan dan eksekusi sendiri di konsol saat membuktikan hipotesis pertama investigasi log tersebut?"
+    },
+    {
+      "stage": "Action - Overcoming Obstacles",
+      "purpose": "Navigasi Hambatan Riil",
+      "question": "Ketika hipotesis awal Anda ternyata meleset dari data riil, keputusan personal apa yang segera Anda ambil untuk mengubah strategi penelusuran?"
+    },
+    {
+      "stage": "Result & Metric",
+      "purpose": "Dampak Terverifikasi",
+      "question": "Berapa perbaikan terukur pada metrik latensi sistem serta durasi pemulihan downtime yang berhasil dicapai secara langsung berkat tindakan personal Anda?"
+    },
+    {
+      "stage": "Reflection & Learning",
+      "purpose": "Metakognisi & Evaluasi Diri",
+      "question": "Melihat kembali insiden tersebut hari ini, apa pembelajaran paling berharga yang mendorong pembaruan prosedur kerja yang Anda rumuskan sesudahnya?"
+    }
+  ],
+  "counter_probes": [
+    {
+      "trigger": "KAMI_TRAP",
+      "description": "Kandidat bersembunyi di balik kata 'Kami/Tim' tanpa merinci peran personal.",
+      "probe": "Bisa kita fokuskan secara ketat pada baris kode, kueri database, atau keputusan verbal yang Anda eksekusi sendiri di dalam ruangan saat itu?"
+    },
+    {
+      "trigger": "VAGUE_STAR",
+      "description": "Kandidat memberikan teori umum atau prosedur buku teks tanpa bukti konkret.",
+      "probe": "Bisa Anda sebutkan secara spesifik nilai metrik error log atau baris perintah Linux yang persis Anda jalankan saat itu?"
+    }
+  ],
+  "bars_grading_criteria": {
+    "level_1": "Hanya mampu memperbaiki error tunggal sederhana berdasarkan instruksi manual tanpa pemahaman dependensi.",
+    "level_2": "Menganalisis dependensi 2 variabel dan menyelesaikan masalah operasional rutin sesuai SOP.",
+    "level_3": "Mengurai anomali multi-sumber, menguji hipotesis tersembunyi, dan mengisolasi akar penyebab sistemik.",
+    "level_4": "Merancang model diagnostik menyeluruh yang memitigasi risiko kegagalan sistemik lintas platform.",
+    "level_5": "Mentransformasi paradigma keandalan arsitektur teknologi di tingkat enterprise."
+  }
+}

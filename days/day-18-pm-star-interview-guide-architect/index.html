@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STAR Interview Guide Studio & Linter — Evidence-Based BEI Engine</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #151d30;
+      --bg-card-hover: #1c2742;
+      --border-color: #263352;
+      --accent-blue: #38bdf8;
+      --accent-cyan: #06b6d4;
+      --accent-indigo: #6366f1;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: var(--bg-card);
+      border-color: var(--border-color);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    /* Score Meter */
+    .score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 24px;
+      margin-bottom: 20px;
+    }
+
+    .score-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    .score-s { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 2px solid #10b981; }
+    .score-a { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 2px solid #0284c7; }
+    .score-b { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 2px solid #f59e0b; }
+    .score-c { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 2px solid #f43f5e; }
+    .score-f { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 2px solid #dc2626; }
+
+    /* Forms & Inputs */
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 0.9rem;
+      font-family: inherit;
+      margin-bottom: 14px;
+      transition: border 0.2s ease;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent-indigo);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #4f46e5;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-success {
+      background: #059669;
+      color: #fff;
+    }
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    /* Diagnostics list */
+    .diag-item {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .diag-item.warning {
+      border-left-color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.05);
+    }
+
+    .diag-item.success {
+      border-left-color: var(--accent-green);
+      background: rgba(16, 185, 129, 0.05);
+    }
+
+    .diag-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    .diag-stage {
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .diag-q {
+      font-style: italic;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .pill-patology {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(244, 63, 94, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      margin-right: 6px;
+      margin-top: 4px;
+    }
+
+    .rec-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #bae6fd;
+    }
+
+    /* Funnel visualizer */
+    .funnel-tier {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      position: relative;
+    }
+
+    .funnel-tier::after {
+      content: "↓";
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--accent-blue);
+      font-size: 1rem;
+    }
+
+    .funnel-tier:last-child::after {
+      display: none;
+    }
+
+    .tier-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .tier-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .tier-q {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    /* Simulator chat */
+    .chat-box {
+      height: 380px;
+      overflow-y: auto;
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .msg-assessor {
+      align-self: flex-start;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+
+    .msg-assessor-probe {
+      align-self: flex-start;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #e0e7ff;
+    }
+
+    .msg-candidate {
+      align-self: flex-end;
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .msg-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    pre code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #38bdf8;
+      display: block;
+      overflow-x: auto;
+      padding: 12px;
+      background: #090d16;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-title">
+      <h1>🎙️ STAR Interview Guide Studio</h1>
+      <p>Silabus PSI6513 (Pertemuan 4, 9, 10) · Linter 5 Patologi, Inverted Probing Funnel, & Guardrails Agentic AI</p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="badge-tag">Day 18 (18:00 WIB) Deliverable</span>
+      <span class="badge-tag" style="color:#10b981; border-color:#10b981;">Psychometric Engine v1.0</span>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-linter')">🔍 Protocol Linter & Auditor</button>
+    <button class="tab-btn" onclick="switchTab('tab-funnel')">📐 Inverted Funnel Architect</button>
+    <button class="tab-btn" onclick="switchTab('tab-simulator')">🤖 Live Interview Simulator</button>
+    <button class="tab-btn" onclick="switchTab('tab-guardrails')">🛡️ Agentic AI Guardrails</button>
+  </nav>
+
+  <!-- TAB 1: LINTER & AUDITOR -->
+  <div id="tab-linter" class="tab-pane active">
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="loadSampleGuide('good')">📄 Muat Sample Guide Ideal (Gold Standard S)</button>
+      <button class="btn btn-secondary" onclick="loadSampleGuide('bad')">⚠️ Muat Sample Guide Cacat (5 Patologi F)</button>
+      <button class="btn btn-primary" onclick="runLinterFromInput()">🚀 Jalankan Audit Psikometrik</button>
+    </div>
+
+    <div class="grid-2">
+      <!-- Input Column -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Input Protokol Panduan Asesor (JSON)</span>
+          <span style="font-size:0.8rem; color:var(--text-muted)">Editable</span>
+        </div>
+        <textarea id="jsonInput" style="height: 480px; font-family:monospace; font-size:0.82rem;"></textarea>
+      </div>
+
+      <!-- Output Column -->
+      <div>
+        <div id="scoreBanner" class="score-banner">
+          <div>
+            <div style="font-size:0.85rem; color:var(--text-muted)">SKOR VALIDITAS PREDIKTIF PROTOKOL</div>
+            <div id="scoreText" style="font-size:1.8rem; font-weight:800; color:#fff">100 / 100</div>
+            <div id="gradeText" style="font-size:0.9rem; font-weight:600; color:#34d399">Grade S (Gold Standard Evidence-Based)</div>
+          </div>
+          <div id="scoreCircle" class="score-circle score-s">100</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Checklist Integritas Metodologis</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.85rem; margin-bottom:14px;">
+            <div id="chkSit" style="color:#10b981">✅ Situation/Task Probe</div>
+            <div id="chkAct" style="color:#10b981">✅ Personal Action 'Saya'</div>
+            <div id="chkRes" style="color:#10b981">✅ Result/Metric Probe</div>
+            <div id="chkRef" style="color:#10b981">✅ Reflection/Learning</div>
+            <div id="chkKami" style="color:#10b981">✅ Anti-Kami Counter-Probe</div>
+            <div id="chkVague" style="color:#10b981">✅ Anti-Vague Counter-Probe</div>
+          </div>
+
+          <div class="card-header" style="margin-top:16px;">
+            <span class="card-title">Hasil Diagnostik & Rekomendasi Refaktor</span>
+          </div>
+          <div id="diagnosticsContainer" style="max-height: 280px; overflow-y:auto;">
+            <!-- Diisi lewat JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: INVERTED FUNNEL ARCHITECT -->
+  <div id="tab-funnel" class="tab-pane">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Parameter Translasi Kamus Kompetensi</span>
+        </div>
+        <label>Pilih Kompetensi Standard (Silabus PSI6513)</label>
+        <select id="compSelect" onchange="updateGeneratedFunnel()">
+          <option value="Analytical Thinking">Analytical Thinking & Problem Solving</option>
+          <option value="Conflict Resolution">Conflict Resolution & Mediation</option>
+          <option value="Strategic Leadership">Strategic Leadership & Crisis Governance</option>
+        </select>
+
+        <label>Target Proficiency Level (Skala 1 - 5)</label>
+        <select id="levelSelect" onchange="updateGeneratedFunnel()">
+          <option value="1">Level 1: Basic Operational Execution</option>
+          <option value="2">Level 2: Routine Pattern Recognition & Dependences</option>
+          <option value="3" selected>Level 3: Multi-System Root Cause & Independent Initiative</option>
+          <option value="4">Level 4: Comprehensive Predictive Architecture</option>
+          <option value="5">Level 5: Strategic Paradigm Transformation</option>
+        </select>
+
+        <label>Target Role / Posisi Jabatan</label>
+        <input type="text" id="roleInput" value="Senior Systems Engineer / Technical Specialist" oninput="updateGeneratedFunnel()">
+
+        <div class="btn-group" style="margin-top:12px;">
+          <button class="btn btn-success" onclick="copyGeneratedJSON()">📋 Salin JSON Protokol</button>
+          <button class="btn btn-secondary" onclick="transferToLinter()">🔄 Uji di Linter Studio</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Arsitektur Corong Bertingkat (Inverted Probing Funnel)</span>
+        </div>
+        <div id="funnelPreview">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: LIVE SIMULATOR -->
+  <div id="tab-simulator" class="tab-pane">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Simulator Interaksi Asesor vs Kandidat (State Machine)</span>
+        <button class="btn btn-secondary" onclick="resetSimulator()">🔄 Reset Simulasi</button>
+      </div>
+
+      <div class="chat-box" id="simChat">
+        <!-- Rendered conversation -->
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label>Simulasikan Respons Kandidat (Pilih Skenario untuk Menguji Reaksi Asesor):</label>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="sendCandidatePreset('kami')">⚠️ Skenario 1: Terjebak Kami-Trap ("Kami sepakat...")</button>
+          <button class="btn btn-secondary" onclick="sendCandidatePreset('vague')">⚠️ Skenario 2: Jawaban Abstrak Normatif ("Prinsipnya harus...")</button>
+          <button class="btn btn-secondary" onclick="sendCandidatePreset('good_action')">✅ Skenario 3: Bukti Aksi Personal 'Saya' (Log & CLI)</button>
+          <button class="btn btn-secondary" onclick="sendCandidatePreset('good_result')">✅ Skenario 4: Metrik Hasil & Downtime Tereduksi</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <input type="text" id="customUtterance" placeholder="Atau ketik respons kandidat bebas di sini..." onkeydown="if(event.key==='Enter') sendCustomCandidate()">
+        <button class="btn btn-primary" onclick="sendCustomCandidate()">Kirim Respons</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: AGENTIC GUARDRAILS -->
+  <div id="tab-guardrails" class="tab-pane">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">System Prompt & Negative Constraints Blueprint untuk Agentic AI</span>
+        <button class="btn btn-secondary" onclick="copyAgentPrompt()">📋 Salin System Prompt</button>
+      </div>
+      <pre><code id="agentPromptDisplay"></code></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+// Data Sample
+const SAMPLE_GOOD = {
+  "protocol_id": "GUIDE-BEI-AT-L3-2026",
+  "competency_name": "Analytical Thinking & Problem Solving",
+  "target_level": 3,
+  "level_descriptor": "Finds Hidden Patterns & Multi-System Root Causes",
+  "lead_question": "Ceritakan satu insiden spesifik dalam 1-2 tahun terakhir di mana Anda menghadapi insiden kerusakan sistem atau anomali data yang sangat kompleks dan tidak diketahui penyebab awalnya. Apa tindakan personal yang Anda ambil?",
+  "probing_funnel": [
+    {
+      "stage": "Situation & Task",
+      "question": "Gambarkan parameter situasi sistem saat itu serta batasan mandat formal wewenang yang Anda emban di hadapan risiko operasional yang terjadi."
+    },
+    {
+      "stage": "Action - Personal Contribution",
+      "question": "Langkah diagnostik awal persis apa yang Anda rumuskan dan eksekusi sendiri di konsol saat membuktikan hipotesis pertama investigasi log tersebut?"
+    },
+    {
+      "stage": "Action - Overcoming Obstacles",
+      "question": "Ketika hipotesis awal Anda ternyata meleset dari data riil, keputusan personal apa yang segera Anda ambil untuk mengubah strategi penelusuran?"
+    },
+    {
+      "stage": "Result & Metric",
+      "question": "Berapa perbaikan terukur pada metrik latensi sistem serta durasi pemulihan downtime yang berhasil dicapai secara langsung berkat tindakan personal Anda?"
+    },
+    {
+      "stage": "Reflection & Learning",
+      "question": "Melihat kembali insiden tersebut hari ini, apa pembelajaran paling berharga yang mendorong pembaruan prosedur kerja yang Anda rumuskan sesudahnya?"
+    }
+  ],
+  "counter_probes": [
+    {
+      "trigger": "KAMI_TRAP",
+      "probe": "Bisa kita fokuskan secara ketat pada baris kode, kueri database, atau keputusan verbal yang Anda eksekusi sendiri di dalam ruangan saat itu?"
+    },
+    {
+      "trigger": "VAGUE_STAR",
+      "probe": "Bisa Anda sebutkan secara spesifik nilai metrik error log atau baris perintah Linux yang persis Anda jalankan saat itu?"
+    }
+  ]
+};
+
+const SAMPLE_BAD = {
+  "protocol_id": "GUIDE-FLAWED-001",
+  "competency_name": "Leadership & Team Management",
+  "target_level": 3,
+  "lead_question": "Biasanya apa yang Anda lakukan jika ada anggota tim yang tidak disiplin dan menolak mematuhi arahan proyek?",
+  "probing_funnel": [
+    {
+      "stage": "Situation",
+      "question": "Menurut Anda seberapa pentingkah kepemimpinan empatik dalam menghadapi situasi konflik organisasi?"
+    },
+    {
+      "stage": "Action 1",
+      "question": "Bukankah seorang manajer hebat selalu mengedepankan komunikasi persuasif sebelum menjatuhkan sanksi administratif?"
+    },
+    {
+      "stage": "Action 2",
+      "question": "Apa akar masalah anggota tim tersebut, bagaimana sikap rekan kerja lainnya, langkah apa yang Anda susun, dan bagaimana respon divisi HRD terhadap kejadian itu?"
+    },
+    {
+      "stage": "Result",
+      "question": "Apakah setelah mediasi tersebut suasana tim Anda menjadi jauh lebih harmonis dan produktif?"
+    }
+  ],
+  "counter_probes": []
+};
+
+const PATHOLOGY_DEFS = [
+  { id: "HYPOTHETICAL_DRIFT", name: "Hypothetical Drift", regex: /\b(jika|seandainya|bagaimana\s+kalau|apa\s+yang\s+akan|rencana\s+apa\s+yang|what\s+if)\b/i, penalty: 25, rem: "Ubah menjadi jangkar insiden masa lalu: 'Ceritakan satu peristiwa spesifik dalam 1-2 tahun terakhir ketika...'" },
+  { id: "LEADING_OR_CUEING", name: "Leading / Cueing", regex: /\b(bukankah|tentu\s+anda|apakah\s+anda\s+selalu|tidakkah\s+sebaiknya)\b/i, penalty: 15, rem: "Gunakan kata tanya netral tanpa menyelipkan kata sifat normatif atau premis retoris." },
+  { id: "DOUBLE_BARRELED", name: "Double-Barreled", regex: /(\?.*?\?)|(\b(dan|lalu|serta)\s+(bagaimana|apa|siapa|kapan|mengapa|berapa)\b)/i, penalty: 15, rem: "Pecah pertanyaan menjadi sekuens atomik satu per satu dalam corong pendalaman terpisah." },
+  { id: "PHILOSOPHICAL_ABSTRACT", name: "Philosophical / Abstract", regex: /\b(menurut\s+anda\s+(apa|seberapa)|seberapa\s+pentingkah|apa\s+filosofi|pandangan\s+anda)\b/i, penalty: 15, rem: "Ganti dengan permintaan aksi faktual saat menghadapi dilema tersebut." },
+  { id: "CLOSED_DICHOTOMOUS", name: "Closed / Dichotomous", regex: /^(apakah|adakah|sudahkah|pernahkah)\b/i, penalty: 10, rem: "Awali dengan kata tanya terbuka: 'Bagaimana langkah Anda...', 'Langkah konkret apa yang Anda ambil...'" }
+];
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+function loadSampleGuide(type) {
+  const data = type === 'good' ? SAMPLE_GOOD : SAMPLE_BAD;
+  document.getElementById('jsonInput').value = JSON.stringify(data, null, 2);
+  runLinterFromInput();
+}
+
+function runLinterFromInput() {
+  let data;
+  try {
+    data = JSON.parse(document.getElementById('jsonInput').value);
+  } catch(e) {
+    alert("Format JSON tidak valid: " + e.message);
+    return;
+  }
+
+  let totalPenalty = 0;
+  const diagnoses = [];
+  const coverage = { sit: false, act: false, res: false, ref: false };
+
+  // Lead Q
+  const leadQ = data.lead_question || "";
+  let leadPen = 0;
+  const leadPats = [];
+  const leadRecs = [];
+
+  PATHOLOGY_DEFS.forEach(rule => {
+    if (rule.regex.test(leadQ)) {
+      leadPats.push(rule);
+      leadPen += rule.penalty;
+      leadRecs.push(rule.rem);
+    }
+  });
+
+  const hasPast = /\b(dalam\s+(1|2|satu|dua)\s+tahun\s+terakhir|masa\s+lalu|peristiwa\s+nyata|insiden\s+spesifik)\b/i.test(leadQ);
+  if (!hasPast) {
+    leadPen += 20;
+    leadRecs.push("Lead Question tidak memiliki jangkar waktu masa lalu (1-2 tahun terakhir).");
+  }
+
+  totalPenalty += leadPen;
+  diagnoses.push({
+    stage: "Lead Question",
+    text: leadQ,
+    penalty: leadPen,
+    pathologies: leadPats,
+    recs: leadRecs
+  });
+
+  // Funnel
+  const funnels = data.probing_funnel || [];
+  funnels.forEach(f => {
+    const q = f.question || "";
+    const stg = f.stage || "Probing";
+    let pPen = 0;
+    const pPats = [];
+    const pRecs = [];
+
+    PATHOLOGY_DEFS.forEach(rule => {
+      if (rule.regex.test(q)) {
+        pPats.push(rule);
+        pPen += rule.penalty;
+        pRecs.push(rule.rem);
+      }
+    });
+
+    const low = stg.toLowerCase();
+    if (low.includes("situation") || low.includes("task")) coverage.sit = true;
+    if (low.includes("action") || low.includes("tindakan")) {
+      coverage.act = true;
+      const hasAction = /\b(anda\s+(ambil|putuskan|ketik|ucapkan|rumuskan|eksekusi|lakukan)|personal\s+anda|tindakan\s+(personal|anda)|langkah\s+anda)\b/i.test(q);
+      if (!hasAction) {
+        pPen += 10;
+        pRecs.push("Pertanyaan Action belum secara eksplisit mengisolasi tindakan personal ('Anda eksekusi sendiri').");
+      }
+    }
+    if (low.includes("result") || low.includes("metric")) coverage.res = true;
+    if (low.includes("reflection") || low.includes("learning")) coverage.ref = true;
+
+    totalPenalty += pPen;
+    diagnoses.push({
+      stage: stg,
+      text: q,
+      penalty: pPen,
+      pathologies: pPats,
+      recs: pRecs
+    });
+  });
+
+  if (!coverage.sit) totalPenalty += 12;
+  if (!coverage.act) totalPenalty += 12;
+  if (!coverage.res) totalPenalty += 12;
+  if (!coverage.ref) totalPenalty += 12;
+
+  const cps = data.counter_probes || [];
+  const hasKami = cps.some(c => JSON.stringify(c).toLowerCase().includes("kami") || c.trigger === "KAMI_TRAP");
+  const hasVague = cps.some(c => JSON.stringify(c).toLowerCase().includes("vague") || c.trigger === "VAGUE_STAR");
+
+  if (!hasKami) totalPenalty += 10;
+  if (!hasVague) totalPenalty += 10;
+
+  const score = Math.max(0, 100 - totalPenalty);
+
+  // Render Score
+  const scoreText = document.getElementById('scoreText');
+  const gradeText = document.getElementById('gradeText');
+  const scoreCircle = document.getElementById('scoreCircle');
+
+  scoreText.innerText = `${score} / 100`;
+  scoreCircle.innerText = score;
+
+  scoreCircle.className = "score-circle";
+  if (score >= 90) {
+    scoreCircle.classList.add("score-s");
+    gradeText.innerText = "Grade S (Gold Standard Evidence-Based)";
+    gradeText.style.color = "#34d399";
+  } else if (score >= 80) {
+    scoreCircle.classList.add("score-a");
+    gradeText.innerText = "Grade A (Valid & Field-Ready BEI Protocol)";
+    gradeText.style.color = "#38bdf8";
+  } else if (score >= 65) {
+    scoreCircle.classList.add("score-b");
+    gradeText.innerText = "Grade B (Acceptable with Minor Warnings)";
+    gradeText.style.color = "#fbbf24";
+  } else if (score >= 50) {
+    scoreCircle.classList.add("score-c");
+    gradeText.innerText = "Grade C (Marginal - High Bias Risk)";
+    gradeText.style.color = "#fb7185";
+  } else {
+    scoreCircle.classList.add("score-f");
+    gradeText.innerText = "Grade F (Invalid Protocol - Reject)";
+    gradeText.style.color = "#f87171";
+  }
+
+  // Update Checklist
+  document.getElementById('chkSit').innerHTML = coverage.sit ? "✅ Situation/Task Probe" : "❌ Situation/Task Probe (-12)";
+  document.getElementById('chkSit').style.color = coverage.sit ? "#10b981" : "#f43f5e";
+
+  document.getElementById('chkAct').innerHTML = coverage.act ? "✅ Personal Action 'Saya'" : "❌ Personal Action 'Saya' (-12)";
+  document.getElementById('chkAct').style.color = coverage.act ? "#10b981" : "#f43f5e";
+
+  document.getElementById('chkRes').innerHTML = coverage.res ? "✅ Result/Metric Probe" : "❌ Result/Metric Probe (-12)";
+  document.getElementById('chkRes').style.color = coverage.res ? "#10b981" : "#f43f5e";
+
+  document.getElementById('chkRef').innerHTML = coverage.ref ? "✅ Reflection/Learning" : "❌ Reflection/Learning (-12)";
+  document.getElementById('chkRef').style.color = coverage.ref ? "#10b981" : "#f43f5e";
+
+  document.getElementById('chkKami').innerHTML = hasKami ? "✅ Anti-Kami Counter-Probe" : "❌ Anti-Kami Counter-Probe (-10)";
+  document.getElementById('chkKami').style.color = hasKami ? "#10b981" : "#f43f5e";
+
+  document.getElementById('chkVague').innerHTML = hasVague ? "✅ Anti-Vague Counter-Probe" : "❌ Anti-Vague Counter-Probe (-10)";
+  document.getElementById('chkVague').style.color = hasVague ? "#10b981" : "#f43f5e";
+
+  // Render Diagnostics
+  const diagBox = document.getElementById('diagnosticsContainer');
+  diagBox.innerHTML = "";
+
+  diagnoses.forEach((d, idx) => {
+    const isClean = d.penalty === 0 && d.pathologies.length === 0;
+    const div = document.createElement('div');
+    div.className = `diag-item ${isClean ? 'success' : 'warning'}`;
+
+    let patsHTML = "";
+    d.pathologies.forEach(p => {
+      patsHTML += `<span class="pill-patology">🚨 [${p.id}] ${p.name}</span>`;
+    });
+
+    let recsHTML = "";
+    if (d.recs.length > 0) {
+      recsHTML = `<div class="rec-box"><strong>💡 Rekomendasi:</strong> ${d.recs.join("<br/>• ")}</div>`;
+    }
+
+    div.innerHTML = `
+      <div class="diag-header">
+        <span class="diag-stage">[${idx+1}] ${d.stage}</span>
+        <span style="font-weight:700; color:${isClean ? '#10b981' : '#f43f5e'}">${isClean ? '✅ PASS' : '⚠️ -' + d.penalty}</span>
+      </div>
+      <div class="diag-q">"${d.text}"</div>
+      ${patsHTML ? '<div>' + patsHTML + '</div>' : ''}
+      ${recsHTML}
+    `;
+    diagBox.appendChild(div);
+  });
+}
+
+// TAB 2: INVERTED FUNNEL BUILDER
+let currentGeneratedGuide = null;
+
+function updateGeneratedFunnel() {
+  const comp = document.getElementById('compSelect').value;
+  const lvl = parseInt(document.getElementById('levelSelect').value);
+  const role = document.getElementById('roleInput').value;
+
+  const tiers = [
+    { stage: "Lead Incident Anchor", label: "PAST TEMPORAL ANCHOR (1-2 TAHUN)", q: `Ceritakan satu insiden spesifik dalam 1-2 tahun terakhir ketika Anda harus mengeksekusi kompetensi ${comp} pada situasi paling kritis. Tindakan konkret apa yang Anda ambil sendiri?` },
+    { stage: "Situation & Task", label: "STAGE 1: KONTEKS MAKRO & BATASAN MANDAT", q: `Gambarkan kondisi operasional saat masalah itu terjadi beserta batasan mandat formal wewenang yang Anda emban secara langsung.` },
+    { stage: "Personal Micro Action", label: "STAGE 2: GRANULARITAS TINDAKAN MIKRO 'SAYA'", q: `Langkah diagnostik awal pertama apa yang Anda eksekusi sendiri di meja kerja untuk memverifikasi akar masalah tersebut?` },
+    { stage: "Overcoming Obstacles", label: "STAGE 3: NAVIGASI HAMBATAN LAPANGAN", q: `Saat menemui rintangan teknis atau resistensi rekan kerja, manuver personal apa yang segera Anda ambil untuk memecahkan kebuntuan?` },
+    { stage: "Result & Metrics", label: "STAGE 4: HASIL KUANTITATIF & METRIK DAMPAK", q: `Berapa perbaikan terukur pada metrik operasional serta efisiensi waktu yang berhasil diraih secara langsung berkat tindakan Anda?` },
+    { stage: "Reflection & Learning", label: "STAGE 5: METAKOGNISI & PEMBARUAN PROSEDUR", q: `Melihat kembali peristiwa itu hari ini, apa pembelajaran terpenting yang mendorong pembaruan protokol operasional Anda sesudahnya?` }
+  ];
+
+  currentGeneratedGuide = {
+    protocol_id: `GUIDE-BEI-${comp.toUpperCase().replace(/[^A-Z0-9]/g, '-')}-L${lvl}-2026`,
+    competency_name: comp,
+    target_level: lvl,
+    job_role: role,
+    lead_question: tiers[0].q,
+    probing_funnel: tiers.slice(1).map(t => ({ stage: t.stage, question: t.q })),
+    counter_probes: [
+      { trigger: "KAMI_TRAP", probe: "Bisa kita isolasi secara spesifik: tindakan apa yang Anda ketik, putuskan, atau ucapkan sendiri di ruangan saat itu?" },
+      { trigger: "VAGUE_STAR", probe: "Bisa berikan satu bukti spesifik: data apa, log error mana, atau dokumen persis yang Anda buat pada hari itu?" }
+    ]
+  };
+
+  const preview = document.getElementById('funnelPreview');
+  preview.innerHTML = "";
+
+  tiers.forEach(t => {
+    const div = document.createElement('div');
+    div.className = "funnel-tier";
+    div.innerHTML = `
+      <div class="tier-label">${t.label}</div>
+      <div class="tier-title">${t.stage}</div>
+      <div class="tier-q">"${t.q}"</div>
+    `;
+    preview.appendChild(div);
+  });
+}
+
+function copyGeneratedJSON() {
+  if (!currentGeneratedGuide) updateGeneratedFunnel();
+  navigator.clipboard.writeText(JSON.stringify(currentGeneratedGuide, null, 2));
+  alert("Protokol JSON berhasil disalin ke clipboard!");
+}
+
+function transferToLinter() {
+  if (!currentGeneratedGuide) updateGeneratedFunnel();
+  document.getElementById('jsonInput').value = JSON.stringify(currentGeneratedGuide, null, 2);
+  switchTab('tab-linter');
+  runLinterFromInput();
+}
+
+// TAB 3: SIMULATOR
+const simDialogueHistory = [];
+let simStageIdx = 0;
+const simStages = [
+  "Situation & Task",
+  "Action - Personal Micro Steps",
+  "Action - Overcoming Obstacles",
+  "Result & Metric",
+  "Reflection & Learning"
+];
+
+function resetSimulator() {
+  simDialogueHistory.length = 0;
+  simStageIdx = 0;
+  const chat = document.getElementById('simChat');
+  chat.innerHTML = "";
+
+  addAssessorMsg("Selamat pagi. Terima kasih atas kehadirannya. Sesi ini adalah wawancara berbasis peristiwa perilaku (BEI). Mari kita mulai dengan peristiwa nyata.");
+  addAssessorProbe("Ceritakan satu insiden spesifik dalam 1-2 tahun terakhir di mana Anda menghadapi insiden kerusakan sistem atau anomali data yang sangat kompleks dan tidak diketahui penyebab awalnya. Apa tindakan personal yang Anda ambil?");
+}
+
+function addAssessorMsg(text) {
+  const chat = document.getElementById('simChat');
+  const div = document.createElement('div');
+  div.className = "msg msg-assessor";
+  div.innerHTML = `<div class="msg-meta">🤖 Asesor BEI (Context)</div>${text}`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addAssessorProbe(text, isCounter = false) {
+  const chat = document.getElementById('simChat');
+  const div = document.createElement('div');
+  div.className = `msg ${isCounter ? 'msg-assessor-probe' : 'msg-assessor'}`;
+  div.innerHTML = `<div class="msg-meta">${isCounter ? '🚨 Counter-Probe Intervensi' : '🎯 Inverted Funnel Probe'}</div>"${text}"`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addCandidateMsg(text) {
+  const chat = document.getElementById('simChat');
+  const div = document.createElement('div');
+  div.className = "msg msg-candidate";
+  div.innerHTML = `<div class="msg-meta">👤 Kandidat</div>"${text}"`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function processCandidateAnswer(text) {
+  addCandidateMsg(text);
+
+  const lower = text.toLowerCase();
+  const kamiCount = (lower.match(/\b(kami|tim|kita|squad)\b/g) || []).length;
+  const sayaCount = (lower.match(/\b(saya|aku|personal|mandiri)\b/g) || []).length;
+  const hasVague = /\b(biasanya|prinsipnya|seharusnya|akan)\b/i.test(lower) && !/\b(log|query|sql|dashboard|latensi)\b/i.test(lower);
+
+  if (kamiCount >= 2 && sayaCount === 0) {
+    setTimeout(() => {
+      addAssessorProbe("Bisa kita fokuskan secara ketat pada baris kode, kueri database, atau keputusan verbal yang Anda eksekusi sendiri di dalam ruangan saat itu?", true);
+    }, 400);
+    return;
+  }
+
+  if (hasVague) {
+    setTimeout(() => {
+      addAssessorProbe("Bisa berikan satu bukti spesifik: dokumen tertulis, memo, atau data error persis yang Anda buat atau tangani saat itu?", true);
+    }, 400);
+    return;
+  }
+
+  // Advance
+  simStageIdx++;
+  if (simStageIdx < simStages.length) {
+    const nextStg = simStages[simStageIdx];
+    setTimeout(() => {
+      if (nextStg.includes("Action")) {
+        addAssessorProbe("Langkah diagnostik awal pertama apa yang Anda rumuskan dan eksekusi sendiri di konsol saat membuktikan hipotesis pertama investigasi log tersebut?");
+      } else if (nextStg.includes("Obstacles")) {
+        addAssessorProbe("Ketika hipotesis awal Anda ternyata meleset dari data riil, keputusan personal apa yang segera Anda ambil untuk mengubah strategi penelusuran?");
+      } else if (nextStg.includes("Result")) {
+        addAssessorProbe("Berapa perbaikan terukur pada metrik latensi sistem serta durasi pemulihan downtime yang berhasil dicapai secara langsung berkat tindakan personal Anda?");
+      } else if (nextStg.includes("Reflection")) {
+        addAssessorProbe("Melihat kembali insiden tersebut hari ini, apa pembelajaran paling berharga yang mendorong pembaruan prosedur kerja yang Anda rumuskan sesudahnya?");
+      }
+    }, 400);
+  } else {
+    setTimeout(() => {
+      addAssessorMsg("Terima kasih banyak atas rincian fakta dan bukti perilaku konkret yang Anda sampaikan. Seluruh indikator telah terekstraksi secara tervalidasi.");
+    }, 400);
+  }
+}
+
+function sendCandidatePreset(type) {
+  if (type === 'kami') {
+    processCandidateAnswer("Waktu itu sistem kami sering timeout di akhir bulan, jadi tim kami bareng-bareng kumpul buat cari solusi dan bagi-bagi tugas.");
+  } else if (type === 'vague') {
+    processCandidateAnswer("Prinsipnya sebagai engineer kita harus selalu tenang menghadapi masalah dan menerapkan best practice standar industri.");
+  } else if (type === 'good_action') {
+    processCandidateAnswer("Di konsol PostgreSQL, saya sendiri yang menjalankan pg_stat_statements selama 2 jam, mengisolasi kueri slow-running, dan menambahkan partial index secara mandiri.");
+  } else if (type === 'good_result') {
+    processCandidateAnswer("Hasilnya latensi transaksi turun 85% dari 12 detik menjadi 350ms, downtime nihil, dan laporan audit mingguan selesai tanpa komplain.");
+  }
+}
+
+function sendCustomCandidate() {
+  const inp = document.getElementById('customUtterance');
+  const val = inp.value.trim();
+  if (val) {
+    processCandidateAnswer(val);
+    inp.value = "";
+  }
+}
+
+// TAB 4: GUARDRAILS
+function initAgentPrompt() {
+  const p = `# SYSTEM PROMPT: AUTONOMOUS BEI EVIDENCE-BASED ASSESSOR AGENT
+
+## IDENTITAS & PERAN
+Anda adalah Asesor Psikologi Industri & Organisasi tersertifikasi yang memimpin wawancara asesmen perilaku berbasis metodologi Behavior Description Interviewing (BDI / BEI; Janz et al., 1986; Spencer & Spencer, 1993; Campion et al., 1997).
+
+## TARGET KOMPETENSI
+- Kompetensi: Analytical Thinking & Problem Solving (Target Level: 3/5)
+- Indikator Perilaku Kunci (KBI):
+  1. Menganalisis anomali data multi-sumber yang saling bertentangan untuk menemukan akar masalah teknis.
+  2. Mengisolasi variabel penyebab melalui pengujian hipotesis terstruktur daripada asumsi spontan.
+  3. Mengeksekusi tindakan remediasi personal yang memulihkan stabilitas sistem tanpa menciptakan regresi baru.
+
+## BATASAN NEGATIF MUTLAK (STRICT NEGATIVE CONSTRAINTS - ZERO TOLERANCE)
+1. ZERO HYPOTHETICAL QUESTIONS: DILARANG KERAS menggunakan kata 'jika', 'seandainya', 'bagaimana kalau', 'apa yang akan', atau 'rencana Anda'. Anda HANYA boleh menanyakan kejadian nyata yang sudah selesai dieksekusi dalam 12-24 bulan terakhir.
+2. ZERO LEADING CUES: DILARANG KERAS membocorkan kriteria jawaban yang diinginkan, menyisipkan kalimat persuasif ('bukankah', 'tentu Anda'), atau memberikan pujian normatif berlebihan.
+3. ZERO DOUBLE-BARRELED: DILARANG menumpuk 2 atau lebih pertanyaan dalam satu respons. Terapkan prinsip One Atomic Probe per Turn.
+4. BREAK THE 'KAMI-TRAP' IMMEDIATELY: Jika kandidat menjawab menggunakan subjek 'kami' atau 'tim' lebih dari dua kali tanpa merinci aksi personal, Anda WAJIB segera memotong secara sopan dan bertanya: 'Bisa kita batasi secara khusus pada apa yang Anda ketik, putuskan, atau ucapkan sendiri di ruangan saat itu?'
+5. ZERO ABSTRACT PHILOSOPHY: Tolak penjelasan teoritis atau kebiasaan umum. Selalu tuntut artefak konkret (baris kode, kueri database, angka persentase, memo tertulis, atau dialog verbal persis).
+
+## PROSEDUR CORONG PENDALAMAN (INVERTED PROBING FUNNEL)
+- Turn 1 (Lead Question): Ceritakan satu insiden spesifik dalam 1-2 tahun terakhir di mana Anda menghadapi insiden kerusakan sistem atau anomali data yang sangat kompleks dan tidak diketahui penyebab awalnya. Apa tindakan personal yang Anda ambil?
+- Turn 2 (Situation & Task): Gali batasan wewenang resmi, parameter krisis, dan risiko kegagalan.
+- Turn 3 (Personal Action): Isolasi tindakan personal ('Saya'), manuver mengatasi hambatan, dan dialektika teknis.
+- Turn 4 (Result & Metrics): Tagih hasil kuantitatif, efisiensi waktu, dan perubahan terukur pasca aksi.
+- Turn 5 (Reflection): Evaluasi diri dan perbaikan SOP yang dirumuskan sendiri sesudahnya.
+
+Gunakan nada bicara profesional, hangat, tajam, dan investigatif layaknya psikolog asesor senior.`;
+  document.getElementById('agentPromptDisplay').innerText = p;
+}
+
+function copyAgentPrompt() {
+  const p = document.getElementById('agentPromptDisplay').innerText;
+  navigator.clipboard.writeText(p);
+  alert("System Prompt berhasil disalin ke clipboard!");
+}
+
+// Init
+window.onload = function() {
+  loadSampleGuide('good');
+  updateGeneratedFunnel();
+  resetSimulator();
+  initAgentPrompt();
+};
+</script>
+
+</body>
+</html>

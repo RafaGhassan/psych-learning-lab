@@ -1,0 +1,34 @@
+{
+  "protocol_id": "GUIDE-FLAWED-001",
+  "competency_name": "Leadership & Team Management",
+  "target_level": 3,
+  "level_descriptor": "Generic Management",
+  "key_behavioral_indicators": [
+    "Menjadi pemimpin yang baik",
+    "Memotivasi tim secara optimal"
+  ],
+  "lead_question": "Biasanya apa yang Anda lakukan jika ada anggota tim yang tidak disiplin dan menolak mematuhi arahan proyek?",
+  "probing_funnel": [
+    {
+      "stage": "Situation",
+      "purpose": "Pandangan Umum",
+      "question": "Menurut Anda seberapa pentingkah kepemimpinan empatik dalam menghadapi situasi konflik organisasi?"
+    },
+    {
+      "stage": "Action 1",
+      "purpose": "Gaya Kerja",
+      "question": "Bukankah seorang manajer hebat selalu mengedepankan komunikasi persuasif sebelum menjatuhkan sanksi administratif?"
+    },
+    {
+      "stage": "Action 2",
+      "purpose": "Resolusi Konflik",
+      "question": "Apa akar masalah anggota tim tersebut, bagaimana sikap rekan kerja lainnya, langkah apa yang Anda susun, dan bagaimana respon divisi HRD terhadap kejadian itu?"
+    },
+    {
+      "stage": "Result",
+      "purpose": "Pencapaian",
+      "question": "Apakah setelah mediasi tersebut suasana tim Anda menjadi jauh lebih harmonis dan produktif?"
+    }
+  ],
+  "counter_probes": []
+}
