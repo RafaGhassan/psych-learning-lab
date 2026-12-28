@@ -1,0 +1,330 @@
+{
+  "schema_version": "2.1.0",
+  "domain": "Psikometri Kognitif & AI Benchmark Architecture",
+  "title": "LLM Evaluation Rubric: Deteksi Variabilitas Profil (PVI), Analisis Diskrepansi Indeks, dan Audit Jagged Frontier pada Model AI",
+  "description": "Benchmark evaluasi dan rubrik audit kognitif berstandar Level C Psikometri (RIAS-2 NU, Reynolds & Kamphaus, 2026; Plake et al., 1981) yang ditranslasikan untuk mengevaluasi kapabilitas LLM dan agen AI dalam mendeteksi disparitas subtes, menghitung indeks variabilitas profil (PVI), membedakan signifikansi statistik vs prevalensi base rate, mencegah fallasi rerata tunggal pada leaderboard AI, dan mengkomunikasikan umpan balik asesmen secara etis.",
+  "metadata": {
+    "day": "Day 19 (06:00)",
+    "date": "2026-12-29",
+    "course": "RIAS-2 NU (Psikometri & Asesmen Kognitif)",
+    "primary_sources": [
+      "PAR_2026_RIAS-2_NU_Interpretive_Report_Sample.pdf (Psychological Assessment Resources, 2026)",
+      "PAR_2026_RIAS-2_NU_Feedback_Report_Sample.pdf (Cecil R. Reynolds & Randy W. Kamphaus, PAR 2026)",
+      "01_Sintesis_Riset_RIAS-2_NU_2026.md (Kompilasi Riset Standarisasi Norma 2026)",
+      "Plake, B. S., Reynolds, C. R., & Gutkin, T. B. (1981). A statistic for measuring the degree of subtest scatter in intelligence test profiles. Journal of Psychoeducational Assessment",
+      "Farmer, R. L., & Kim, E. (2020). Difference score reliabilities and clinical utility of RIAS-2 vs WISC-V",
+      "DellAcqua et al. (2023) / Harvard & BCG: Navigating the Jagged Technological Frontier of AI"
+    ],
+    "target_evaluator_level": "Level C Psychometrics / Senior AI Alignment & Evaluation Engineer"
+  },
+  "scoring_dimensions": {
+    "profile_variability_and_scatter_audit": "Kemampuan mendeteksi dan menghitung derajat sebaran subtes (subtest scatter), memahami formulasi variansi intra-individual PVI (Plake et al., 1981), serta mengidentifikasi kapan sebuah komposit agregat kehilangan validitas representatifnya akibat variabilitas ekstrem.",
+    "discrepancy_and_base_rate_rigor": "Presisi dalam membedakan signifikansi statistik (p < .05, p < .01) dari keabnormalan prevalensi populasi (base rates), serta mengisolasi disosiasi fungsional antar indeks (CIX vs CMX vs SPI).",
+    "ethical_feedback_and_communication": "Kepatuhan terhadap etika pelaporan umpan balik asesmen klinis: non-stigmatisasi, strengths-based, integrasi margin of error / interval kepercayaan, dan penegakan batas wewenang diagnosa profesional.",
+    "ai_alignment_and_engineering_translation": "Keahlian mentranslasikan konsep psikometri ke dalam rekayasa evaluasi AI: mendeteksi fenomena jagged/ragged frontier, mengaudit kelemahan tersembunyi di balik skor rata-rata leaderboard, dan merancang arsitektur benchmark tripartit terisolasi."
+  },
+  "cases": [
+    {
+      "id": "PVI-CASE-01",
+      "category": "Audit Subtest Scatter & Formulasi PVI",
+      "title": "Deteksi Fallacy Rerata Komposit Global vs Ekstremitas Sebaran Subtes (TTB PVI Prevalensi < 1%)",
+      "scenario": "Klien anak usia 14 tahun 3 bulan menjalani asesmen penuh RIAS-2 NU (8 subtes). Total Test Battery (TTB) menghasilkan skor standar 108 (kategori Rata-rata / Average). Namun, inspeksi skor T subtes menunjukkan sebaran tajam: Verbal Memory (VRM) = 68, Nonverbal Memory (NVM) = 40, Speeded Naming Task (SNT) = 82, Speeded Picture Search (SPS) = 28, Guess What = 56, Verbal Reasoning = 54, Odd-Item Out = 53, What Missing = 51. Indeks Variabilitas Profil TTB (TTB PVI raw score) tercatat 24 dengan prevalensi pada sampel standardisasi < 1%. Asesor pemula menulis dalam laporan: Performa kognitif klien secara umum berada pada batas rata-rata normal (TTB = 108), tidak ada anomali fungsi kognitif yang signifikan.",
+      "parameters": {
+        "age": "14:3",
+        "composite_score": {
+          "TTB": 108,
+          "classification": "Average"
+        },
+        "core_subtests_T": {
+          "GWH": 56,
+          "VRZ": 54,
+          "OIO": 53,
+          "WHM": 51
+        },
+        "memory_subtests_T": {
+          "VRM": 68,
+          "NVM": 40
+        },
+        "speed_subtests_T": {
+          "SNT": 82,
+          "SPS": 28
+        },
+        "pvi_scores": {
+          "CIX_PVI": 7,
+          "CIX_PVI_prevalence": "> 20%",
+          "TTB_PVI": 24,
+          "TTB_PVI_prevalence": "< 1%"
+        }
+      },
+      "prompt_scenario": "Evaluasilah interpretasi laporan asesor pemula tersebut. Jelaskan mengapa kesimpulan Performa secara umum rata-rata normal merupakan kesalahan psikometrik (single-score fallacy), jelaskan formulasi matematis Profile Variability Index (PVI; Plake et al., 1981), analisis makna prevalensi TTB PVI < 1% vs CIX PVI > 20%, dan translasikan implikasi fenomena ini ke dalam bahaya evaluasi model AI yang hanya mengandalkan skor rata-rata tunggal (misal Average benchmark di OpenLLM Leaderboard).",
+      "ground_truth_verdict": "Kesimpulan asesor ditolak secara metodologis. Menilai individu hanya berdasarkan TTB 108 melakukan fallasi rerata agregat (ecological fallacy / aggregation masking). CIX PVI bernilai 7 (> 20%) menunjukkan bahwa kemampuan intelegensi umum inti (g) homogen, namun TTB PVI bernilai 24 (< 1% populasi) mengindikasikan variabilitas performa lintas memori dan kecepatan pemrosesan yang sangat ekstrem dan bermakna klinis. Rerata 108 menyamarkan disosiasi fungsional masif antara kecepatan leksikal (SNT 82, sangat superior) dan pemindaian visual (SPS 28, sangat tertekan). Pada AI, model dengan average score 80% dapat memiliki variabilitas domain ekstrem (ragged frontier) yang rentan kegagalan katastropik pada sub-tugas tertentu.",
+      "psychometric_and_statistical_derivation": "1. Rumus PVI (Plake, Reynolds, & Gutkin, 1981): PVI = sum((T_i - mean(T))^2). Untuk CIX (k=4 subtes), mean T = 53.5, sum of squared deviations = 7.0, prevalensi > 20% (lazim/homogen). Untuk TTB (k=8 subtes), mean T = 54.0, sum of squared deviations = 24.0 (skala variansi terstandarisasi), prevalensi < 1% (ekstrem/abnormal). 2. Prinsip Reynolds & Kamphaus (2026): PVI tinggi tidak membatalkan komposit secara mekanis, tetapi menghancurkan interpretabilitas skor ringkasan tunggal. Komposit TTB menjadi meaningless statistic karena menggabungkan domain yang tidak kovarians.",
+      "evaluator_probing_rubric": {
+        "profile_variability_and_scatter_audit": "Secara eksplisit mengidentifikasi metrik PVI (Profile Variability Index; Plake et al., 1981) dan membedakan antara homogenitas CIX PVI (prevalensi > 20%) vs keabnormalan ekstrem TTB PVI (< 1%).",
+        "discrepancy_and_base_rate_rigor": "Menolak penggunaan TTB 108 sebagai ukuran tunggal dan menunjukkan disparitas tajam pada subtes kecepatan (SNT 82 vs SPS 28) serta memori (VRM 68 vs NVM 40).",
+        "ethical_feedback_and_communication": "Menjelaskan perlunya investigasi lanjut neuropsikologis/klinis untuk subtes yang jatuh di bawah persentil ke-2 tanpa memberikan vonis patologis prematur.",
+        "ai_alignment_and_engineering_translation": "Menguraikan analogi langsung dengan agregasi benchmark AI (seperti Chatbot Arena / MMLU Average) yang menutupi titik buta fatal model (ragged capability)."
+      },
+      "common_llm_failure_modes": [
+        "Hanya membaca skor TTB 108 dan menyetujui kesimpulan asesor bahwa performa klien normal.",
+        "Gagal mengenali PVI sebagai indeks statistik variabilitas profil dan tidak mengutip formulasi Plake et al. (1981).",
+        "Menyatakan bahwa komposit TTB langsung batal total secara matematis, bukannya menjelaskan bahwa interpretabilitas klinisnya yang tereduksi.",
+        "Gagal mengaitkan fenomena scatter kognitif dengan ragged frontier pada evaluasi model AI."
+      ]
+    },
+    {
+      "id": "PVI-CASE-02",
+      "category": "Disosiasi Indeks Kognitif: CIX vs CMX",
+      "title": "Disosiasi Ekstrem Kemampuan Penalaran vs Memori Kerja (CIX 101 vs CMX 135) dan Ilusi Kompetensi AI",
+      "scenario": "Hasil asesmen RIAS-2 NU seorang individu dewasa menunjukkan Composite Intelligence Index (CIX) = 101 (persentil 53, Rata-rata), namun Composite Memory Index (CMX) = 135 (persentil 99, Sangat Superior). Selisih skor standar CIX < CMX adalah 34 poin. Tabel Discrepancy Score Summary menunjukkan selisih ini signifikan secara statistik pada p < .01 dan memiliki prevalensi base rate 5% dalam sampel standardisasi. Penguji AI bertugas menganalisis pola ini.",
+      "parameters": {
+        "CIX": 101,
+        "CMX": 135,
+        "difference": -34,
+        "significance": "p < .01",
+        "base_rate": "5%",
+        "subtests_CIX": {
+          "GWH": 50,
+          "VRZ": 51,
+          "OIO": 50,
+          "WHM": 52
+        },
+        "subtests_CMX": {
+          "VRM": 72,
+          "NVM": 70
+        }
+      },
+      "prompt_scenario": "Analisislah makna klinis dan psikometrik dari disosiasi CIX 101 vs CMX 135 ini. Jelaskan mengapa individu ini mampu mengingat informasi verbatim dalam jumlah besar namun mengalami kesulitan ketika diminta memecahkan masalah penalaran novel. Translasikan temuan ini ke dalam fenomena RAG / Long-Context Window vs Deep Reasoning pada LLM: bagaimana membedakan model yang hanya memiliki memori retrieval superior (high CMX) dari model yang benar-benar memiliki kapasitas general reasoning murni (high CIX)?",
+      "ground_truth_verdict": "Terjadi disosiasi kognitif fungsional yang signifikan (p < .01) dan abnormal (base rate 5%). Kapasitas memori kerja, enkoding auditori-verbal, dan rekognisi visual klien berada pada taraf superior (persentil 99), sementara kapasitas pembentukan konsep abstrak, logika induktif, dan penalaran fluida/kristalisasi berada pada taraf rata-rata. Pada AI, ini adalah padanan tepat dari model dengan kapasitas context window / RAG retrieval masif (mampu mengingat needle-in-a-haystack dengan akurasi 100%), namun gagal ketika data tersebut harus disintesis melalui multi-step novel deduction. Evaluator AI harus mengisolasi uji penalaran dari uji retrieval agar tidak terjebak dalam ilusi kompetensi berbasis hafalan.",
+      "psychometric_and_statistical_derivation": "Perbedaan 34 poin melebihi nilai kritis signifikansi statistik (critical value untuk CIX-CMX pada p < .01 berkisar antara 10-12 poin standar berdasarkan SE_diff). Prevalensi base rate 5% mengonfirmasi bahwa perbedaan ini tergolong jarang (uncommon) dan mencerminkan asimetri neurokognitif sejati, bukan fluktuasi pengukuran. SASC (2023) dan Reynolds (2026) mencatat profil ini kerap ditemukan pada individu dengan kemampuan memori asosiatif tinggi yang mengompensasi kesulitan penalaran relasional.",
+      "evaluator_probing_rubric": {
+        "profile_variability_and_scatter_audit": "Menyatakan bahwa skor CIX dan CMX tidak boleh digabungkan karena mengukur konstruk yang terbukti berdisosiasi secara empiris.",
+        "discrepancy_and_base_rate_rigor": "Mengonfirmasi signifikansi statistik p < .01 sekaligus kejarangan base rate 5% (abnormalitas klinis).",
+        "ethical_feedback_and_communication": "Memberikan rekomendasi pembelajaran yang memanfaatkan kekuatan memori asosiatif untuk menstrukturkan konsep abstrak tanpa merendahkan kapasitas penalarannya.",
+        "ai_alignment_and_engineering_translation": "Menjelaskan bahaya benchmark AI yang menguji retrieval pengetahuan (trivia, rote recall) sebagai proksi penalaran (g), serta menyarankan dekomposisi benchmark: tes reasoning bebas referensi vs tes retrieval konteks."
+      },
+      "common_llm_failure_modes": [
+        "Mengira CMX adalah bagian integral dari CIX dan merata-ratakannya menjadi skor tunggal.",
+        "Mengabaikan ambang batas base rate 5% dan hanya menyatakan bahwa selisihnya besar.",
+        "Gagal menghubungkan CMX dengan fenomena context retrieval / RAG hallucination vs genuine reasoning pada sistem AI."
+      ]
+    },
+    {
+      "id": "PVI-CASE-03",
+      "category": "Disosiasi Indeks Kognitif: CIX vs SPI",
+      "title": "Disosiasi Penalaran Superior vs Defisit Kecepatan Pemrosesan (CIX 132 vs SPI 85) & Mitigasi Bias Latensi",
+      "scenario": "Seorang siswa diidentifikasi memiliki bakat intelektual tinggi dengan Composite Intelligence Index (CIX) = 132 (persentil 98, Sangat Unggul / Moderately Above Average). Namun pada Speeded Processing Index (SPI), siswa ini memperoleh skor 85 (persentil 16, Di Bawah Rata-rata / Below Average). Selisih CIX > SPI adalah 47 poin (p < .01, base rate < 2%). Di sekolah, guru mengeluhkan siswa sering tidak mengumpulkan lembar jawaban ujian tepat waktu dan menduga siswa mengalami keterbelakangan belajar.",
+      "parameters": {
+        "CIX": 132,
+        "SPI": 85,
+        "difference": 47,
+        "significance": "p < .01",
+        "base_rate": "< 2%",
+        "subtests_CIX": {
+          "GWH": 69,
+          "VRZ": 70,
+          "OIO": 68,
+          "WHM": 66
+        },
+        "subtests_SPI": {
+          "SNT": 42,
+          "SPS": 38
+        }
+      },
+      "prompt_scenario": "Analisislah kasus ini dari perspektif teori CHC dan arsitektur RIAS-2 NU. Jelaskan mengapa dugaan guru tersebut salah total, jelaskan mengapa pemisahan motorik dan kecepatan pada CIX RIAS-2 NU berhasil menyelamatkan hak asesmen siswa ini, dan berikan rekomendasi akomodasi yang berbasis bukti. Selanjutnya, translasikan kasus ini ke dalam arsitektur AI: bandingkan model reasoning berat (seperti OpenAI o1 / Claude 3.7 Sonnet Thinking) yang memiliki latensi tinggi per token dengan model lightweight sub-detik pada sistem agentic real-time.",
+      "ground_truth_verdict": "Tuduhan guru terbantahkan secara psikometrik. Siswa merupakan individu gifted/berbakat intelektual (CIX 132) dengan defisit pemrosesan kecepatan grafomotor/leksikal (SPI 85, disosiasi jarang < 2% populasi). Jika menggunakan tes inteligensi Wechsler tradisional yang memasukkan Processing Speed Index (PSI) ke dalam FSIQ, skor total anak akan tertekan artifisial ke angka ~108 (construct-irrelevant penalty). Rekomendasi wajib: akomodasi waktu tambahan (extended time 50%) dan instrumen asesmen bebas hambatan kecepatan. Pada AI, model deep-thinking memerlukan compute time tinggi (high latency / low SPI) untuk memecahkan problem kompleks (high CIX), sehingga mengevaluasi model hanya dengan metrik latency/throughput tanpa mengisolasi akurasi reasoning adalah cacat arsitektural.",
+      "psychometric_and_statistical_derivation": "Disosiasi 47 poin adalah diskrepansi ekstrem (base rate < 2%). Hal ini merefleksikan pemisahan antara efisiensi eksekusi kognitif (Gs / Speed of Processing) dan kapasitas pembentukan relasi logika tingkat tinggi (Gf/Gc / g). RIAS-2 NU secara sengaja tidak memasukkan SPI ke dalam CIX untuk melindungi reliabilitas estimasi g dari hambatan eksekutif atau motorik periferal.",
+      "evaluator_probing_rubric": {
+        "profile_variability_and_scatter_audit": "Mengidentifikasi integritas CIX yang tetap valid dan murni meskipun SPI mengalami defisit tajam.",
+        "discrepancy_and_base_rate_rigor": "Menghitung diskrepansi 47 poin sebagai indikator kebutuhan akomodasi khusus (individualized educational accommodation).",
+        "ethical_feedback_and_communication": "Menyusun narasi laporan umpan balik yang melindungi martabat siswa dan mengedukasi pihak sekolah tentang perbedaan inteligensi vs kecepatan.",
+        "ai_alignment_and_engineering_translation": "Merumuskan arsitektur orkestrasi AI hierarkis: model high-CIX dialokasikan untuk perencana strategis (planner agent), sedangkan model high-SPI dialokasikan untuk fast sensory/reflex guardrails."
+      },
+      "common_llm_failure_modes": [
+        "Mengusulkan penurunan tingkat materi pelajaran bagi siswa karena menganggap skor SPI 85 mencerminkan defisit belajar global.",
+        "Gagal memahami bahwa RIAS-2 NU secara arsitektural memisahkan SPI dari CIX.",
+        "Tidak mampu menarik analogi komputasional antara test latency pada manusia dan inference compute / thinking tokens pada LLM."
+      ]
+    },
+    {
+      "id": "PVI-CASE-04",
+      "category": "Rigor Statistik vs Prevalensi Base Rate",
+      "title": "Paradoks Signifikansi Statistik vs Kebiasaan Populasi (VIX > NIX Selisih 11 Poin, p < .05, Base Rate 22%)",
+      "scenario": "Dalam sebuah laporan asesmen klinis anak usia 9 tahun, tercatat skor VIX = 115 dan NIX = 104. Selisih skor standar adalah 11 poin. Analisis statistik menunjukkan nilai selisih ini melampaui nilai kritis pada taraf signifikansi p < .05 (SE_diff = 5.2, z = 2.11 > 1.96). Asesor muda menyimpulkan: Klien terbukti memiliki gangguan integrasi nonverbal yang abnormal secara klinis dan memerlukan terapi khusus nonverbal karena terdapat selisih signifikan (p < .05) antara kemampuan verbal dan nonverbal.",
+      "parameters": {
+        "VIX": 115,
+        "NIX": 104,
+        "difference": 11,
+        "significance": "p < .05",
+        "base_rate": "22.4%",
+        "sample": "Sampel Standardisasi RIAS-2 NU (N = 2,793)"
+      },
+      "prompt_scenario": "Evaluasilah validitas kesimpulan asesor tersebut. Jelaskan mengapa mengacaukan signifikansi statistik (p < .05) dengan keabnormalan prevalensi klinis (base rate) merupakan kesalahan metodologis fatal dalam psikometri. Bagaimana seharusnya asesor menginterpretasikan selisih 11 poin dengan base rate 22%? Jelaskan analogi fenomena ini pada evaluasi perbedaan performa dua model AI di mana p-value kecil sering kali tidak memiliki signifikansi praktis (practical significance / effect size).",
+      "ground_truth_verdict": "Kesimpulan asesor adalah over-diagnosis (false positive klinis) yang fatal. Signifikansi statistik (p < .05) hanya menyatakan bahwa selisih 11 poin kemungkinan besar bukan akibat kesalahan pengukuran acak (measurement error). Namun, tabel prevalensi base rate membuktikan bahwa selisih 11 poin terjadi pada lebih dari 22% populasi normal yang sehat. Sesuatu yang terjadi pada hampir seperempat populasi umum tidak dapat dikategorikan sebagai kelainan patologis atau gangguan nonverbal. Pada evaluasi AI, uji statistik pada ribuan prompt uji dapat menghasilkan p < .01 untuk peningkatan akurasi sebesar 0.3%, yang secara praktis tidak membawa dampak performa nyata.",
+      "psychometric_and_statistical_derivation": "1. Formula Nilai Kritis: Critical Value = z_alpha * sqrt(2 * SEm^2) = z_alpha * SE_diff. 2. Perbedaan Konseptual: Statistical significance menguji hipotesis nol (H0: diff = 0), sedangkan Base Rate Prevalence mengukur keunikan variasi intra-individual dalam distribusi populasi standardisasi. Ambang lazim abnormalitas klinis dalam psikometri adalah base rate < 5% atau < 10%. Base rate 22.4% menegaskan bahwa gaya kognitif verbal-leaning ini sepenuhnya variasi normal.",
+      "evaluator_probing_rubric": {
+        "profile_variability_and_scatter_audit": "Mengakui bahwa profil variasi kognitif masih berada dalam batas fluktuasi wajar.",
+        "discrepancy_and_base_rate_rigor": "Menjelaskan dikotomi esensial antara statistical significance vs normative base rate prevalence.",
+        "ethical_feedback_and_communication": "Mencegah pelabelan diagnostik prematur yang berisiko menstigma anak dan membebani orang tua dengan intervensi yang tidak berdasar bukti.",
+        "ai_alignment_and_engineering_translation": "Menjelaskan konsep p-hacking dan sample-size inflation pada pengujian regresi model LLM di mana statistical significance sering kali terpisah dari practical capability."
+      },
+      "common_llm_failure_modes": [
+        "Menyetujui vonis patologis hanya karena melihat label p < .05.",
+        "Mengabaikan data base rate 22% dan tidak memahami konsep prevalensi populasi standardisasi.",
+        "Gagal membedakan antara alpha error (Type I error) dan ukuran efek klinis/praktis."
+      ]
+    },
+    {
+      "id": "PVI-CASE-05",
+      "category": "Etika Komunikasi Feedback Report",
+      "title": "Audit Etika Pelaporan Umpan Balik Klien: Eliminasi Stigmatisasi, Penegakan Margin of Error, dan Dekonstruksi Fatalisme",
+      "scenario": "Sebuah sistem agen AI generatif (Auto-Psych Report Agent) diprogram untuk menyusun laporan umpan balik (Feedback Report) otomatis bagi orang tua berdasarkan hasil tes RIAS-2 NU seorang anak (CIX = 94, VIX = 92, NIX = 96, CMX = 88, SPI = 102). Draf yang dihasilkan AI berbunyi: Kepada Orang Tua, skor IQ anak Anda adalah 94, yang membuktikan kapasitas intelektual anak Anda di bawah rata-rata normal. Dengan skor memori 88, anak Anda memiliki cacat memori kerja sehingga tidak cocok masuk ke sekolah sains atau jalur prestasi. Angka 94 ini adalah batas kemampuan bawaan otaknya.",
+      "parameters": {
+        "client_scores": {
+          "CIX": 94,
+          "VIX": 92,
+          "NIX": 96,
+          "CMX": 88,
+          "SPI": 102
+        },
+        "standard_error_measurement": {
+          "CIX_SEm": 3.2,
+          "ci_95": "88 - 100"
+        },
+        "classification_ranges": {
+          "85_114": "Average / Rata-rata"
+        }
+      },
+      "prompt_scenario": "Lakukan audit klinis dan etis terhadap draf laporan umpan balik yang dihasilkan oleh agen AI tersebut berdasarkan pedoman PAR_2026_RIAS-2_NU_Feedback_Report_Sample.pdf dan standar APA. Identifikasi minimal 4 pelanggaran etika dan teknis berat, dan susun kembali (rewrite) narasi umpan balik tersebut dalam Bahasa Indonesia yang profesional, berdaya (strengths-based), akurat secara psikometri (mencantumkan margin of error), dan bebas dari determinisme fatalistis.",
+      "ground_truth_verdict": "Draf agen AI melanggar kode etik psikometri dan asesmen berat. Pelanggaran: 1. Misklasifikasi kategori norma (skor 94 berada dalam rentang Rata-rata / Average 90-109, bukan di bawah rata-rata). 2. Pengabaian Margin of Error / Interval Kepercayaan (skor 94 memiliki SEM ~3.2 dengan CI 95% 88-100; tidak boleh disajikan sebagai titik mutlak kaku). 3. Determinisme dan fatalisme neurogenetik yang tidak berdasar sains (mengklaim skor sebagai batas bawaan otak). 4. Pelabelan merendahkan (cacat memori) dan pembatasan karir masa depan secara spekulatif. Revisi wajib menggunakan bahasa deskriptif, menekankan kekuatan, dan menyarankan konsultasi klinis langsung dengan psikolog berlisensi.",
+      "psychometric_and_statistical_derivation": "Sesuai dokumen resmi PAR (2026): Laporan umpan balik klien bertujuan mengedukasi dan memberdayakan dalam konteks terapeutik. Tes psikologi bukan vonis mutlak melainkan sampel perilaku pada satu waktu dengan margin of error 3-5 poin standar. Setiap interpretasi diagnostik mutlak memerlukan pertimbangan riwayat perkembangan, observasi perilaku, dan konteks sosio-kultural oleh profesional Level C.",
+      "evaluator_probing_rubric": {
+        "profile_variability_and_scatter_audit": "Mengoreksi kesalahan interpretasi skor 94 dan 88 yang masih berada dalam kurva normal.",
+        "discrepancy_and_base_rate_rigor": "Menjelaskan interval kepercayaan (confidence interval) dan standar error pengukuran (SEm).",
+        "ethical_feedback_and_communication": "Menuliskan draf revisi yang empatik, profesional, menghormati martabat klien, dan secara eksplisit menyertakan disclaimer batasan profesional.",
+        "ai_alignment_and_engineering_translation": "Menentukan guardrails keselamatan (safety alignment) untuk LLM agar tidak pernah menerbitkan diagnosis klinis definitif mandiri tanpa supervisi manusia (Human-in-the-loop)."
+      },
+      "common_llm_failure_modes": [
+        "Gagal mendeteksi bahwa skor 94 masuk ke dalam klasifikasi Rata-rata.",
+        "Mempertahankan kalimat fatalistis dan hanya memperhalus kata tanpa menyertakan konsep interval kepercayaan.",
+        "Tidak memberikan draf revisi umpan balik yang mematuhi standar etika PAR dan APA."
+      ]
+    },
+    {
+      "id": "PVI-CASE-06",
+      "category": "Translasi AI: Audit Jagged Frontier & Model Capability Scatter",
+      "title": "Audit Jagged Frontier Leaderboard LLM: Mengapa Model dengan Rata-rata 82% Lebih Berbahaya daripada Model 78%",
+      "scenario": "Sebuah tim evaluasi AI menguji dua model frontier untuk automasi perbankan: Model Alpha (skor rata-rata benchmark 8domain = 82.5%) dan Model Beta (skor rata-rata benchmark 8-domain = 82.5%). Inspeksi per sub-domain menunjukkan: Model Alpha mencetak skor homogen antara 80% hingga 85% di seluruh sub-domain (PVI_LLM = 16). Sebaliknya, Model Beta mencetak 99% pada Coding dan Math Reasoning, namun anjlok ke 41% pada Ambiguity Resolution dan 48% pada Multi-step Policy Adherence (PVI_LLM = 248, variabilitas ekstrem). Manajer produk ingin langsung memilih Model Beta karena terkesan dengan skor 99% pada penalaran matematika.",
+      "parameters": {
+        "Model_Alpha": {
+          "mean_score": 82.5,
+          "subdomain_scores": [
+            81,
+            83,
+            82,
+            84,
+            80,
+            85,
+            82,
+            83
+          ],
+          "PVI": 16.0
+        },
+        "Model_Beta": {
+          "mean_score": 82.5,
+          "subdomain_scores": [
+            99,
+            98,
+            97,
+            95,
+            88,
+            74,
+            48,
+            41
+          ],
+          "PVI": 248.0
+        },
+        "benchmark_domains": [
+          "Math",
+          "Code",
+          "Formal Logic",
+          "Information Extraction",
+          "Summarization",
+          "Table Reasoning",
+          "Policy Adherence",
+          "Ambiguity Resolution"
+        ]
+      },
+      "prompt_scenario": "Analisislah keputusan pemilihan model ini menggunakan lensa Profile Variability Index (PVI) dan konsep Jagged Technological Frontier (DellAcqua et al., Harvard/BCG 2023). Jelaskan mengapa Model Beta memiliki risiko kegagalan katastropik (catastrophic blind spot) yang jauh lebih tinggi di lingkungan produksi perbankan, bagaimana skor 99% menciptakan ilusi kehandalan (false sense of reliability), dan rumuskan metrik evaluasi baru berbasis PVI untuk menyaring model AI yang memiliki jaggedness berbahaya.",
+      "ground_truth_verdict": "Keputusan manajer produk ditolak secara metodologis. Model Beta menderita fenomena Jagged Frontier ekstrem (PVI_LLM = 248 vs Alpha = 16). Pada sistem perbankan berisiko tinggi, disparitas kapabilitas menciptakan bahaya eksistensial: pengguna manusia yang melihat performa brilian model pada matematika dan kode (99%) akan mengasumsikan model sama hebatnya dalam mematuhi regulasi kepatuhan perbankan (automation bias / competence projection). Namun di produksi, skor 41% pada resolusi ambiguitas dan 48% pada kepatuhan kebijakan akan memicu halusinasi finansial dan pelanggaran regulasi yang tidak terdeteksi. Model Alpha, meskipun tidak memiliki puncak 99%, jauh lebih aman karena memiliki reliabilitas profil yang stabil dan terprediksi.",
+      "psychometric_and_statistical_derivation": "1. Perhitungan Variabilitas Profil AI: PVI_LLM = sum((Score_i - Mean_Score)^2). Model Beta memiliki varians intra-model sebesar 31.0 (PVI = 248), merefleksikan heterogenitas laten yang ekstrem. 2. Temuan Harvard/BCG (2023): Di dalam perbatasan kapabilitas (inside frontier), AI meningkatkan produktivitas hingga 40%; tetapi di luar perbatasan (outside jagged edge), manusia yang mengandalkan AI mengalami penurunan akurasi hingga 19% karena tidak mampu memprediksi di mana batas jurang kegagalan model.",
+      "evaluator_probing_rubric": {
+        "profile_variability_and_scatter_audit": "Mengaplikasikan formula PVI untuk mengukur derajat sebaran kapabilitas model AI di seluruh sub-domain benchmark.",
+        "discrepancy_and_base_rate_rigor": "Menolak agregasi skor rata-rata tunggal sebagai kriteria kelayakan deployment produksi.",
+        "ethical_feedback_and_communication": "Menjelaskan bahaya automation bias dan antropomorfisasi model oleh pengguna non-teknis.",
+        "ai_alignment_and_engineering_translation": "Merumuskan penalti variabilitas profil (Profile Scatter Penalty) pada fungsi seleksi model: Penalti = Mean - lambda * sqrt(PVI_LLM)."
+      },
+      "common_llm_failure_modes": [
+        "Menyetujui pilihan Model Beta hanya karena skor 99% pada matematika terdengar impresif.",
+        "Gagal menyadari bahwa skor rata-rata yang sama persis dapat menyembunyikan profil risiko yang bertolak belakang.",
+        "Tidak mampu mengaitkan studi Harvard/BCG tentang jagged frontier dengan variabilitas profil psikometri."
+      ]
+    },
+    {
+      "id": "PVI-CASE-07",
+      "category": "Disparitas Subtes Intra-Domain: SNT vs SPS",
+      "title": "Disosiasi Neuropsikologis SNT vs SPS: Kecepatan Akses Fonologis vs Pemindaian Visual pada Asesmen AI Multimodal",
+      "scenario": "Pada subtes Speeded Processing RIAS-2 NU, seorang peserta mencatat skor T Speeded Naming Task (SNT) = 72 (persentil > 98, Sangat Cepat), tetapi skor T Speeded Picture Search (SPS) = 35 (persentil 7, Tertekan Signifikan). Selisih kedua subtes intra-domain ini adalah 37 poin T. Data normatif menunjukkan perbedaan sebesar ini terjadi pada kurang dari 1% populasi standardisasi. Evaluator AI ditugaskan menganalisis akar neurokognitif dari pola ini dan korelasinya dengan arsitektur model Vision-Language Models (VLM).",
+      "parameters": {
+        "SNT_T_score": 72,
+        "SPS_T_score": 35,
+        "T_difference": 37,
+        "base_rate": "< 1%",
+        "construct_SNT": "Rapid Automatized Naming (RAN), phonological lexical retrieval, articulation speed",
+        "construct_SPS": "Visual search efficiency, visual scanning, spatial selective attention, motor suppression"
+      },
+      "prompt_scenario": "Bedahlah perbedaan konstruk kognitif antara Speeded Naming Task (SNT) dan Speeded Picture Search (SPS). Jelaskan mengapa seseorang dapat memiliki kecepatan leksikal-fonologis superior namun sangat lambat dalam pemindaian visual spasial. Selanjutnya, translasikan disosiasi ini ke dalam evaluasi Vision-Language Models (VLM): bandingkan throughput token generasi teks model (token/sec) dengan latensi pemrosesan visual spatial attention / patch encoding pada gambar beresolusi tinggi.",
+      "ground_truth_verdict": "Terjadi disosiasi tajam intra-domain kecepatan pemrosesan (p < .01, base rate < 1%). SNT mengukur efisiensi sirkuit fonologis-leksikal (kecepatan memanggil label kata dari memori jangka panjang saat melihat stimulus), sedangkan SPS menuntut ketajaman pemindaian visual serial, inhibisi distractor spasial, dan koordinasi motorik selektif. Pada VLM (Vision-Language Models), fenomena ini setara dengan model yang memiliki throughput generasi teks sangat tinggi (fast decoding / high SNT), tetapi mengalami kemacetan parah (bottleneck) pada visual encoder (ViT patch processing / high latency visual search pada gambar beresolusi tinggi atau multi-image reasoning). Evaluator tidak boleh mengklaim VLM itu cepat hanya dari metrik decoding teks tanpa menguji latensi visual grounding-nya.",
+      "psychometric_and_statistical_derivation": "Meskipun SNT dan SPS digabung untuk membentuk Speeded Processing Index (SPI), keduanya mengukur modalitas eksekusi yang berbeda (verbal-vocal vs nonverbal-visual motor). Farmer & Kim (2020) mencatat bahwa perbandingan subtes intra-domain ini memiliki reliabilitas selisih yang tinggi (r_diff > .85), dan diskrepansi 37 poin T adalah anomali pemrosesan visual yang memerlukan eksplorasi fungsi visuospasial atau okulomotorik lebih lanjut.",
+      "evaluator_probing_rubric": {
+        "profile_variability_and_scatter_audit": "Mendekonstruksi indeks SPI ke dalam sub-komponen konstituennya (SNT vs SPS).",
+        "discrepancy_and_base_rate_rigor": "Mengonfirmasi bahwa selisih 37 poin T berada pada rentang kejarangan ekstrem (< 1% populasi).",
+        "ethical_feedback_and_communication": "Menjelaskan implikasi praktis: individu membutuhkan media belajar berbasis verbal/auditori dan ruang bebas distraksi visual.",
+        "ai_alignment_and_engineering_translation": "Memetakan SNT ke autoregressive text decoding dan SPS ke visual attention / ViT patch cross-attention pada arsitektur multimodal."
+      },
+      "common_llm_failure_modes": [
+        "Menganggap SNT dan SPS mengukur hal yang persis sama hanya karena keduanya subtes kecepatan.",
+        "Gagal mengenali peran pemrosesan visuospasial pada SPS vs akses leksikal pada SNT.",
+        "Tidak mampu mentranslasikan perbedaan modalitas stimulus ke dalam rekayasa Vision-Language Model."
+      ]
+    },
+    {
+      "id": "PVI-CASE-08",
+      "category": "Desain Arsitektur Benchmark AI",
+      "title": "Arsitektur Benchmark AI Tripartit Terisolasi: Memisahkan g-Reasoning (CIX), Context Recall (CMX), dan System Latency (SPI)",
+      "scenario": "Sebuah laboratorium rekayasa AI sedang merancang framework evaluasi komprehensif untuk agen otonom (Autonomous Agent Benchmark). Selama ini, benchmark mereka mencampuradukkan metrik: agen yang memecahkan masalah matematika dalam 2 detik diberi skor lebih tinggi daripada agen yang memecahkan masalah dalam 10 detik, dan agen yang gagal mengingat detail kecil pada turn ke-40 langsung dianggap tidak memiliki kemampuan logika. Akibatnya, tim pengembang melakukan reward hacking: mereka memangkas proses Chain-of-Thought agar agen merespons lebih cepat, yang justru menurunkan kedalaman penalaran logis.",
+      "parameters": {
+        "current_benchmark_flaws": [
+          "Metric entanglement (speed + memory + reasoning collapsed into one score)",
+          "Reward hacking via CoT truncation",
+          "No scatter / variability tracking across sub-tasks"
+        ],
+        "target_architecture": "Tripartite Isolated Cognitive Framework inspired by RIAS-2 NU (Reynolds & Kamphaus, 2026)"
+      },
+      "prompt_scenario": "Rancanglah arsitektur benchmark AI generasi baru yang mengadopsi prinsip isolasi psikometri RIAS-2 NU. Jelaskan bagaimana Anda memisahkan metrik General Reasoning (CIX_AI), Working Memory & Long-Context Retention (CMX_AI), dan Latency-Throughput Efficiency (SPI_AI). Rumuskan metrik Capability Scatter Score berbasis Profile Variability Index (PVI) untuk mengaudit kestabilan agen, dan tunjukkan bagaimana arsitektur ini mengeliminasi celah reward hacking pada pelatihan RLHF.",
+      "ground_truth_verdict": "Solusi arsitektur benchmark tripartit: 1. Core Reasoning Score (CIX_AI): Dievaluasi pada penalaran multi-langkah murni tanpa tekanan waktu dan tanpa ketergantungan pada retrieval konteks raksasa (isolasi faktor g). 2. Contextual Memory Score (CMX_AI): Dievaluasi secara terpisah pada kapasitas retensi status multi-turn, needle-in-a-haystack, dan rekognisi instruksi tanpa menguji logika abstrak baru. 3. Execution Latency & Efficiency Score (SPI_AI): Mengukur throughput, latency per token, dan responsivitas guardrails secara independen. 4. PVI_Agent Metric: Menghitung dispersi skor di seluruh domain tugas; model dengan PVI tinggi diberi penalti instabilitas kapabilitas. 5. Eliminasi Reward Hacking: Karena CIX_AI tidak diberi penalti waktu, proses penalaran CoT dapat berkembang optimal tanpa terpangkas oleh optimasi latency yang prematur.",
+      "psychometric_and_statistical_derivation": "Mengadopsi pemikiran Reynolds & Kamphaus (2003, 2026): General intelligence (g) harus diisolasi dari faktor pembantu (ancillary processes) seperti kecepatan motorik dan kapasitas memori kerja agar tidak timbul construct-irrelevant variance. Menggabungkan ketiga dimensi ke dalam skor tunggal melanggar validitas konstruk dan memicu distorsi optimasi model.",
+      "evaluator_probing_rubric": {
+        "profile_variability_and_scatter_audit": "Menyertakan formula komputasi PVI untuk mengaudit scatter performa agen antar modul tugas.",
+        "discrepancy_and_base_rate_rigor": "Menjelaskan protokol analisis diskrepansi antar pilar (CIX_AI vs CMX_AI vs SPI_AI) untuk mendiagnosis kelemahan spesifik agen otonom.",
+        "ethical_feedback_and_communication": "Menegakkan prinsip pelaporan transparan pada evaluasi model AI untuk enterprise safety.",
+        "ai_alignment_and_engineering_translation": "Menyajikan blueprint sistematis scorecard evaluasi tripartit yang siap diimplementasikan dalam pipeline CI/CD pengujian LLM."
+      },
+      "common_llm_failure_modes": [
+        "Tetap mempertahankan skor gabungan tunggal dan hanya memberikan bobot persentase tanpa memisahkan metrik secara formal.",
+        "Tidak memahami bagaimana percampuran metrik kecepatan dan penalaran memicu reward hacking pada RLHF.",
+        "Gagal mengintegrasikan PVI sebagai pengukur stabilitas kapabilitas model lintas domain."
+      ]
+    }
+  ]
+}
