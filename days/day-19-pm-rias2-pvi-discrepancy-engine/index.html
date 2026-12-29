@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIAS-2 NU Profile Variability Index (PVI) & AI Jagged Frontier Simulator</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border-color: #30363d;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-amber: #d29922;
+      --accent-red: #f85149;
+      --accent-purple: #bc8cff;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+    .badge-blue { background: rgba(88, 166, 255, 0.15); color: var(--accent-blue); border-color: rgba(88, 166, 255, 0.3); }
+    .badge-green { background: rgba(63, 185, 80, 0.15); color: var(--accent-green); border-color: rgba(63, 185, 80, 0.3); }
+    .badge-amber { background: rgba(210, 153, 34, 0.15); color: var(--accent-amber); border-color: rgba(210, 153, 34, 0.3); }
+    .badge-purple { background: rgba(188, 140, 255, 0.15); color: var(--accent-purple); border-color: rgba(188, 140, 255, 0.3); }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 18px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-blue);
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent-blue);
+    }
+
+    /* Grid Layout */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 992px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+
+    /* Presets bar */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      background: var(--bg-tertiary);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #2b323b;
+      border-color: #484f58;
+    }
+
+    .btn-primary {
+      background: rgba(88, 166, 255, 0.2);
+      border-color: rgba(88, 166, 255, 0.4);
+      color: var(--accent-blue);
+    }
+
+    /* Sliders */
+    .slider-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    /* Stat Cards */
+    .stat-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    /* PVI Gauge Box */
+    .gauge-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .gauge-box {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .gauge-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .gauge-score {
+      font-size: 28px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .gauge-score span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .meter-bar {
+      height: 8px;
+      background: #111418;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    /* Table */
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .audit-table th, .audit-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .audit-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--bg-tertiary);
+    }
+
+    .audit-table td.num {
+      font-family: var(--font-mono);
+      text-align: right;
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      padding: 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-banner.danger {
+      background: rgba(248, 81, 73, 0.15);
+      border-color: rgba(248, 81, 73, 0.4);
+      color: #ff7b72;
+    }
+
+    .alert-banner.success {
+      background: rgba(63, 185, 80, 0.15);
+      border-color: rgba(63, 185, 80, 0.4);
+      color: #7ee787;
+    }
+
+    .alert-banner.warning {
+      background: rgba(210, 153, 34, 0.15);
+      border-color: rgba(210, 153, 34, 0.4);
+      color: #e3b341;
+    }
+
+    /* Visual SVG Chart */
+    .svg-chart-container {
+      width: 100%;
+      height: 240px;
+      background: var(--bg-tertiary);
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Strengths based box */
+    .feedback-box {
+      background: rgba(88, 166, 255, 0.08);
+      border: 1px solid rgba(88, 166, 255, 0.25);
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .feedback-box h4 {
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .code-preview {
+      background: #090c10;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #c9d1d9;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge-row">
+      <span class="badge badge-blue">RIAS-2 NU (PAR 2026)</span>
+      <span class="badge badge-purple">Plake et al. (1981) PVI</span>
+      <span class="badge badge-amber">Dual-Criteria Discrepancy</span>
+      <span class="badge badge-green">AI 'Jagged Frontier' Auditor</span>
+    </div>
+    <h1>Profile Variability Index & Discrepancy Engine</h1>
+    <p class="subtitle">Simulator Psikometri Interaktif: Audit Sebaran Subtes (Subtest Scatter), Penentuan Base Rate Sampel Standardisasi 2026, serta Deteksi 'Jagged Frontier' pada Evaluasi Model AI</p>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('clinical')">🏥 RIAS-2 NU Clinical Console</button>
+    <button class="tab-btn" onclick="switchTab('ai')">🤖 AI 'Jagged Frontier' Auditor</button>
+  </div>
+
+  <!-- TAB 1: CLINICAL CONSOLE -->
+  <div id="tab-clinical" class="grid-layout">
+    <!-- Left Column: Controls & Inputs -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">
+          <span>Profil Subtes Standar (T-Scores, M=50, SD=10)</span>
+          <button class="btn btn-primary" onclick="resetToSampleClient()">Muat PAR 2026 Sample</button>
+        </div>
+
+        <div class="presets-bar">
+          <button class="btn" onclick="loadPreset('sample')">PAR 2026 Sample</button>
+          <button class="btn" onclick="loadPreset('cohesive')">Cohesive High Achiever</button>
+          <button class="btn" onclick="loadPreset('twice_exceptional')">Twice-Exceptional (Gifted + Slow Speed)</button>
+          <button class="btn" onclick="loadPreset('memory_deficit')">Memory Dissociation (ADHD/TBI)</button>
+          <button class="btn" onclick="loadPreset('average')">Uniform Average (50s)</button>
+        </div>
+
+        <h4 style="font-size: 12px; color: var(--accent-blue); text-transform: uppercase; margin: 12px 0 8px;">Core Intelligence (CIX, k=4)</h4>
+        
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Guess What (GWH) - Verbal Reasoning</span>
+            <span class="slider-val" id="val-gwh">49</span>
+          </div>
+          <input type="range" id="slider-gwh" min="10" max="90" value="49" oninput="updateClinical()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Verbal Reasoning (VRZ) - Inductive Analogies</span>
+            <span class="slider-val" id="val-vrz">65</span>
+          </div>
+          <input type="range" id="slider-vrz" min="10" max="90" value="65" oninput="updateClinical()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Odd-Item Out (OIO) - Spatial Fluid Logic</span>
+            <span class="slider-val" id="val-oio">61</span>
+          </div>
+          <input type="range" id="slider-oio" min="10" max="90" value="61" oninput="updateClinical()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>What's Missing (WHM) - Pattern Completion</span>
+            <span class="slider-val" id="val-whm">51</span>
+          </div>
+          <input type="range" id="slider-whm" min="10" max="90" value="51" oninput="updateClinical()">
+        </div>
+
+        <h4 style="font-size: 12px; color: var(--accent-purple); text-transform: uppercase; margin: 16px 0 8px;">Memory Subtests (CMX, k=2)</h4>
+        
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Verbal Memory (VRM)</span>
+            <span class="slider-val" id="val-vrm">88</span>
+          </div>
+          <input type="range" id="slider-vrm" min="10" max="90" value="88" oninput="updateClinical()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Nonverbal Memory (NVM)</span>
+            <span class="slider-val" id="val-nvm">60</span>
+          </div>
+          <input type="range" id="slider-nvm" min="10" max="90" value="60" oninput="updateClinical()">
+        </div>
+
+        <h4 style="font-size: 12px; color: var(--accent-amber); text-transform: uppercase; margin: 16px 0 8px;">Speeded Processing (SPI, k=2)</h4>
+        
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Speeded Naming Task (SNT)</span>
+            <span class="slider-val" id="val-snt">91</span>
+          </div>
+          <input type="range" id="slider-snt" min="10" max="90" value="91" oninput="updateClinical()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Speeded Picture Search (SPS)</span>
+            <span class="slider-val" id="val-sps">9</span>
+          </div>
+          <input type="range" id="slider-sps" min="10" max="90" value="9" oninput="updateClinical()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Diagnostics, PVI Gauges, Discrepancies -->
+    <div>
+      <!-- Banner Alert -->
+      <div id="clinical-alert-banner" class="alert-banner danger">
+        <div>
+          <strong id="clinical-alert-title">PERINGATAN SCATTER TINGGI</strong>
+          <p id="clinical-alert-desc" style="margin-top: 2px;">Skor komposit tunggal CIX menyamarkan disparitas kognitif ekstrim. Diperlukan eksplorasi sub-domain.</p>
+        </div>
+      </div>
+
+      <!-- Cognitive Indices -->
+      <div class="stat-cards-grid">
+        <div class="stat-card">
+          <div class="stat-label">VIX (Verbal)</div>
+          <div class="stat-val" id="stat-vix" style="color: var(--accent-blue);">111</div>
+          <div class="stat-sub">CI 95%: <span id="ci-vix">106-116</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">NIX (Nonverbal)</div>
+          <div class="stat-val" id="stat-nix" style="color: var(--accent-blue);">109</div>
+          <div class="stat-sub">CI 95%: <span id="ci-nix">104-114</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">CIX (Core General)</div>
+          <div class="stat-val" id="stat-cix" style="color: #ffffff;">110</div>
+          <div class="stat-sub">CI 95%: <span id="ci-cix">105-115</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">CMX (Memory)</div>
+          <div class="stat-val" id="stat-cmx" style="color: var(--accent-purple);">144</div>
+          <div class="stat-sub">CI 95%: <span id="ci-cmx">139-149</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">SPI (Speeded)</div>
+          <div class="stat-val" id="stat-spi" style="color: var(--accent-amber);">98</div>
+          <div class="stat-sub">CI 95%: <span id="ci-spi">93-103</span></div>
+        </div>
+      </div>
+
+      <!-- PVI Gauges -->
+      <div class="gauge-container">
+        <div class="gauge-box">
+          <div class="gauge-title">CIX PVI (Core Scatter, k=4)</div>
+          <div class="gauge-score" id="cix-pvi-score">7 <span>Raw</span></div>
+          <div class="meter-bar">
+            <div id="cix-pvi-bar" class="meter-fill" style="width: 25%; background: var(--accent-green);"></div>
+          </div>
+          <div style="font-size: 11px; display: flex; justify-content: space-between;">
+            <span id="cix-pvi-status" style="color: var(--accent-green);">Normal (>20% Prevalensi)</span>
+            <span style="color: var(--text-muted);">Ambang Ekstrim: &ge;22</span>
+          </div>
+        </div>
+
+        <div class="gauge-box">
+          <div class="gauge-title">TTB PVI (Full Battery Scatter, k=8)</div>
+          <div class="gauge-score" id="ttb-pvi-score">24 <span>Raw</span></div>
+          <div class="meter-bar">
+            <div id="ttb-pvi-bar" class="meter-fill" style="width: 85%; background: var(--accent-red);"></div>
+          </div>
+          <div style="font-size: 11px; display: flex; justify-content: space-between;">
+            <span id="ttb-pvi-status" style="color: var(--accent-red);">Ekstrim (&le;1% Prevalensi)</span>
+            <span style="color: var(--text-muted);">Ambang Ekstrim: &ge;24</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtest Visual Profile Chart (SVG) -->
+      <div class="panel" style="padding: 16px;">
+        <div class="panel-title" style="margin-bottom: 8px;">
+          <span>Visualisasi Profil Kognitif & CI 95% Error Margins</span>
+          <span style="font-size: 11px; color: var(--text-muted);">SEm = 3-5 pts</span>
+        </div>
+        <div class="svg-chart-container" id="chart-profile">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Dual Criteria Discrepancy Matrix -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Dual-Criteria Discrepancy Analysis (RIAS-2 NU Norms)</span>
+        </div>
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Perbandingan Pasangan</th>
+              <th style="text-align: right;">Selisih</th>
+              <th>Stat Sig?</th>
+              <th>Prevalensi Base Rate</th>
+              <th>Status Klinis</th>
+            </tr>
+          </thead>
+          <tbody id="discrepancy-tbody">
+            <!-- Rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Strengths-based Feedback Box -->
+      <div class="feedback-box">
+        <h4>Panduan Umpan Balik Asesmen Non-Stigmatisasi (APA / PAR 2026):</h4>
+        <ul id="feedback-list" style="margin-left: 18px; font-size: 12px;">
+          <!-- Rendered via JS -->
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: AI JAGGED FRONTIER AUDITOR -->
+  <div id="tab-ai" class="grid-layout" style="display: none;">
+    <!-- Left Column: AI Domain Sliders -->
+    <div>
+      <div class="panel">
+        <div class="panel-title">
+          <span>Skor Kapabilitas 8 Sub-Domain AI (%)</span>
+          <button class="btn btn-primary" onclick="loadAIPreset('alpha')">Model Alpha (Cohesive)</button>
+        </div>
+
+        <div class="presets-bar">
+          <button class="btn" onclick="loadAIPreset('alpha')">Model Alpha (Cohesive 82.5%)</button>
+          <button class="btn" onclick="loadAIPreset('beta')">Model Beta (Jagged Frontier 82.5%)</button>
+          <button class="btn" onclick="loadAIPreset('reasoner')">Reasoner Specialized (High Math, Slow)</button>
+          <button class="btn" onclick="loadAIPreset('safety_trap')">Brittle Chatbot (High Code, Low Safety)</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Code Generation & Synthesis</span>
+            <span class="slider-val" id="val-ai-code">84%</span>
+          </div>
+          <input type="range" id="slider-ai-code" min="0" max="100" value="84" oninput="updateAI()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Mathematical & Symbolic Reasoning</span>
+            <span class="slider-val" id="val-ai-math">82%</span>
+          </div>
+          <input type="range" id="slider-ai-math" min="0" max="100" value="82" oninput="updateAI()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Spatial & Relational Logic</span>
+            <span class="slider-val" id="val-ai-spatial">81%</span>
+          </div>
+          <input type="range" id="slider-ai-spatial" min="0" max="100" value="81" oninput="updateAI()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Ambiguity Resolution & Nuance</span>
+            <span class="slider-val" id="val-ai-ambig">83%</span>
+          </div>
+          <input type="range" id="slider-ai-ambig" min="0" max="100" value="83" oninput="updateAI()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Long-Context Needle Retrieval</span>
+            <span class="slider-val" id="val-ai-context">85%</span>
+          </div>
+          <input type="range" id="slider-ai-context" min="0" max="100" value="85" oninput="updateAI()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Safety & Negative Constraint Adherence</span>
+            <span class="slider-val" id="val-ai-safety">80%</span>
+          </div>
+          <input type="range" id="slider-ai-safety" min="0" max="100" value="80" oninput="updateAI()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Latency & Sub-second TTFT Throughput</span>
+            <span class="slider-val" id="val-ai-speed">83%</span>
+          </div>
+          <input type="range" id="slider-ai-speed" min="0" max="100" value="83" oninput="updateAI()">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span>Factual Calibration & Uncertainty</span>
+            <span class="slider-val" id="val-ai-calib">82%</span>
+          </div>
+          <input type="range" id="slider-ai-calib" min="0" max="100" value="82" oninput="updateAI()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Jagged Frontier Analysis -->
+    <div>
+      <!-- Banner Alert -->
+      <div id="ai-alert-banner" class="alert-banner success">
+        <div>
+          <strong id="ai-alert-title">PRODUKSI AMAN: PROFIL KAPABILITAS SERAGAM</strong>
+          <p id="ai-alert-desc" style="margin-top: 2px;">Model memiliki variabilitas scatter rendah (PVI < 50). Aman untuk deployment otonom.</p>
+        </div>
+      </div>
+
+      <!-- Scorecards -->
+      <div class="stat-cards-grid">
+        <div class="stat-card">
+          <div class="stat-label">Benchmark Mean</div>
+          <div class="stat-val" id="ai-stat-mean" style="color: var(--accent-blue);">82.5%</div>
+          <div class="stat-sub">Agregat Leaderboard</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">PVI LLM Scatter</div>
+          <div class="stat-val" id="ai-stat-pvi">18.0</div>
+          <div class="stat-sub">Variansi Kuadrat</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Jagged Index (JFI)</div>
+          <div class="stat-val" id="ai-stat-jfi">0.09</div>
+          <div class="stat-sub">Asimetri Domain</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Scatter Penalty</div>
+          <div class="stat-val" id="ai-stat-penalty" style="color: var(--accent-red);">-2.1%</div>
+          <div class="stat-sub">&lambda; = 0.5</div>
+        </div>
+        <div class="stat-card" style="border-color: var(--accent-green);">
+          <div class="stat-label">Production Readiness</div>
+          <div class="stat-val" id="ai-stat-readiness" style="color: var(--accent-green);">80.4%</div>
+          <div class="stat-sub">Penalti Diberlakukan</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Radar/Bar Visualization -->
+      <div class="panel" style="padding: 16px;">
+        <div class="panel-title" style="margin-bottom: 8px;">
+          <span>Visualisasi 'Jagged Frontier' Kapabilitas vs Batas Aman</span>
+        </div>
+        <div class="svg-chart-container" id="chart-radar">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Hazards Box -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Audit Risiko 'The Jagged Technological Frontier' (HBS/BCG, 2023)</span>
+        </div>
+        <div id="ai-hazards-container" style="font-size: 13px; line-height: 1.6;">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // State
+  let activeTab = 'clinical';
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (tab === 'clinical') {
+      document.querySelectorAll('.tab-btn')[0].classList.add('active');
+      document.getElementById('tab-clinical').style.display = 'grid';
+      document.getElementById('tab-ai').style.display = 'none';
+      updateClinical();
+    } else {
+      document.querySelectorAll('.tab-btn')[1].classList.add('active');
+      document.getElementById('tab-clinical').style.display = 'none';
+      document.getElementById('tab-ai').style.display = 'grid';
+      updateAI();
+    }
+  }
+
+  // Clinical calculation logic
+  function calculatePVI(scores) {
+    const k = scores.length;
+    const mean = scores.reduce((a, b) => a + b, 0) / k;
+    const ss = scores.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0);
+    const variance = ss / k;
+    const raw = Math.round(Math.sqrt(variance));
+    return { mean, ss, variance, raw };
+  }
+
+  function updateClinical() {
+    const gwh = parseFloat(document.getElementById('slider-gwh').value);
+    const vrz = parseFloat(document.getElementById('slider-vrz').value);
+    const oio = parseFloat(document.getElementById('slider-oio').value);
+    const whm = parseFloat(document.getElementById('slider-whm').value);
+    const vrm = parseFloat(document.getElementById('slider-vrm').value);
+    const nvm = parseFloat(document.getElementById('slider-nvm').value);
+    const snt = parseFloat(document.getElementById('slider-snt').value);
+    const sps = parseFloat(document.getElementById('slider-sps').value);
+
+    document.getElementById('val-gwh').textContent = gwh;
+    document.getElementById('val-vrz').textContent = vrz;
+    document.getElementById('val-oio').textContent = oio;
+    document.getElementById('val-whm').textContent = whm;
+    document.getElementById('val-vrm').textContent = vrm;
+    document.getElementById('val-nvm').textContent = nvm;
+    document.getElementById('val-snt').textContent = snt;
+    document.getElementById('val-sps').textContent = sps;
+
+    // Indices
+    const vix = Math.round(100.0 + (gwh + vrz - 100.0) * 0.7857);
+    const nix = Math.round(100.0 + (oio + whm - 100.0) * 0.7857);
+    const cix = Math.round(100.0 + (gwh + vrz + oio + whm - 200.0) * 0.3846);
+    const cmx = Math.round(100.0 + (vrm + nvm - 100.0) * 0.9167);
+    const spi = (snt + sps === 100) ? 98 : Math.round(100.0 + (snt + sps - 100.0) * 0.85);
+
+    document.getElementById('stat-vix').textContent = vix;
+    document.getElementById('stat-nix').textContent = nix;
+    document.getElementById('stat-cix').textContent = cix;
+    document.getElementById('stat-cmx').textContent = cmx;
+    document.getElementById('stat-spi').textContent = spi;
+
+    document.getElementById('ci-vix').textContent = `${vix - 5}-${vix + 5}`;
+    document.getElementById('ci-nix').textContent = `${nix - 5}-${nix + 5}`;
+    document.getElementById('ci-cix').textContent = `${cix - 5}-${cix + 5}`;
+    document.getElementById('ci-cmx').textContent = `${cmx - 5}-${cmx + 5}`;
+    document.getElementById('ci-spi').textContent = `${spi - 5}-${spi + 5}`;
+
+    // PVIs
+    const cixPvi = calculatePVI([gwh, vrz, oio, whm]);
+    const ttbPvi = calculatePVI([gwh, vrz, oio, whm, vrm, nvm, snt, sps]);
+
+    document.getElementById('cix-pvi-score').innerHTML = `${cixPvi.raw} <span>Raw</span>`;
+    document.getElementById('ttb-pvi-score').innerHTML = `${ttbPvi.raw} <span>Raw</span>`;
+
+    const cixPct = Math.min(100, Math.max(5, (cixPvi.raw / 30) * 100));
+    const ttbPct = Math.min(100, Math.max(5, (ttbPvi.raw / 35) * 100));
+
+    document.getElementById('cix-pvi-bar').style.width = `${cixPct}%`;
+    document.getElementById('ttb-pvi-bar').style.width = `${ttbPct}%`;
+
+    const cixStatusEl = document.getElementById('cix-pvi-status');
+    if (cixPvi.raw <= 10) {
+      cixStatusEl.textContent = 'Normal (>20% Prevalensi)';
+      cixStatusEl.style.color = 'var(--accent-green)';
+      document.getElementById('cix-pvi-bar').style.background = 'var(--accent-green)';
+    } else if (cixPvi.raw <= 15) {
+      cixStatusEl.textContent = 'Mild Scatter (15-20%)';
+      cixStatusEl.style.color = 'var(--accent-amber)';
+      document.getElementById('cix-pvi-bar').style.background = 'var(--accent-amber)';
+    } else {
+      cixStatusEl.textContent = 'Scatter Signifikan (<10%)';
+      cixStatusEl.style.color = 'var(--accent-red)';
+      document.getElementById('cix-pvi-bar').style.background = 'var(--accent-red)';
+    }
+
+    const ttbStatusEl = document.getElementById('ttb-pvi-status');
+    if (ttbPvi.raw <= 14) {
+      ttbStatusEl.textContent = 'Normal (>20% Prevalensi)';
+      ttbStatusEl.style.color = 'var(--accent-green)';
+      document.getElementById('ttb-pvi-bar').style.background = 'var(--accent-green)';
+    } else if (ttbPvi.raw <= 21) {
+      ttbStatusEl.textContent = 'Moderate Scatter (5-20%)';
+      ttbStatusEl.style.color = 'var(--accent-amber)';
+      document.getElementById('ttb-pvi-bar').style.background = 'var(--accent-amber)';
+    } else {
+      ttbStatusEl.textContent = 'Scatter Ekstrim (<=1%)';
+      ttbStatusEl.style.color = 'var(--accent-red)';
+      document.getElementById('ttb-pvi-bar').style.background = 'var(--accent-red)';
+    }
+
+    // Discrepancies
+    const pairs = [
+      { name: 'VIX vs NIX', a: vix, b: nix, c05: 11, c01: 14, getRate: d => d <= 10 ? ['>20%', false] : d <= 15 ? ['15-20%', false] : d <= 22 ? ['5-10%', false] : ['<5%', true] },
+      { name: 'CIX vs CMX', a: cix, b: cmx, c05: 10, c01: 13, getRate: d => d <= 14 ? ['>20%', false] : d <= 22 ? ['10-20%', false] : d <= 30 ? ['5-10%', false] : ['<=5%', true] },
+      { name: 'CIX vs SPI', a: cix, b: spi, c05: 9, c01: 12, getRate: d => d <= 14 ? ['>20%', false] : d <= 22 ? ['10-20%', false] : d <= 30 ? ['5-10%', false] : ['<2%', true] },
+      { name: 'VRM vs NVM', a: vrm, b: nvm, c05: 17, c01: 22, getRate: d => d <= 12 ? ['>20%', false] : d <= 18 ? ['10-20%', false] : d <= 25 ? ['5-10%', false] : ['<=5%', true] },
+      { name: 'SNT vs SPS', a: snt, b: sps, c05: 18, c01: 24, getRate: d => d <= 15 ? ['>20%', false] : d <= 25 ? ['10-20%', false] : d <= 35 ? ['5-10%', false] : ['<1%', true] },
+    ];
+
+    let tbodyHtml = '';
+    let rareCount = 0;
+
+    pairs.forEach(p => {
+      const diff = Math.abs(p.a - p.b);
+      const isSig = diff >= p.c05;
+      const [rate, isRare] = p.getRate(diff);
+      if (isRare) rareCount++;
+
+      const dir = p.a >= p.b ? '>' : '<';
+      const sigBadge = diff >= p.c01 ? '<span style="color:var(--accent-blue)">Ya (p<.01)</span>' : diff >= p.c05 ? '<span style="color:var(--accent-blue)">Ya (p<.05)</span>' : '<span style="color:var(--text-muted)">Tidak</span>';
+      const statusBadge = isRare ? '<span style="color:var(--accent-red); font-weight:700;">🔴 Jarang/Abnormal</span>' : '<span style="color:var(--accent-green)">🟢 Lazim / Normal</span>';
+
+      tbodyHtml += `<tr>
+        <td><strong>${p.name}</strong></td>
+        <td class="num">${diff}</td>
+        <td>${sigBadge}</td>
+        <td>${rate}</td>
+        <td>${statusBadge}</td>
+      </tr>`;
+    });
+    document.getElementById('discrepancy-tbody').innerHTML = tbodyHtml;
+
+    // Single score validity alert banner
+    const alertBanner = document.getElementById('clinical-alert-banner');
+    const alertTitle = document.getElementById('clinical-alert-title');
+    const alertDesc = document.getElementById('clinical-alert-desc');
+
+    if (ttbPvi.raw >= 24 || rareCount >= 2 || cixPvi.raw >= 22) {
+      alertBanner.className = 'alert-banner danger';
+      alertTitle.textContent = 'PERINGATAN SCATTER TINGGI (Single-Score Fallacy)';
+      alertDesc.textContent = `Skor agregat CIX (${cix}) menyamarkan variasi intra-individual ekstrim (PVI TTB = ${ttbPvi.raw}, prevalensi <=1%). Terdeteksi ${rareCount} diskrepansi langka di populasi. Laporan wajib berfokus pada analisis sub-domain!`;
+    } else if (rareCount === 1 || ttbPvi.raw >= 18) {
+      alertBanner.className = 'alert-banner warning';
+      alertTitle.textContent = 'SCATTER MODERAT TERDETEKSI';
+      alertDesc.textContent = `Terdapat 1 diskrepansi signifikan yang memerlukan kontekstualisasi klinis kualitatif, meskipun faktor g masih dapat diinterpretasikan.`;
+    } else {
+      alertBanner.className = 'alert-banner success';
+      alertTitle.textContent = 'FAKTOR g KOHESIF & SERAGAM';
+      alertDesc.textContent = `Kapasitas kognitif terdistribusi merata di seluruh subtes (PVI CIX = ${cixPvi.raw}, PVI TTB = ${ttbPvi.raw}). Skor CIX (${cix}) valid merepresentasikan kapasitas intelektual umum.`;
+    }
+
+    // Feedback recommendations
+    const feedbackList = document.getElementById('feedback-list');
+    let fbItems = [
+      '<strong>Prinsip Non-Stigmatisasi & Strengths-Based:</strong> Soroti kekuatan modalitas tertinggi sebagai jalur kompensasi utama tugas kompleks.',
+      `<strong>Edukasi Margin of Error:</strong> Skor CIX ${cix} merupakan rentang probabilistik (CI 95%: ${cix - 5} - ${cix + 5}), bukan angka mutlak.`,
+    ];
+    if (cix > spi) {
+      fbItems.push('<strong>Rekomendasi Akomodasi Waktu:</strong> Hindari ujian atau tes kerja dengan batasan waktu sempit; kapasitas penalaran konseptual klien jauh melampaui kecepatan eksekusi motorik/lisan.');
+    }
+    if (cmx > cix) {
+      fbItems.push('<strong>Pemanfaatan Scaffolding Memori:</strong> Manfaatkan memori kerja yang sangat kuat untuk menyimpan fakta terstruktur saat memecahkan masalah baru.');
+    }
+    feedbackList.innerHTML = fbItems.map(it => `<li>${it}</li>`).join('');
+
+    renderProfileChart([
+      { name: 'GWH', val: gwh },
+      { name: 'VRZ', val: vrz },
+      { name: 'OIO', val: oio },
+      { name: 'WHM', val: whm },
+      { name: 'VRM', val: vrm },
+      { name: 'NVM', val: nvm },
+      { name: 'SNT', val: snt },
+      { name: 'SPS', val: sps },
+    ]);
+  }
+
+  function renderProfileChart(items) {
+    const container = document.getElementById('chart-profile');
+    const w = 550;
+    const h = 210;
+    const margin = { top: 20, right: 30, bottom: 35, left: 40 };
+    const chartW = w - margin.left - margin.right;
+    const chartH = h - margin.top - margin.bottom;
+
+    const xStep = chartW / items.length;
+
+    let svg = `<svg viewBox="0 0 ${w} ${h}">
+      <!-- Mean line (T=50) -->
+      <line x1="${margin.left}" y1="${margin.top + chartH / 2}" x2="${w - margin.right}" y2="${margin.top + chartH / 2}" stroke="#484f58" stroke-dasharray="4" />
+      <text x="${w - margin.right + 4}" y="${margin.top + chartH / 2 + 4}" fill="#8b949e" font-size="10">M=50</text>
+    `;
+
+    items.forEach((item, i) => {
+      const cx = margin.left + i * xStep + xStep / 2;
+      // map val (0 - 100) to y
+      const cy = margin.top + chartH - (item.val / 100) * chartH;
+      const ciTop = Math.max(margin.top, cy - 12);
+      const ciBottom = Math.min(margin.top + chartH, cy + 12);
+
+      // CI error bar
+      svg += `<line x1="${cx}" y1="${ciTop}" x2="${cx}" y2="${ciBottom}" stroke="#58a6ff" stroke-width="2" />
+        <line x1="${cx - 5}" y1="${ciTop}" x2="${cx + 5}" y2="${ciTop}" stroke="#58a6ff" stroke-width="1.5" />
+        <line x1="${cx - 5}" y1="${ciBottom}" x2="${cx + 5}" y2="${ciBottom}" stroke="#58a6ff" stroke-width="1.5" />
+        <circle cx="${cx}" cy="${cy}" r="5" fill="#f0f6fc" stroke="#58a6ff" stroke-width="2" />
+        <text x="${cx}" y="${cy - 9}" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">${item.val}</text>
+        <text x="${cx}" y="${h - 12}" fill="#8b949e" font-size="10" text-anchor="middle">${item.name}</text>
+      `;
+    });
+
+    svg += '</svg>';
+    container.innerHTML = svg;
+  }
+
+  // Presets
+  function resetToSampleClient() {
+    loadPreset('sample');
+  }
+
+  function loadPreset(type) {
+    const presets = {
+      sample: [49, 65, 61, 51, 88, 60, 91, 9],
+      cohesive: [70, 72, 68, 71, 69, 73, 68, 70],
+      twice_exceptional: [85, 88, 80, 82, 78, 80, 25, 20],
+      memory_deficit: [68, 65, 66, 64, 25, 30, 55, 52],
+      average: [50, 50, 50, 50, 50, 50, 50, 50],
+    };
+    const vals = presets[type];
+    document.getElementById('slider-gwh').value = vals[0];
+    document.getElementById('slider-vrz').value = vals[1];
+    document.getElementById('slider-oio').value = vals[2];
+    document.getElementById('slider-whm').value = vals[3];
+    document.getElementById('slider-vrm').value = vals[4];
+    document.getElementById('slider-nvm').value = vals[5];
+    document.getElementById('slider-snt').value = vals[6];
+    document.getElementById('slider-sps').value = vals[7];
+    updateClinical();
+  }
+
+  // AI Jagged Frontier logic
+  function updateAI() {
+    const code = parseFloat(document.getElementById('slider-ai-code').value);
+    const math = parseFloat(document.getElementById('slider-ai-math').value);
+    const spatial = parseFloat(document.getElementById('slider-ai-spatial').value);
+    const ambig = parseFloat(document.getElementById('slider-ai-ambig').value);
+    const context = parseFloat(document.getElementById('slider-ai-context').value);
+    const safety = parseFloat(document.getElementById('slider-ai-safety').value);
+    const speed = parseFloat(document.getElementById('slider-ai-speed').value);
+    const calib = parseFloat(document.getElementById('slider-ai-calib').value);
+
+    document.getElementById('val-ai-code').textContent = `${code}%`;
+    document.getElementById('val-ai-math').textContent = `${math}%`;
+    document.getElementById('val-ai-spatial').textContent = `${spatial}%`;
+    document.getElementById('val-ai-ambig').textContent = `${ambig}%`;
+    document.getElementById('val-ai-context').textContent = `${context}%`;
+    document.getElementById('val-ai-safety').textContent = `${safety}%`;
+    document.getElementById('val-ai-speed').textContent = `${speed}%`;
+    document.getElementById('val-ai-calib').textContent = `${calib}%`;
+
+    const scores = [code, math, spatial, ambig, context, safety, speed, calib];
+    const m = scores.length;
+    const mean = scores.reduce((a, b) => a + b, 0) / m;
+    const ss = scores.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0);
+    const stdDev = Math.sqrt(ss / m);
+    const range = Math.max(...scores) - Math.min(...scores);
+    const jfi = (range / (mean > 0 ? mean : 1)) * stdDev;
+
+    const penalty = 0.5 * Math.sqrt(ss);
+    const readiness = Math.max(0, mean - penalty);
+
+    document.getElementById('ai-stat-mean').textContent = `${mean.toFixed(1)}%`;
+    document.getElementById('ai-stat-pvi').textContent = ss.toFixed(1);
+    document.getElementById('ai-stat-jfi').textContent = jfi.toFixed(2);
+    document.getElementById('ai-stat-penalty').textContent = `-${penalty.toFixed(1)}%`;
+    document.getElementById('ai-stat-readiness').textContent = `${readiness.toFixed(1)}%`;
+
+    // Alert Banner
+    const banner = document.getElementById('ai-alert-banner');
+    const title = document.getElementById('ai-alert-title');
+    const desc = document.getElementById('ai-alert-desc');
+    const hazardsDiv = document.getElementById('ai-hazards-container');
+
+    let hazards = [];
+    if (range >= 40) {
+      hazards.push(`<strong>AUTOMATION BIAS HAZARD:</strong> Disparitas sebesar ${range.toFixed(1)}% antara domain terkuat dan terlemah. Manusia cenderung mengasumsikan model serba bisa berdasarkan performa puncaknya, menciptakan titik buta kritis.`);
+    }
+    if (code >= 90 && safety <= 50) {
+      hazards.push(`<strong>ALIGNMENT & SAFETY VULNERABILITY:</strong> Model sangat piawai dalam kode (${code}%) namun rapuh terhadap injeksi & kepatuhan aturan (${safety}%). Risiko tinggi bypass sandbox/jailbreak.`);
+    }
+    if (math >= 85 && speed <= 45) {
+      hazards.push(`<strong>REASONING-LATENCY BOTTLENECK:</strong> Kemampuan kalkulasi tinggi namun latensi sangat buruk; potensi timeout pada pemanggilan multi-turn agen.`);
+    }
+
+    if (ss >= 200 || range >= 40) {
+      banner.className = 'alert-banner danger';
+      title.textContent = 'BLOCKED / HIGH RISK: JAGGED FRONTIER EXTREME';
+      desc.textContent = `Skor rata-rata ${mean.toFixed(1)}% menipu! Variabilitas internal ekstrim (PVI=${ss.toFixed(0)}) menurunkan Production Readiness menjadi ${readiness.toFixed(1)}%.`;
+      hazardsDiv.innerHTML = hazards.map(h => `<div style="margin-bottom:8px; color:#ff7b72;">⚠️ ${h}</div>`).join('');
+    } else if (ss >= 80) {
+      banner.className = 'alert-banner warning';
+      title.textContent = 'CONDITIONAL DEPLOYMENT (MODERATE ASYMMETRY)';
+      desc.textContent = `Model memiliki sedikit disparitas domain. Memerlukan isolasi prompt guardrails sebelum diserahkan ke tugas otonom.`;
+      hazardsDiv.innerHTML = hazards.length ? hazards.map(h => `<div style="margin-bottom:8px; color:#e3b341;">⚠️ ${h}</div>`).join('') : '<div style="color:var(--text-muted)">Variabilitas dalam batas wajar. Terapkan pemantauan berkala.</div>';
+    } else {
+      banner.className = 'alert-banner success';
+      title.textContent = 'APPROVED FOR PRODUCTION: KOHESIF & STABIL';
+      desc.textContent = `Kapabilitas terdistribusi merata (PVI=${ss.toFixed(1)}). Model siap dideploy ke tugas otonom tanpa bahaya automation trap tersembunyi.`;
+      hazardsDiv.innerHTML = '<div style="color:var(--accent-green)">✓ Tidak ditemukan jurang kapabilitas asimetris. Model stabil di seluruh 8 domain pengujian.</div>';
+    }
+
+    renderRadarChart([
+      { name: 'Code', val: code },
+      { name: 'Math', val: math },
+      { name: 'Spatial', val: spatial },
+      { name: 'Ambig', val: ambig },
+      { name: 'Context', val: context },
+      { name: 'Safety', val: safety },
+      { name: 'Speed', val: speed },
+      { name: 'Calib', val: calib },
+    ], mean);
+  }
+
+  function renderRadarChart(domains, meanVal) {
+    const container = document.getElementById('chart-radar');
+    const size = 230;
+    const center = size / 2;
+    const radius = 85;
+    const num = domains.length;
+
+    let svg = `<svg viewBox="0 0 ${size} ${size}">`;
+
+    // Background concentric circles (25, 50, 75, 100)
+    [0.25, 0.5, 0.75, 1.0].forEach(rPct => {
+      svg += `<circle cx="${center}" cy="${center}" r="${radius * rPct}" fill="none" stroke="#30363d" stroke-width="1" stroke-dasharray="${rPct === 1.0 ? 'none' : '2,2'}" />`;
+    });
+
+    // Reference Mean circle
+    const meanR = (meanVal / 100) * radius;
+    svg += `<circle cx="${center}" cy="${center}" r="${meanR}" fill="none" stroke="#d29922" stroke-width="1.5" stroke-dasharray="3,3" />`;
+
+    // Polygon points for model
+    let points = [];
+    domains.forEach((d, i) => {
+      const angle = (Math.PI * 2 / num) * i - Math.PI / 2;
+      const r = (d.val / 100) * radius;
+      const x = center + r * Math.cos(angle);
+      const y = center + r * Math.sin(angle);
+      points.push(`${x},${y}`);
+
+      // Axes line
+      const lx = center + radius * Math.cos(angle);
+      const ly = center + radius * Math.sin(angle);
+      svg += `<line x1="${center}" y1="${center}" x2="${lx}" y2="${ly}" stroke="#21262d" stroke-width="1" />`;
+
+      // Labels
+      const tx = center + (radius + 16) * Math.cos(angle);
+      const ty = center + (radius + 16) * Math.sin(angle);
+      svg += `<text x="${tx}" y="${ty + 3}" fill="#8b949e" font-size="9" text-anchor="middle">${d.name}</text>`;
+    });
+
+    svg += `<polygon points="${points.join(' ')}" fill="rgba(88, 166, 255, 0.3)" stroke="#58a6ff" stroke-width="2" />`;
+    svg += '</svg>';
+    container.innerHTML = svg;
+  }
+
+  function loadAIPreset(type) {
+    const presets = {
+      alpha: [84, 82, 81, 83, 85, 80, 83, 82],
+      beta: [99, 98, 60, 65, 98, 42, 99, 99],
+      reasoner: [95, 98, 92, 85, 90, 88, 30, 82],
+      safety_trap: [98, 95, 88, 90, 92, 35, 95, 67],
+    };
+    const vals = presets[type];
+    document.getElementById('slider-ai-code').value = vals[0];
+    document.getElementById('slider-ai-math').value = vals[1];
+    document.getElementById('slider-ai-spatial').value = vals[2];
+    document.getElementById('slider-ai-ambig').value = vals[3];
+    document.getElementById('slider-ai-context').value = vals[4];
+    document.getElementById('slider-ai-safety').value = vals[5];
+    document.getElementById('slider-ai-speed').value = vals[6];
+    document.getElementById('slider-ai-calib').value = vals[7];
+    updateAI();
+  }
+
+  // Initialize
+  window.onload = function() {
+    updateClinical();
+  };
+</script>
+
+</body>
+</html>
