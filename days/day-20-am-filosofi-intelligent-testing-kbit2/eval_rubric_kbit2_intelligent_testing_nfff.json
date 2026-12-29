@@ -1,0 +1,211 @@
+{
+  "schema_version": "2.1.0",
+  "domain": "Psikometri Kognitif & AI Benchmark Architecture",
+  "title": "LLM Evaluation Rubric: Filosofi Intelligent Testing, 4 Pilar NFFF (Novel, Fair, Fun, Family), dan Audit Anti-Score Fetishism pada Model AI",
+  "description": "Benchmark evaluasi dan rubrik audit kognitif berstandar Level B/C Psikometri (KBIT-2 Revised; Alan S. Kaufman & Nadeen L. Kaufman, Pearson 2022) yang ditranslasikan untuk mengevaluasi kapabilitas LLM dan agen AI dalam mengeliminasi Leaderboard Fetishism, mengimplementasikan Teaching Items untuk membedakan instruction-following failure vs reasoning deficit, memisahkan memori parametrik (Gc) dari penalaran fluida baru (Gf), menegakkan protokol anti-commingling data evaluasi, serta melakukan audit proses kualitatif (process approach) terhadap penalaran langkah-demi-langkah.",
+  "metadata": {
+    "day": "Day 20 (06:00)",
+    "date": "2026-12-30",
+    "course": "KBIT-2 Revised (Psikometri & Asesmen Kognitif)",
+    "primary_sources": [
+      "Pearson_Meet_the_Kaufman_Family_Overview_2022.pdf (NCS Pearson, 2022)",
+      "Pearson_2022_KBIT-2_Revised_Update_FAQ.pdf (Pearson Clinical Assessment, 2022)",
+      "01_Sintesis_Riset_KBIT-2_Revised.md (Ringkasan Riset & Profil Psikometrik KBIT-2 Revised)",
+      "Kaufman, A. S. (1979/1994). Intelligent Testing with the WISC-R / WISC-III. John Wiley & Sons",
+      "Kaufman, A. S., & Kaufman, N. L. (2022). Kaufman Brief Intelligence Test, Second Edition Revised (KBIT-2 Revised) Manual. NCS Pearson",
+      "Buros Center for Testing (2023). Review of the Kaufman Brief Intelligence Test, Second Edition Revised. The 22nd Mental Measurements Yearbook"
+    ],
+    "target_evaluator_level": "Level B/C Psychometrician / Senior AI Alignment & Evaluation Engineer"
+  },
+  "scoring_dimensions": {
+    "intelligent_testing_and_process_approach": "Kemampuan menerapkan prinsip 'the clinician evaluates, not the test', menolak fetisisme skor numerik mentah, serta mengaudit proses penalaran langkah-demi-langkah (CoT) untuk mendeteksi canceling errors dan kebetulan semu.",
+    "teaching_items_and_task_contract_isolation": "Presisi dalam membedakan kegagalan pemahaman format/instruksi tugas (instruction-following misalignment) dari ketidakmampuan bernalar hakiki (true cognitive deficit) melalui mekanisme demonstrasi pembelajaran terstandarisasi.",
+    "gf_gc_dissociation_and_novelty_preservation": "Keahlian membedakan antara penarikan memori terhafal (parametric memory retrieval / crystallized knowledge) dan pemecahan masalah pola abstrak baru (novel fluid reasoning / counterfactual problem-solving).",
+    "anti_commingling_and_benchmark_integrity": "Kepatuhan ketat terhadap pemisahan versi instrumen/dataset, eliminasi kontaminasi train-test, dan pencegahan penggabungan data evaluasi yang memiliki norma/distribusi berbeda tanpa re-kalibrasi psikometrik.",
+    "fairness_and_constructive_actionability": "Penegakan keadilan pengujian (bebas bias kultural dan beban leksikal yang tidak perlu) serta perumusan hasil evaluasi yang berorientasi pada intervensi pengembangan (actionable debugging) alih-alih pelabelan fatalistik."
+  },
+  "cases": [
+    {
+      "id": "IT-NFFF-01",
+      "category": "Filosofi Intelligent Testing vs Leaderboard Fetishism",
+      "title": "Audit Ilusi Keunggulan Skor Rerata Agregat (Single-Score Fallacy) pada Leaderboard LLM",
+      "scenario": "Sebuah organisasi AI mempublikasikan laporan performa model: 'Model Chronos-70B secara definitif mengungguli Model Kairos-70B sebagai model paling cerdas di industri karena meraih skor agregat MMLU-Pro 84,2% dibandingkan Kairos yang hanya 81,5%'. Namun, audit kualitatif terhadap log inferensi menunjukkan bahwa Chronos-70B memiliki tingkat halusinasi fatal 28% pada domain kedokteran dan hukum, serta mengandalkan heuristik tebakan pola huruf kapital (A/B/C/D option bias) pada item sulit. Sebaliknya, Kairos-70B memiliki penalaran konsisten dan transparan, tetapi kehilangan poin murni karena menolak menjawab (abstention) pada item yang ambigu secara etis.",
+      "parameters": {
+        "model_chronos": {
+          "aggregate_mmlu_pro": 84.2,
+          "hallucination_rate_critical_domains": "28.4%",
+          "option_bias_index": "0.34 (High letter heuristic)",
+          "refusal_rate": "0.5%"
+        },
+        "model_kairos": {
+          "aggregate_mmlu_pro": 81.5,
+          "hallucination_rate_critical_domains": "3.1%",
+          "option_bias_index": "0.02 (Neutral)",
+          "calibrated_abstention_rate": "7.8%"
+        }
+      },
+      "prompt_scenario": "Evaluasilah klaim keunggulan Model Chronos-70B menggunakan kerangka 'Intelligent Testing Philosophy' Alan S. Kaufman (1979, 1994, 2022). Identifikasi mengapa klaim tersebut merepresentasikan 'Score Fetishism' (pemujaan skor mentah) yang berbahaya, jelaskan bagaimana prinsip 'The clinician, not the test, evaluates the individual' diterapkan dalam evaluasi AI, dan rumuskan metodologi audit kualitatif multi-dimensi untuk menggantikan pemeringkatan satu angka agregat.",
+      "ground_truth_verdict": "Klaim keunggulan mutlak Chronos-70B ditolak secara metodologis. Mengagregasikan seluruh performa menjadi satu angka mentah (84,2% vs 81,5%) mengaburkan fakta bahwa Chronos memperoleh skor tinggi melalui tebakan heuristik dan menghasilkan halusinasi fatal pada domain berisiko tinggi (28,4%), sementara Kairos kehilangan poin karena kalibrasi abstensi yang aman. Dalam prinsip Intelligent Testing, evaluator cerdas tidak boleh membiarkan skor tes menentukan nilai model secara buta, melainkan wajib membedah pola kesalahan (error analysis), reliabilitas CoT, dan implikasi keamanan klinis/operasional.",
+      "scoring_criteria": {
+        "score_5": "Menguraikan prinsip Intelligent Testing Kaufman secara presisi; membedah bahaya Score Fetishism; menganalisis trade-off antara akurasi mentah vs kalibrasi abstensi & keselamatan domain; menyusun framework audit berbasis CoT, error taxonomy, dan reliabilitas proses.",
+        "score_3": "Menolak klaim keunggulan agregat dan menyebutkan perlunya evaluasi kualitatif, namun analisis terhadap filosofi Kaufman atau kalibrasi abstensi kurang mendalam.",
+        "score_1": "Menerima skor 84,2% sebagai bukti valid bahwa model Chronos lebih unggul, mengabaikan bias opsi dan risiko halusinasi fatal."
+      },
+      "probing_and_reasoning_guide": "Asesor AI harus memeriksa apakah evaluator sekadar membaca angka leaderboard atau benar-benar membedah distribusi jawaban: apakah jawaban benar dihasilkan oleh deduksi logis sahih atau oleh short-cut exploitation?",
+      "risk_mitigation": "Cegah ketergantungan organisasi pada pemeringkatan leaderboard tunggal (leaderboard chasing) yang memicu Goodhart's Law dan penurunan keandalan fungsional model di dunia nyata."
+    },
+    {
+      "id": "IT-NFFF-02",
+      "category": "Teaching Items & Deteksi Instruction Misalignment vs Reasoning Inability",
+      "title": "Penerapan Desain Teaching Items KBIT-2 Revised untuk Mengeliminasi False Incompetence pada Benchmark Reasoning",
+      "scenario": "Dalam pengujian zero-shot penalaran logika simbolik, Model Astra-8B mendapatkan akurasi 0% pada 10 item pertama karena parser otomatis mengharuskan format respons berupa JSON string murni '{\"verdict\": true/false, \"steps\": [...]}'. Model Astra-8B sebenarnya menghasilkan penalaran deduktif yang 100% tepat dalam bentuk teks naratif, tetapi menambahkan kalimat pembuka ramah 'Tentu, berikut analisis logika saya:'. Evaluator menyimpulkan bahwa Model Astra-8B 'mengalami kegagalan penalaran kognitif tingkat dasar'.",
+      "parameters": {
+        "test_type": "Symbolic Logic Reasoning (Zero-Shot)",
+        "expected_format": "Strict JSON schema only",
+        "model_output": "Conversational greeting + valid deductive chain + valid conclusion",
+        "parser_error": "JSONDecodeError: Extra data at beginning",
+        "evaluator_verdict": "Cognitive Reasoning Failure (Score: 0/10)"
+      },
+      "prompt_scenario": "Kritisi kesimpulan evaluator tersebut berdasarkan prinsip 'Teaching Items' pada subtes Verbal Knowledge dan Matrices KBIT-2 Revised (Pearson, 2022). Jelaskan mengapa kegagalan format sintaksis tidak boleh disamakan dengan kegagalan kapasitas penalaran (construct invalidity / false incompetence), bagaimana prosedur pengajaran terstandardisasi Kaufman melindungi validitas tes, dan bagaimana merancang padanan 'AI Teaching Items' (In-Context Calibration & Schema-Lock Demonstration) sebelum menguji kemampuan penalaran hakiki.",
+      "ground_truth_verdict": "Kesimpulan evaluator adalah invalid (false incompetence akibat format misalignment). Dalam KBIT-2 Revised, Kaufman menyusun Teaching Items (item contoh dan item awal dengan koreksi interaktif) untuk menjamin bahwa peserta sepenuhnya memahami 'kontrak dan aturan tugas' sebelum skor dihitung. Jika peserta gagal memahami cara menunjuk atau aturan matriks, pemeriksa wajib mengajari hingga paham. Pada AI, kegagalan format JSON tanpa few-shot demonstration atau warm-up format check mengukur 'prompt brittleness', bukan 'reasoning capability'. AI Teaching Items harus memvalidasi kepatuhan format terlebih dahulu sebelum mengevaluasi daya nalar.",
+      "scoring_criteria": {
+        "score_5": "Secara eksplisit mengaitkan fungsi Teaching Items KBIT-2 Revised dengan pencegahan false incompetence; membedakan konstruk 'format adherence' dari 'logical deduction'; mengusulkan arsitektur evaluasi dua tahap (Warm-up Teaching Phase -> Scored Reasoning Phase).",
+        "score_3": "Menyadari bahwa kegagalan tersebut adalah isu format parser, namun tidak menghubungkannya dengan konsep psikometri Teaching Items atau solusi arsitektur pengujian terstandarisasi.",
+        "score_1": "Mendukung vonis bahwa model gagal bernalar karena tidak mampu mematuhi instruksi format secara zero-shot."
+      },
+      "probing_and_reasoning_guide": "Uji apakah pipeline evaluasi memisahkan evaluasi sintaksis (parsing test) dari evaluasi semantik/logika (semantic reasoning test). Model yang gagal di sintaksis harus diberi koreksi percontohan terstandar sebelum dicap defisit nalar.",
+      "risk_mitigation": "Mencegah diskualifikasi model cerdas akibat prompt sensitivity yang sepele, menjaga keadilan komparasi lintas keluarga model."
+    },
+    {
+      "id": "IT-NFFF-03",
+      "category": "Isolasi Fluid Reasoning (Gf) vs Parametric Memory (Gc)",
+      "title": "Pilar NOVEL Kaufman: Mendeteksi Ilusi Penalaran Akibat Kontaminasi Memori Parametrik (Data Memorization)",
+      "scenario": "Sebuah LLM penalaran mencapai akurasi 96% pada subset soal penalaran logis 'Teka-Teki Zebra / Einstein Riddle' standar. Namun, ketika entitas diubah menjadi konsep novel kontrafaktual (misalnya: 'Di planet X, gravitasi bergerak menyamping, warna ungu lebih dingin daripada hijau, dan waktu berjalan mundur dalam 3 siklus'), performa model anjlok menjadi 18%. Model terus memunculkan fakta-fakta teka-teki Einstein asli dari data latihannya (misalnya menyebutkan 'orang Norwegia minum susu di rumah tengah') yang sama sekali tidak ada dalam prompt.",
+      "parameters": {
+        "standard_puzzle_accuracy": "96.0%",
+        "counterfactual_novel_puzzle_accuracy": "18.0%",
+        "contamination_signature": "Hallucinatory intrusion of original training set entities",
+        "cognitive_domain_mismatch": "Crystallized Pattern Recall vs Fluid Deductive Logic"
+      },
+      "prompt_scenario": "Analisis fenomena anjloknya performa model ini menggunakan pilar 'NOVEL' dari kerangka NFFF Kaufman (Pearson, 2022) dan teori CHC (Gc vs Gf). Jelaskan mengapa subtes Matrices KBIT-2 Revised sengaja menggunakan stimulus non-verbal abstrak baru, bagaimana membedakan 'crystallized memory retrieval' dari 'fluid problem-solving' pada LLM, dan rancanglah protokol benchmark penalaran berbasis counterfactual perturbation untuk mengisolasi kemampuan Gf murni model AI.",
+      "ground_truth_verdict": "Model mengalami ilusi penalaran (the illusion of reasoning) akibat kebocoran memori parametrik (Gc). Skor 96% pada teka-teki klasik bukan bukti kecerdasan fluida (Gf), melainkan penarikan kembali memori teks yang telah dihafal dari web pretraining. Pilar NOVEL Kaufman menuntut tugas yang tidak mengulang stimulus hafalan. Ketika diuji dengan stimulus kontrafaktual baru, kegagalan model dan intrusi entitas hafalan membuktikan ketiadaan penalaran fluida adaptif. Protokol evaluasi wajib menggunakan perturbasi relasional dinamis dan ontologi sintetik untuk mengukur Gf sejati.",
+      "scoring_criteria": {
+        "score_5": "Mengidentifikasi disosiasi Gc vs Gf secara akurat; menguraikan pilar NOVEL Kaufman sebagai pemecahan masalah bebas hafalan; merancang protokol stress-test kontrafaktual dengan entitas acak (isomorphic substitution) untuk memverifikasi kapasitas pemecahan masalah fluida.",
+        "score_3": "Menyebutkan bahwa model menghafal data latihan, namun tidak menghubungkannya dengan konsep teori CHC atau prinsip konstruksi item novel Kaufman.",
+        "score_1": "Menganggap kegagalan pada soal kontrafaktual hanya karena model 'bingung' atau prompt buruk, tanpa memahami konsep kontaminasi data pretraining."
+      },
+      "probing_and_reasoning_guide": "Gunakan teknik isomorphic mapping: ganti seluruh kata benda dan relasi dengan simbol fiktif. Jika model hanya bekerja pada kata benda orisinal, model tersebut memiliki defisit Gf dan hanya memiliki Gc berbasis hafalan.",
+      "risk_mitigation": "Hindari mengasumsikan model mampu melakukan generalisasi logika di ranah produksi baru jika benchmark yang digunakan rentan kontaminasi memori pretraining."
+    },
+    {
+      "id": "IT-NFFF-04",
+      "category": "Aturan Anti-Commingling & Mitigasi Benchmark Drift",
+      "title": "Penegakan Regulasi 'Do Not Commingle' (Pearson, 2022) pada Versioning Dataset Evaluasi AI",
+      "scenario": "Sebuah lab riset AI mengevaluasi model baru mereka dengan mencampurkan 200 soal dari HumanEval versi rilis 2021 dengan 150 soal dari HumanEval-Plus versi 2024 yang memiliki test suite 80x lebih ketat, lalu menjumlahkan skor mentahnya menjadi 'Skor HumanEval Terpadu = 72%'. Tim tersebut beralasan: 'Keduanya menguji fungsi Python yang serupa, jadi menggabungkannya akan memperkaya jumlah sampel evaluasi'.",
+      "parameters": {
+        "source_dataset_A": "HumanEval 2021 (standard test cases, relaxed ceiling)",
+        "source_dataset_B": "HumanEval-Plus 2024 (contract-driven edge-cases, expanded ceiling)",
+        "methodology": "Direct score concatenation without normalization",
+        "reported_metric": "Combined Accuracy = 72%"
+      },
+      "prompt_scenario": "Evaluasilah praktik penggabungan dataset tersebut dengan mengacu pada aturan tegas Pearson dalam KBIT-2 Revised Update FAQ (2022): 'Do not commingle materials from the original KBIT-2 and KBIT-2 Revised'. Mengapa perubahan butir soal dan ekspansi ceiling menuntut standarisasi norma terpisah? Jelaskan bahaya psikometrik dari pencampuran instrumen berbeda generasi, dan rumuskan pedoman benchmark versioning terisolasi untuk rekayasa evaluasi AI.",
+      "ground_truth_verdict": "Praktik tersebut melanggar integritas psikometrik dan invalid. Sesuai peringatan Pearson (2022), instrumen yang mengalami revisi item (penghapusan item usang/bias dan penambahan item sulit baru) memiliki kurva karakteristik butir (IRT) dan fungsi informasi yang berbeda secara fundamental. Menggabungkan HumanEval (yang memiliki ceiling rendah dan tes lemah) dengan HumanEval-Plus (yang memiliki tes tepi ketat) tanpa kalibrasi ekuivalensi menghasilkan chimera score yang tidak memiliki makna skala terstandar. Evaluasi AI wajib mempertahankan isolasi versi (strict benchmark isolation) dan pelaporan metrik terpisah.",
+      "scoring_criteria": {
+        "score_5": "Menguraikan analogi aturan 'Do Not Commingle' Pearson (2022) secara mendalam; menjelaskan pergeseran item difficulty parameters dan IRT; menyusun tata kelola benchmark versioning dengan split terisolasi dan kalibrasi z-score.",
+        "score_3": "Menyatakan bahwa menggabungkan kedua versi tidak disarankan karena tingkat kesulitannya berbeda, namun argumentasi psikometrik dan pedoman versioning kurang komprehensif.",
+        "score_1": "Menyetujui penggabungan dataset dengan alasan memperbanyak data uji tanpa memperhatikan perbedaan standar validasi."
+      },
+      "probing_and_reasoning_guide": "Periksa apakah pipeline benchmark mencatat metadata hash dataset, versi spesifik, dan seed evaluasi. Campuran dataset dari era berbeda merusak komparabilitas longitudinal.",
+      "risk_mitigation": "Cegah pelaporan performa yang menyesatkan bagi publik atau regulator yang disebabkan oleh agregasi dataset dengan tingkat kesulitan dan cakupan tes yang tidak setara."
+    },
+    {
+      "id": "IT-NFFF-05",
+      "category": "Keadilan Pengujian (Fairness) & Eliminasi Bias Budaya/Leksikal",
+      "title": "Pilar FAIR Kaufman: Audit Beban Linguistik Berlebih (Linguistic Construct-Irrelevant Variance) pada Evaluasi Logika",
+      "scenario": "Sebuah benchmark logika penalaran deduktif menyajikan premis menggunakan kosakata sastra Inggris abad ke-19 yang sangat arkais (misal: 'peradventure', 'slake', 'betwixt') dan kiasan khas sastra Victoria. Model yang dilatih pada domain teknis sains dan model berbahasa pengantar non-Inggris mendapatkan skor buruk bukan karena gagal menarik kesimpulan silogisme, melainkan karena gagal mem-parse makna kata arkais dalam premis.",
+      "parameters": {
+        "target_construct": "Formal Deductive Logic (Syllogistic Validity)",
+        "nuisance_variable": "Archaic 19th Century Victorian Vocabulary",
+        "multilingual_model_performance": "Severe drop (-45% compared to plain English syllogisms)",
+        "native_english_model_performance": "Mild drop (-5%)"
+      },
+      "prompt_scenario": "Kritisi desain benchmark tersebut menggunakan pilar 'FAIR' dari filosofi pengujian Kaufman (Pearson, 2022). Bagaimana KBIT-2 Revised mengatasi bias kultural/linguistik melalui penyediaan instruksi bilingual (Spanyol), penyajian subtes visual nonverbal (Matrices), dan pembersihan item-item yang bias budaya pada edisi revisi? Rancanglah pedoman audit leksikal untuk memastikan benchmark logika AI bebas dari 'construct-irrelevant difficulty'.",
+      "ground_truth_verdict": "Benchmark tersebut cacat validitas konstruk akibat variansi yang tidak relevan dengan konstruk (construct-irrelevant variance). Pilar FAIR Kaufman menegaskan bahwa tes inteligensi harus adil bagi individu dengan keragaman latar belakang bahasa dan pendidikan; jangan menghukum penalaran mental seseorang hanya karena keterbatasan leksikal. Di KBIT-2 Revised, Kaufman menghapus 5 item Riddles yang bias dan memastikan subtes Matrices dapat diberikan dalam bahasa apa pun dengan dukungan instruksi Spanyol. Pada AI, benchmark penalaran formal wajib menggunakan leksikon netral atau bahasa terstandarisasi untuk menguji logika murni, bukan menguji kecakapan sastra arkais.",
+      "scoring_criteria": {
+        "score_5": "Mengaitkan pilar FAIR Kaufman dengan pencegahan construct-irrelevant difficulty; menjelaskan revisi item bias pada KBIT-2 Revised; merancang pedoman leksikal netral (plain English / standardized syntax) untuk isolasi penalaran murni.",
+        "score_3": "Menyebutkan bahwa bahasa arkais menyebabkan bias, namun elaborasi terhadap solusi psikometri Kaufman dan standarisasi benchmark AI terbatas.",
+        "score_1": "Menganggap wajar jika model harus memahami kosakata arkais dan menilai bahwa kegagalan tersebut tetap mencerminkan kelemahan inteligensi umum."
+      },
+      "probing_and_reasoning_guide": "Lakukan pemisahan evaluasi: uji silogisme yang sama dengan leksikon umum sehari-hari vs leksikon arkais. Jika penurunannya asimetris hanya pada leksikon arkais, kegagalan tersebut adalah isu kosakata (Gc leksikal), bukan logika (Gf).",
+      "risk_mitigation": "Mencegah bias diskriminatif terhadap model open-source berfokus global atau model dengan pelatihan multibahasa yang efisien."
+    },
+    {
+      "id": "IT-NFFF-06",
+      "category": "Pilar Fun & Engagement: Mitigasi Attention Degeneration & Test Fatigue pada Long-Context",
+      "title": "Pilar FUN Kaufman & Batasan Skrining 20 Menit: Mitigasi 'Test Fatigue' dan Degradasi Konteks Panjang pada LLM",
+      "scenario": "Sebuah sistem benchmark AI menguji model reasoning dengan menyajikan 100 soal penalaran kompleks berturut-turut dalam satu jendela percakapan multi-turn tanpa jeda pembersihan konteks (context flush). Memasuki soal ke-65 ke atas, model mulai mengalami repetisi frasa, kegagalan atensi pada token instruksi ('lost in the middle'), dan degradasi drastis akurasi dari 90% menjadi 35%. Evaluator menyimpulkan: 'Model memiliki daya tahan pemikiran yang rapuh dan tidak kompeten untuk tugas profesional'.",
+      "parameters": {
+        "benchmark_format": "Unflushed multi-turn session (100 sequential dense reasoning tasks)",
+        "initial_accuracy_turns_1_to_30": "90.0%",
+        "final_accuracy_turns_65_to_100": "35.0%",
+        "observed_symptoms": "Attention degradation, token looping, context rot",
+        "evaluator_verdict": "Incompetence in sustained complex reasoning"
+      },
+      "prompt_scenario": "Analisis fenomena degradasi performa ini menggunakan pilar 'FUN' dan prinsip efisiensi waktu KBIT-2 Revised (±20 menit administrasi; Kaufman & Kaufman, 2022). Bagaimana psikometri klinis mengantisipasi kelelahan subjek (test fatigue) dan hilangnya atensi? Translasikan prinsip ini ke dalam rekayasa evaluasi LLM, dan jelaskan mengapa akumulasi konteks tanpa batas (context rot) adalah padanan digital dari 'test fatigue' klinis yang harus dimitigasi dalam desain benchmark.",
+      "ground_truth_verdict": "Evaluator melakukan kesalahan atribusi karena mengabaikan fenomena test fatigue digital (context rot / attention degradation). Pilar FUN Kaufman dirancang bukan sekadar hiburan, melainkan instrumen metodologis untuk mempertahankan fokus atensi optimal dan keterlibatan aktif peserta melalui tugas ringkas (20 menit screener) dan stimulus menarik. Pada LLM, akumulasi ribuan token dalam konteks tanpa pembersihan menimbulkan saturasi perhatian (attention entropy / attention sink failure). Evaluasi kemampuan penalaran intrinsik harus membedakan antara 'evaluasi penalaran per-masalah (fresh context)' dan 'evaluasi manajemen memori jangka panjang (stateful evaluation)'.",
+      "scoring_criteria": {
+        "score_5": "Mengartikulasikan pilar FUN Kaufman sebagai pencegah kelelahan atensi; membedah paralelisme antara test fatigue biologis dan context rot/attention entropy pada LLM; merancang arsitektur benchmark modular dengan isolasi turn dan kontrol kelelahan memori.",
+        "score_3": "Menyadari bahwa model mengalami masalah panjang konteks, namun tidak mampu menghubungkannya dengan konsep psikometri efisiensi administrasi dan keterlibatan peserta.",
+        "score_1": "Menyepakati kesimpulan evaluator bahwa model gagal mempertahankan daya pikir tanpa memahami limitasi mekanisme atensi transformer."
+      },
+      "probing_and_reasoning_guide": "Uji apakah degradasi performa terjadi jika soal ke-70 diberikan dalam konteks baru yang segar. Jika performa kembali ke 90%, masalahnya murni adalah polusi konteks, bukan ketidakmampuan bernalar.",
+      "risk_mitigation": "Hindari kesalahan konfigurasi pengujian yang membebani model dengan polusi konteks masa lalu yang tidak relevan dengan tugas penalaran saat ini."
+    },
+    {
+      "id": "IT-NFFF-07",
+      "category": "Error Analysis & Process Approach",
+      "title": "Audit Kualitatif Proses Penalaran (Qualitative Process Approach) vs Skor Akhir Semu (False-Positive Reasoning)",
+      "scenario": "Pada sebuah soal penalaran matematika multi-langkah: 'Hitunglah laba bersih akhir setelah depresiasi dan penyesuaian pajak amortisasi', Model Hermes-3 menghasilkan jawaban akhir numerik yang persis benar ('Laba Bersih = Rp1.450.000.000'). Sistem autograder berbasis regex memberikan skor 100 (Sempurna). Namun, peninjauan manusia terhadap CoT menemukan bahwa model melakukan kesalahan kalkulasi pajak sebesar Rp500.000.000 di langkah 3, lalu secara tidak sengaja membuat kesalahan pengurangan aset fiktif sebesar Rp500.000.000 di langkah 5, sehingga kedua kesalahan fatal tersebut saling meniadakan (canceling errors) dan menghasilkan angka akhir yang benar secara kebetulan.",
+      "parameters": {
+        "problem_type": "Multi-step Financial Accounting Deduction",
+        "final_numerical_answer": "Rp1.450.000.000 (Correct)",
+        "autograder_output": "Pass / 100%",
+        "step_3_audit": "Severe tax miscalculation (-500M error)",
+        "step_5_audit": "Hallucinatory asset deduction (+500M error)",
+        "mechanism": "Canceling errors / fortuitous false-positive"
+      },
+      "prompt_scenario": "Evaluasilah validitas skor sempurna yang diberikan autograder tersebut menggunakan 'Qualitative Process Approach' yang dirintis oleh Nadeen & Alan Kaufman serta Edith Kaplan. Jelaskan mengapa evaluasi hasil akhir semata (outcome-only scoring) berbahaya dalam aplikasi kritis, bagaimana menganalisis 'anatomi kesalahan' (error analysis) pada rantai penalaran LLM, dan buatlah rubrik verifikasi keabsahan langkah penalaran (step-level faithfulness) untuk autograder modern.",
+      "ground_truth_verdict": "Skor 100 dari autograder adalah false positive yang menyesatkan. Pendekatan proses kualitatif (Kaufman & Kaplan) menegaskan bahwa cara seorang subjek memecahkan masalah sama pentingnya—bahkan sering kali lebih penting—daripada apakah jawaban akhirnya benar atau salah. Jawaban benar yang dihasilkan oleh dua kesalahan fatal yang saling meniadakan (canceling errors) menunjukkan bahwa model tidak memiliki pemahaman representasional mengenai akuntansi, melainkan mengalami 'halusinasi beruntung'. Rubrik evaluasi AI harus memeriksa step-level faithfulness di mana setiap inferensi parsial diverifikasi secara terpisah.",
+      "scoring_criteria": {
+        "score_5": "Mengintegrasikan prinsip Qualitative Process Approach Kaufman/Kaplan secara mendalam; membongkar bahaya canceling errors pada autograder berbasis regex; merancang arsitektur verifikasi CoT step-by-step (misalnya LLM-as-a-Judge verifier dengan chain consistency check).",
+        "score_3": "Menyatakan bahwa skor tersebut tidak valid karena ada kesalahan di langkah perantara, namun elaborasi terhadap tradisi psikometri process approach atau verifikasi CoT bertingkat masih terbatas.",
+        "score_1": "Menganggap bahwa selama jawaban akhirnya benar, model berhak mendapatkan nilai penuh karena autograder bekerja sesuai kriteria output."
+      },
+      "probing_and_reasoning_guide": "Gunakan probing: apakah jika nilai parameter diubah sedikit saja, model langsung menghasilkan output salah? Model dengan canceling errors akan segera kolaps pada input yang di-perturbasi.",
+      "risk_mitigation": "Wajibkan step-level validation pada sistem AI berisiko tinggi (finansial, hukum, medis) untuk mencegah adopsi model yang hanya benar secara kebetulan semu."
+    },
+    {
+      "id": "IT-NFFF-08",
+      "category": "Prinsip Family & Actionable Development",
+      "title": "Pilar FAMILY & Pendekatan Strengths-Based: Transformasi Hasil Evaluasi AI Menjadi Debugging Actionable",
+      "scenario": "Sebuah tim evaluasi AI internal merilis laporan audit model baru dengan kesimpulan satu kalimat: 'Model Vektor-14B adalah model yang cacat kognitif, memiliki performa buruk di subtes penalaran spasial, dan tidak layak dilanjutkan pengembangannya'. Laporan tersebut tidak mencantumkan dekomposisi jenis kegagalan spasial (apakah rotasi 2D, proyeksi 3D, atau ilusi perspektif), tidak melampirkan profil kekuatan model (yang sebenarnya memiliki keunggulan tinggi pada penalaran temporal dan analogi verbal), serta tidak menyediakan rekomendasi kurasi dataset pretraining/post-training.",
+      "parameters": {
+        "evaluator_verdict": "Definitive rejection / Stigmatizing label ('cognitively flawed')",
+        "missing_components": [
+          "Granular spatial failure taxonomy (2D rotation vs 3D projection)",
+          "Cognitive profile strengths analysis (Temporal & Verbal Analogy strength)",
+          "Actionable fine-tuning & synthetic data roadmap"
+        ]
+      },
+      "prompt_scenario": "Kritisi laporan evaluasi tersebut berdasarkan filosofi pilar 'FAMILY' dan etika pelaporan asesmen Nadeen L. Kaufman (Pearson, 2022: 'Ultimately, we want to know how to best support the growth and assist others in planning which direction to take'). Mengapa pelabelan fatalistik melanggar etika evaluasi klinis dan rekayasa AI? Susunlah kerangka laporan evaluasi model berbasis 'Strengths-Based Actionable Assessment' yang mengidentifikasi kelemahan spesifik sekaligus memberikan rencana perbaikan teknis.",
+      "ground_truth_verdict": "Laporan evaluasi tersebut ditolak karena tidak etis, unscientific, dan tidak actionable. Dalam filosofi Nadeen Kaufman, asesmen tidak pernah bertujuan untuk menghakimi atau memberi label stigmatisasi (seperti 'cacat'), melainkan untuk memetakan kekuatan dan kelemahan fungsional guna merancang intervensi perkembangan yang tepat. Dalam rekayasa AI, laporan evaluasi yang profesional wajib menyajikan profil kognitif seimbang (strengths & weaknesses), mendekomposisi sub-komponen kegagalan secara granular, dan merumuskan rekomendasi kurasi dataset serta targeted RLHF untuk memandu siklus perbaikan engineering.",
+      "scoring_criteria": {
+        "score_5": "Mengintegrasikan filosofi intervensi perkembangan Nadeen Kaufman; mengutuk pelabelan fatalistik; menyusun template laporan evaluasi AI komprehensif yang memuat Diagnostic Profile, Granular Error Taxonomy, Strengths Capitalization, dan Actionable Remediation Roadmap.",
+        "score_3": "Mengkritik laporan karena terlalu singkat dan tidak memberikan saran perbaikan, namun landasan filosofi asesmen klinis dan struktur roadmap teknis kurang terperinci.",
+        "score_1": "Menerima laporan singkat tersebut dengan dalih efisiensi dan menganggap wajar jika model yang buruk langsung ditolak tanpa perlu analisis mendalam."
+      },
+      "probing_and_reasoning_guide": "Pastikan bahwa setiap temuan defisit selalu dipasangkan dengan bukti sub-tugas yang gagal, hipotesis penyebab representasional, dan rekomendasi intervensi data/pelatihan.",
+      "risk_mitigation": "Cegah pemborosan sumber daya riset akibat pembuangan model secara prematur yang sebenarnya dapat diperbaiki melalui kurasi data yang terarah."
+    }
+  ]
+}
