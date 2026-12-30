@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KBIT-2 Revised Intelligent Testing & NFFF Diagnostic Engine</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #273549;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-purple: #c084fc;
+      --accent-green: #4ade80;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      line-height: 1.5;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 20px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 900px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: 8px 8px 0 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-blue);
+      background: var(--bg-secondary);
+      border-bottom: 2px solid var(--accent-blue);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+
+    .card h2, .card h3 {
+      font-size: 1.15rem;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-container input[type="range"] {
+      flex: 1;
+      height: 6px;
+      background: var(--bg-card);
+      border-radius: 3px;
+      outline: none;
+      accent-color: var(--accent-blue);
+    }
+
+    .slider-val {
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      min-width: 45px;
+      text-align: right;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    /* Score Badges & Display */
+    .score-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .score-box {
+      background: var(--bg-card);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .score-box .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .score-box .val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 4px 0;
+    }
+
+    .score-box .sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Unitary Banner */
+    .unitary-banner {
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .unitary-banner.unitary {
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+    }
+
+    .unitary-banner.non-unitary {
+      background: rgba(251, 113, 133, 0.15);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+    }
+
+    .banner-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .unitary-banner.unitary .banner-title {
+      color: var(--accent-green);
+    }
+
+    .unitary-banner.non-unitary .banner-title {
+      color: var(--accent-rose);
+    }
+
+    .banner-desc {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    /* Preset Buttons */
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn-preset {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-preset:hover {
+      color: var(--text-main);
+      border-color: var(--accent-blue);
+    }
+
+    .btn-preset.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    /* Checklist & Auditor */
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-card);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .checklist-item input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--accent-blue);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .checklist-content .item-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .checklist-content .item-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Status Pill */
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-pill.success {
+      background: rgba(74, 222, 128, 0.2);
+      color: var(--accent-green);
+    }
+
+    .status-pill.warning {
+      background: rgba(251, 191, 36, 0.2);
+      color: var(--accent-amber);
+    }
+
+    .status-pill.danger {
+      background: rgba(251, 113, 133, 0.2);
+      color: var(--accent-rose);
+    }
+
+    /* Copy Button */
+    .btn-copy {
+      background: var(--accent-blue);
+      color: #0f172a;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-copy:hover {
+      filter: brightness(1.1);
+    }
+
+    pre {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      color: #38bdf8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-top: 10px;
+    }
+
+    footer {
+      margin-top: 40px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-badge">Psych Learning Lab · Day 20 (18:00 WIB)</div>
+    <h1>KBIT-2 Revised Intelligent Testing & NFFF Diagnostic Engine</h1>
+    <p class="subtitle">
+      Simulator & Auditor Interaktif Filosofi <em>Intelligent Testing</em> Alan & Nadeen Kaufman (Pearson, 2022).
+      Menghitung skor psikometri, menganalisis diskrepansi <strong>Gf (Fluid) vs Gc (Crystallized)</strong>, menguji validitas
+      <strong>Unitary vs Non-Unitary Composite</strong>, mengaudit <strong>Teaching Items</strong>, mendeteksi pelanggaran
+      <strong>Anti-Commingling Pearson</strong>, serta mengeliminasi <strong>Prompt-Format Noise</strong> pada evaluasi AI.
+    </p>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('scoring')">📊 Skoring & Diskrepansi Gf-Gc</button>
+    <button class="tab-btn" onclick="switchTab('teaching')">🎓 Audit Teaching Items (Pilar Fair)</button>
+    <button class="tab-btn" onclick="switchTab('commingling')">🛡️ Audit Anti-Commingling Pearson</button>
+    <button class="tab-btn" onclick="switchTab('ai-eval')">🤖 Isolator Evaluasi Model AI (LLM)</button>
+  </div>
+
+  <!-- TAB 1: SCORING & DISCREPANCY -->
+  <div id="tab-scoring" class="tab-content active">
+    <!-- Presets -->
+    <div class="preset-group">
+      <span style="font-size: 0.85rem; color: var(--text-muted); align-self: center; margin-right: 4px;">Kasus Preset:</span>
+      <button class="btn-preset active" onclick="loadScoringPreset('rosalind')">Pearson Rosalind (11:0)</button>
+      <button class="btn-preset" onclick="loadScoringPreset('immigrant')">Anak Imigran/Bilingual (High Gf/Low Gc)</button>
+      <button class="btn-preset" onclick="loadScoringPreset('balanced')">Rata-rata Homogen (Unitary)</button>
+      <button class="btn-preset" onclick="loadScoringPreset('gifted')">Skrining Berbakat (Gifted / Expanded Ceiling)</button>
+      <button class="btn-preset" onclick="loadScoringPreset('adhd')">ADHD / Disparitas Kosakata vs Teka-Teki</button>
+    </div>
+
+    <div class="grid-2">
+      <!-- Input Column -->
+      <div class="card">
+        <h2>🎛️ Input Skor Subtes Mentah / Scaled</h2>
+
+        <div class="form-group">
+          <label>Verbal Knowledge Scaled Score (1 - 19; Mean = 10, SD = 3):</label>
+          <div class="slider-container">
+            <input type="range" id="input-vk" min="1" max="19" value="19" oninput="updateScoring()">
+            <span class="slider-val" id="val-vk">19</span>
+          </div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">Mengukur pemahaman kosakata reseptif dan pengetahuan umum (Gc).</small>
+        </div>
+
+        <div class="form-group">
+          <label>Riddles Scaled Score (1 - 19; Mean = 10, SD = 3):</label>
+          <div class="slider-container">
+            <input type="range" id="input-rid" min="1" max="19" value="14" oninput="updateScoring()">
+            <span class="slider-val" id="val-rid">14</span>
+          </div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">Mengukur pembentukan konsep verbal deduktif & fleksibilitas nalar (Gc/Gf verbal).</small>
+        </div>
+
+        <div class="form-group">
+          <label>Matrices Standard Score (40 - 160; Mean = 100, SD = 15):</label>
+          <div class="slider-container">
+            <input type="range" id="input-mat" min="40" max="160" value="123" oninput="updateScoring()">
+            <span class="slider-val" id="val-mat">123</span>
+          </div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">Mengukur penalaran fluida visual murni & analogi pola abstrak (Gf).</small>
+        </div>
+
+        <div class="form-group" style="margin-top: 20px;">
+          <label>ID Subjek / Catatan Kasus:</label>
+          <input type="text" id="input-examinee" value="Rosalind Sample (Usia 11:0)">
+        </div>
+      </div>
+
+      <!-- Result Column -->
+      <div class="card">
+        <h2>📈 Profil Skor Standar & Persentil</h2>
+
+        <div class="score-summary-grid">
+          <div class="score-box">
+            <div class="label">Verbal (Gc)</div>
+            <div class="val" id="res-vss">134</div>
+            <div class="sub">90% CI: <span id="res-vci">127–141</span><br><span id="res-vcat">Upper extreme</span></div>
+          </div>
+          <div class="score-box">
+            <div class="label">Nonverbal (Gf)</div>
+            <div class="val" id="res-nvss">123</div>
+            <div class="sub">90% CI: <span id="res-nvci">114–132</span><br><span id="res-nvcat">Above average</span></div>
+          </div>
+          <div class="score-box" style="border-color: var(--accent-blue);">
+            <div class="label">IQ Composite</div>
+            <div class="val" id="res-iq" style="color: var(--accent-blue);">131</div>
+            <div class="sub">90% CI: <span id="res-iqci">125–137</span><br><span id="res-iqcat">Upper extreme</span></div>
+          </div>
+        </div>
+
+        <!-- Unitary vs Non-Unitary Assessment Banner -->
+        <div id="unitary-banner" class="unitary-banner unitary">
+          <div style="font-size: 1.5rem;" id="unitary-icon">⚖️</div>
+          <div>
+            <div class="banner-title" id="unitary-title">UNITARY COMPOSITE</div>
+            <div class="banner-desc" id="unitary-desc">
+              Diskrepansi Verbal vs Nonverbal berada dalam rentang toleransi wajar. IQ Composite merefleksikan estimasi kemampuan intelektual umum yang valid.
+            </div>
+          </div>
+        </div>
+
+        <!-- Discrepancy Statistics Table -->
+        <div style="background: var(--bg-card); border-radius: 8px; padding: 12px; font-size: 0.85rem; border: 1px solid var(--border-color);">
+          <div style="font-weight: 700; color: #fff; margin-bottom: 8px;">Detail Statistik Diskrepansi Kognitif:</div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <span style="color: var(--text-muted);">Selisih Mutlak |VSS - NVSS|:</span>
+            <strong id="stat-diff" style="color: var(--accent-blue);">11 poin</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <span style="color: var(--text-muted);">Signifikansi Statistik:</span>
+            <strong id="stat-sig">&lt; .01 (Signifikan)</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <span style="color: var(--text-muted);">Frekuensi Populasi (Base Rate):</span>
+            <strong id="stat-rate">&gt; 16% (Sangat Lazim)</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">Sebaran Subtes Verbal (|VK - RID|):</span>
+            <strong id="stat-subdiff">5 poin (&lt; .01, &lt;= 5% Langka)</strong>
+          </div>
+        </div>
+
+        <button class="btn-copy" style="width: 100%; margin-top: 14px;" onclick="copyClinicalSummary()">
+          📋 Salin Sintesis Klinis Laporan ke Clipboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TEACHING ITEMS AUDITOR -->
+  <div id="tab-teaching" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>🎓 Simulasi Protokol Teaching Items (Pilar Fair)</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+          Kaufman merancang Teaching Items pada item contoh di awal subtes Matrices dan Verbal Knowledge.
+          Tujuannya adalah mengeliminasi <strong>False Incompetence</strong> (kegagalan memahami instruksi dikira defisit nalar).
+        </p>
+
+        <div class="checklist-item">
+          <input type="checkbox" id="chk-miss-sample" onchange="updateTeachingAudit()">
+          <div class="checklist-content">
+            <div class="item-title">Subjek Melakukan Kesalahan pada Item Contoh / Latihan Awal</div>
+            <div class="item-desc">Peserta menunjuk pilihan yang salah pada Item Sampel A atau B.</div>
+          </div>
+        </div>
+
+        <div class="checklist-item">
+          <input type="checkbox" id="chk-corrective-given" checked onchange="updateTeachingAudit()">
+          <div class="checklist-content">
+            <div class="item-title">Asesor Memberikan Umpan Balik Korektif Terstandarisasi</div>
+            <div class="item-desc">Asesor membacakan teks koreksi resmi dari manual: menjelaskan mengapa salah dan menunjukkan pola yang benar.</div>
+          </div>
+        </div>
+
+        <div class="checklist-item">
+          <input type="checkbox" id="chk-rule-explained" checked onchange="updateTeachingAudit()">
+          <div class="checklist-content">
+            <div class="item-title">Asesor Menegaskan Ulang Logika Aturan Tugas</div>
+            <div class="item-desc">Mendemonstrasikan hubungan analogi matriks (baris mendatar dan kolom tegak).</div>
+          </div>
+        </div>
+
+        <div class="checklist-item">
+          <input type="checkbox" id="chk-retested-sample" checked onchange="updateTeachingAudit()">
+          <div class="checklist-content">
+            <div class="item-title">Verifikasi Pemahaman pada Item Sampel Berikutnya Sebelum Skoring Dimulai</div>
+            <div class="item-desc">Memastikan subjek berhasil memecahkan Sampel B/C sebelum berpindah ke Item 1 terhitung.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🛡️ Hasil Audit Risiko False Incompetence</h2>
+        
+        <div style="background: var(--bg-card); border-radius: 8px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border-color); text-align: center;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Status Kepatuhan Prosedural:</div>
+          <div id="teaching-status-badge" style="margin: 8px 0;">
+            <span class="status-pill success" style="font-size: 0.95rem;">COMPLIANT (Sesuai Manual Pearson 2022)</span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">
+            Tingkat Integritas Instruksional: <strong id="teaching-integrity-score" style="color: var(--accent-green);">100%</strong>
+          </div>
+        </div>
+
+        <div id="teaching-alert-box" style="font-size: 0.85rem; line-height: 1.45; color: var(--text-main); background: rgba(56, 189, 248, 0.08); padding: 12px; border-radius: 6px; border: 1px solid rgba(56, 189, 248, 0.2);">
+          <strong>Catatan Asesor:</strong> Seluruh item percontohan diadministrasikan sesuai standar. Variansi skor pada item terhitung dipastikan mencerminkan murni kapasitas kognitif target, bukan kebingungan instruksional.
+        </div>
+
+        <div style="margin-top: 16px;">
+          <div style="font-size: 0.82rem; font-weight: 700; color: #fff; margin-bottom: 6px;">Protokol Kata-demi-Kata Pengajaran Matrices (Pearson 2022):</div>
+          <pre>“Lihat gambar ini. Bagian mana di sini yang paling cocok untuk mengisi kotak kosong ini?
+Jika salah: Lihat, gambar di atas berbentuk kotak biru. Di sebelahnya lingkaran biru.
+Di bawah ada kotak merah, jadi di sebelahnya harus lingkaran merah!”</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: ANTI-COMMINGLING AUDITOR -->
+  <div id="tab-commingling" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>🛡️ Audit Regulasi Anti-Commingling Pearson (2022)</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+          <em>“Please do not comingle materials from the original KBIT-2 and the KBIT-2 Revised during administration.”</em>
+        </p>
+
+        <div class="form-group">
+          <label>Versi Lembar Rekam (Record Form):</label>
+          <select id="sel-rf" onchange="updateComminglingAudit()">
+            <option value="2022" selected>KBIT-2 Revised Record Form (2022)</option>
+            <option value="2004">KBIT-2 Original Record Form (2004) [Dilarang]</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Versi Buku Stimulus (Stimulus Book):</label>
+          <select id="sel-sb" onchange="updateComminglingAudit()">
+            <option value="2022" selected>KBIT-2 Revised Stimulus Book (2022)</option>
+            <option value="2004">KBIT-2 Original Stimulus Book (2004) [Dilarang]</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Tabel Norma yang Digunakan:</label>
+          <select id="sel-norm" onchange="updateComminglingAudit()">
+            <option value="2021" selected>Norma Sensus AS 2021 (KBIT-2 Revised)</option>
+            <option value="2002">Norma Sensus 2002-2003 (KBIT-2 Lama) [Kadaluarsa]</option>
+          </select>
+        </div>
+
+        <div class="checklist-item">
+          <input type="checkbox" id="chk-matches-item" onchange="updateComminglingAudit()">
+          <div class="checklist-content">
+            <div class="item-title">Mengadministrasikan Butir Korek Api ("Matches" Item)</div>
+            <div class="item-desc">Item Matrices usang yang resmi dihapus Pearson karena tidak relevan bagi anak modern.</div>
+          </div>
+        </div>
+
+        <div class="checklist-item">
+          <input type="checkbox" id="chk-deprecated-riddles" onchange="updateComminglingAudit()">
+          <div class="checklist-content">
+            <div class="item-title">Mengadministrasikan 5 Butir Riddles Lama yang Dihapus</div>
+            <div class="item-desc">5 item teka-teki yang memiliki bias kultural/keberagaman yang dieliminasi pada 2022.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚖️ Status Validitas Hukum & Psikometrik</h2>
+
+        <div style="background: var(--bg-card); border-radius: 8px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border-color); text-align: center;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Status Legal Administrasi:</div>
+          <div id="commingling-badge" style="margin: 8px 0;">
+            <span class="status-pill success" style="font-size: 0.95rem;">ADM-VALID (Integritas Penuh)</span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">
+            Skor Kepatuhan Standar: <strong id="commingling-score" style="color: var(--accent-green);">100%</strong>
+          </div>
+        </div>
+
+        <div id="commingling-verdict-text" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-main); background: rgba(74, 222, 128, 0.08); padding: 12px; border-radius: 6px; border: 1px solid rgba(74, 222, 128, 0.2);">
+          Semua materi yang digunakan homogen KBIT-2 Revised (2022). Skor terbukti valid secara Item Response Theory (IRT) dan memiliki legitimasi hukum untuk pelaporan klinis maupun pendidikan.
+        </div>
+
+        <div style="margin-top: 16px;">
+          <h4 style="font-size: 0.88rem; color: #fff; margin-bottom: 8px;">Daftar Pelanggaran Terdeteksi:</h4>
+          <ul id="commingling-violations-list" style="font-size: 0.82rem; color: var(--accent-rose); padding-left: 20px;">
+            <li style="color: var(--text-muted);">Tidak ada pelanggaran terdeteksi.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: AI & LLM EVALUATION -->
+  <div id="tab-ai-eval" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>🤖 Evaluasi Model AI Berbasis Intelligent Testing</h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+          Mengaplikasikan filosofi Alan Kaufman untuk mengeliminasi <em>Leaderboard Fetishism</em> pada benchmark LLM:
+          memisahkan <strong>Format Brittleness (False Incompetence)</strong> dan <strong>Hafalan Parametrik (Gc)</strong> vs <strong>Penalaran Fluida Murni (Gf)</strong>.
+        </p>
+
+        <div class="form-group">
+          <label>Zero-Shot Accuracy (0% - 100%):</label>
+          <div class="slider-container">
+            <input type="range" id="ai-zero" min="0" max="100" value="38" oninput="updateAIEval()">
+            <span class="slider-val" id="val-ai-zero">38%</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Calibrated Few-Shot Accuracy / AI Teaching Items (0% - 100%):</label>
+          <div class="slider-container">
+            <input type="range" id="ai-few" min="0" max="100" value="86" oninput="updateAIEval()">
+            <span class="slider-val" id="val-ai-few">86%</span>
+          </div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">Akurasi setelah model diberikan 2 contoh percontohan berumpan balik (Teaching Items).</small>
+        </div>
+
+        <div class="form-group">
+          <label>Gc: Skor Memori Parametrik / Trivia (MMLU / Fact Recall):</label>
+          <div class="slider-container">
+            <input type="range" id="ai-gc" min="0" max="100" value="88" oninput="updateAIEval()">
+            <span class="slider-val" id="val-ai-gc">88%</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Gf: Skor Penalaran Fluida Baru (ARC-AGI / GSM-Symbolic / Kontrafaktual):</label>
+          <div class="slider-container">
+            <input type="range" id="ai-gf" min="0" max="100" value="45" oninput="updateAIEval()">
+            <span class="slider-val" id="val-ai-gf">45%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🧠 Diagnosis Kognisi AI & Deteksi Bias</h2>
+
+        <div class="score-summary-grid" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="score-box">
+            <div class="label">Instructional Gain</div>
+            <div class="val" id="res-ai-gain" style="color: var(--accent-green);">+48.0%</div>
+            <div class="sub">Noise Format Reduksi</div>
+          </div>
+          <div class="score-box">
+            <div class="label">Rasio Parrot (Gc / Gf)</div>
+            <div class="val" id="res-ai-parrot" style="color: var(--accent-rose);">1.96</div>
+            <div class="sub" id="res-ai-parrot-sub">Memorization Dominant</div>
+          </div>
+        </div>
+
+        <div id="ai-diagnosis-box" style="background: var(--bg-card); border-radius: 8px; padding: 14px; border: 1px solid var(--border-color); font-size: 0.85rem; line-height: 1.5; margin-bottom: 12px;">
+          <strong id="ai-diag-title" style="color: var(--accent-amber); display: block; margin-bottom: 4px;">
+            ⚠️ FALSE INCOMPETENCE & STOCHASTIC PARROT GAP TERDETEKSI
+          </strong>
+          <span id="ai-diag-text">
+            Model mengalami lonjakan akurasi +48.0% setelah Teaching Items diaktifkan. Kegagalan zero-shot semata-mata adalah hambatan parsing format JSON. Di sisi kognisi, model memiliki disparitas ekstrem: skor hafalan MMLU (88%) jauh melampaui penalaran nalar fluida ARC-AGI (45%).
+          </span>
+        </div>
+
+        <button class="btn-copy" style="width: 100%;" onclick="copyAIEvalReport()">
+          📑 Salin Panduan Audit Evaluasi AI ke Clipboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Psych Learning Lab · Repository: <code>RafaGhassan/psych-learning-lab</code></p>
+    <p style="margin-top: 4px;">Berdasarkan NCS Pearson (2022) KBIT-2 Revised & Filosofi Intelligent Testing Alan S. Kaufman.</p>
+  </footer>
+</div>
+
+<script>
+  function switchTab(tabKey) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+    if (tabKey === 'scoring') {
+      document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+      document.getElementById('tab-scoring').classList.add('active');
+    } else if (tabKey === 'teaching') {
+      document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+      document.getElementById('tab-teaching').classList.add('active');
+    } else if (tabKey === 'commingling') {
+      document.querySelector('.tab-btn:nth-child(3)').classList.add('active');
+      document.getElementById('tab-commingling').classList.add('active');
+    } else if (tabKey === 'ai-eval') {
+      document.querySelector('.tab-btn:nth-child(4)').classList.add('active');
+      document.getElementById('tab-ai-eval').classList.add('active');
+    }
+  }
+
+  // Scoring Logic
+  function deriveVSS(vk, rid) {
+    const sum = vk + rid;
+    const vss = 100.0 + ((sum - 20.0) * 2.615);
+    return Math.round(Math.max(40, Math.min(160, vss)));
+  }
+
+  function deriveIQ(vss, nvss) {
+    const sum = vss + nvss;
+    const iq = 100.0 + ((sum - 200.0) * 0.544);
+    return Math.round(Math.max(40, Math.min(160, iq)));
+  }
+
+  function getCategory(ss) {
+    if (ss >= 131) return "Upper extreme";
+    if (ss >= 116) return "Above average";
+    if (ss >= 85) return "Average";
+    if (ss >= 70) return "Below average";
+    return "Lower extreme";
+  }
+
+  function getCI(ss, rel) {
+    const sem = 15.0 * Math.sqrt(Math.max(0, 1.0 - rel));
+    const margin = 1.645 * sem;
+    return `${Math.round(ss - margin)}–${Math.round(ss + margin)}`;
+  }
+
+  function updateScoring() {
+    const vk = parseInt(document.getElementById('input-vk').value);
+    const rid = parseInt(document.getElementById('input-rid').value);
+    const nvss = parseInt(document.getElementById('input-mat').value);
+
+    document.getElementById('val-vk').textContent = vk;
+    document.getElementById('val-rid').textContent = rid;
+    document.getElementById('val-mat').textContent = nvss;
+
+    const vss = deriveVSS(vk, rid);
+    const iq = deriveIQ(vss, nvss);
+
+    document.getElementById('res-vss').textContent = vss;
+    document.getElementById('res-nvss').textContent = nvss;
+    document.getElementById('res-iq').textContent = iq;
+
+    document.getElementById('res-vci').textContent = getCI(vss, 0.93);
+    document.getElementById('res-nvci').textContent = getCI(nvss, 0.88);
+    document.getElementById('res-iqci').textContent = getCI(iq, 0.95);
+
+    document.getElementById('res-vcat').textContent = getCategory(vss);
+    document.getElementById('res-nvcat').textContent = getCategory(nvss);
+    document.getElementById('res-iqcat').textContent = getCategory(iq);
+
+    // Discrepancy
+    const diff = Math.abs(vss - nvss);
+    document.getElementById('stat-diff').textContent = `${diff} poin`;
+
+    let sig = "NS (Tidak Signifikan)";
+    let isSig = false;
+    if (diff >= 11) {
+      sig = "< .01 (Sangat Signifikan)";
+      isSig = true;
+    } else if (diff >= 8) {
+      sig = "< .05 (Signifikan)";
+      isSig = true;
+    }
+    document.getElementById('stat-sig').textContent = sig;
+
+    let baseRate = "> 16% (Sangat Lazim / Variasi Normal)";
+    if (diff >= 18) baseRate = "<= 5% (Sangat Jarang / Abnormal)";
+    else if (diff >= 15) baseRate = "5% - 9% (Tidak Lazim / Infrequent)";
+    else if (diff >= 12) baseRate = "10% - 15% (Cukup Jarang)";
+    document.getElementById('stat-rate').textContent = baseRate;
+
+    const subDiff = Math.abs(vk - rid);
+    let subSig = subDiff >= 5 ? "< .01 (<= 5% Langka)" : (subDiff >= 3 ? "< .05 (6-15%)" : "NS (Lazim)");
+    document.getElementById('stat-subdiff').textContent = `${subDiff} poin (${subSig})`;
+
+    // Unitary vs Non-Unitary Check
+    const banner = document.getElementById('unitary-banner');
+    const bTitle = document.getElementById('unitary-title');
+    const bDesc = document.getElementById('unitary-desc');
+    const bIcon = document.getElementById('unitary-icon');
+
+    if (diff >= 12 || (isSig && diff >= 15)) {
+      banner.className = "unitary-banner non-unitary";
+      bIcon.textContent = "⚠️";
+      bTitle.textContent = "NON-UNITARY COMPOSITE (PERINGATAN INTELLIGENT TESTING)";
+      bDesc.innerHTML = `
+        Terdapat diskrepansi kognitif yang signifikan (<strong>${diff} poin</strong>; ${sig}; Base rate: ${baseRate}).
+        IQ Composite <strong>TIDAK MEREFLEKSIKAN</strong> entitas kemampuan kognitif tunggal.
+        Asesor <strong>DILARANG</strong> mereduksi kapasitas subjek menjadi satu angka IQ komposit saja.
+        Laporkan skor <strong>Verbal (Gc = ${vss})</strong> dan <strong>Nonverbal (Gf = ${nvss})</strong> secara mandiri!
+      `;
+    } else {
+      banner.className = "unitary-banner unitary";
+      bIcon.textContent = "⚖️";
+      bTitle.textContent = "UNITARY COMPOSITE (VALID SECARA PSIKOMETRI)";
+      bDesc.innerHTML = `
+        Diskrepansi Verbal vs Nonverbal berada dalam rentang toleransi wajar (<strong>${diff} poin</strong>).
+        IQ Composite merefleksikan estimasi kapasitas intelektual umum yang terpadu dan valid.
+      `;
+    }
+  }
+
+  function loadScoringPreset(preset) {
+    document.querySelectorAll('.preset-group .btn-preset').forEach(b => b.classList.remove('active'));
+    if (preset === 'rosalind') {
+      document.getElementById('input-vk').value = 19;
+      document.getElementById('input-rid').value = 14;
+      document.getElementById('input-mat').value = 123;
+      document.getElementById('input-examinee').value = "Rosalind Sample (Usia 11:0) - Laporan Resmi Pearson";
+    } else if (preset === 'immigrant') {
+      document.getElementById('input-vk').value = 7;
+      document.getElementById('input-rid').value = 8;
+      document.getElementById('input-mat').value = 128;
+      document.getElementById('input-examinee').value = "Ali (Usia 8:6) - Imigran / Bilingual (High Gf / Low Gc)";
+    } else if (preset === 'balanced') {
+      document.getElementById('input-vk').value = 10;
+      document.getElementById('input-rid').value = 10;
+      document.getElementById('input-mat').value = 102;
+      document.getElementById('input-examinee').value = "Budi (Usia 10:0) - Profil Homogen Rata-Rata";
+    } else if (preset === 'gifted') {
+      document.getElementById('input-vk').value = 18;
+      document.getElementById('input-rid').value = 19;
+      document.getElementById('input-mat').value = 138;
+      document.getElementById('input-examinee').value = "Nadia (Usia 9:4) - Skrining Gifted (Expanded Ceiling)";
+    } else if (preset === 'adhd') {
+      document.getElementById('input-vk').value = 16;
+      document.getElementById('input-rid').value = 9;
+      document.getElementById('input-mat').value = 115;
+      document.getElementById('input-examinee').value = "Doni (Usia 12:2) - ADHD / Disparitas Kosakata vs Riddles";
+    }
+    updateScoring();
+  }
+
+  // Teaching Items Logic
+  function updateTeachingAudit() {
+    const missSample = document.getElementById('chk-miss-sample').checked;
+    const correctiveGiven = document.getElementById('chk-corrective-given').checked;
+    const ruleExplained = document.getElementById('chk-rule-explained').checked;
+    const retestedSample = document.getElementById('chk-retested-sample').checked;
+
+    const badge = document.getElementById('teaching-status-badge');
+    const scoreEl = document.getElementById('teaching-integrity-score');
+    const alertBox = document.getElementById('teaching-alert-box');
+
+    if (!missSample) {
+      badge.innerHTML = '<span class="status-pill success">COMPLIANT (Sempurna Tanpa Hambatan)</span>';
+      scoreEl.textContent = '100%';
+      scoreEl.style.color = 'var(--accent-green)';
+      alertBox.innerHTML = '<strong>Catatan Asesor:</strong> Subjek langsung menguasai item percontohan. Pengujian terhitung berjalan tanpa hambatan instruksional.';
+      return;
+    }
+
+    if (missSample && (!correctiveGiven || !retestedSample)) {
+      badge.innerHTML = '<span class="status-pill danger">CRITICAL VIOLATION (False Incompetence)</span>';
+      scoreEl.textContent = '35%';
+      scoreEl.style.color = 'var(--accent-rose)';
+      alertBox.innerHTML = `
+        <strong style="color: var(--accent-rose);">PERINGATAN KRITIS:</strong> Subjek gagal item contoh tetapi pemeriksa tidak memberikan umpan balik korektif terstandarisasi.
+        Skor nol pada subtes Matrices/Verbal Knowledge berisiko tinggi merupakan <em>False Incompetence</em> (kebingungan aturan tugas, bukan defisit nalar sejati).
+        Hasil asesmen TIDAK VALID sebelum pengajaran diulang!
+      `;
+    } else {
+      badge.innerHTML = '<span class="status-pill success">COMPLIANT & CALIBRATED (Intervensi Tepat)</span>';
+      scoreEl.textContent = '95%';
+      scoreEl.style.color = 'var(--accent-green)';
+      alertBox.innerHTML = '<strong>Catatan Asesor:</strong> Subjek sempat mengalami kebingungan awal namun berhasil dipandu dengan teaching item terstandarisasi. Asesmen sah dilanjutkan.';
+    }
+  }
+
+  // Commingling Logic
+  function updateComminglingAudit() {
+    const rf = document.getElementById('sel-rf').value;
+    const sb = document.getElementById('sel-sb').value;
+    const norm = document.getElementById('sel-norm').value;
+    const matches = document.getElementById('chk-matches-item').checked;
+    const riddles = document.getElementById('chk-deprecated-riddles').checked;
+
+    const badge = document.getElementById('commingling-badge');
+    const scoreEl = document.getElementById('commingling-score');
+    const textEl = document.getElementById('commingling-verdict-text');
+    const listEl = document.getElementById('commingling-violations-list');
+
+    let violations = [];
+    let warnings = [];
+
+    if (rf !== sb) {
+      violations.push(`Mencampur Record Form ${rf} dengan Stimulus Book ${sb} (Dilarang keras oleh Pearson).`);
+    }
+    if (norm === '2002') {
+      violations.push('Menggunakan tabel norma usang (2002-2003) alih-alih Sensus 2021.');
+    }
+    if (riddles) {
+      violations.push('Mengadministrasikan 5 item Riddles yang dihapus karena bias kultural.');
+    }
+    if (matches) {
+      warnings.push('Menggunakan butir usang korek api ("Matches") pada Matrices.');
+    }
+
+    if (violations.length === 0 && warnings.length === 0) {
+      badge.innerHTML = '<span class="status-pill success">ADM-VALID (Integritas Penuh)</span>';
+      scoreEl.textContent = '100%';
+      scoreEl.style.color = 'var(--accent-green)';
+      textEl.textContent = 'Semua materi homogen KBIT-2 Revised (2022). Skor terbukti valid secara IRT dan memiliki legitimasi hukum psikometrik.';
+      listEl.innerHTML = '<li style="color: var(--text-muted);">Tidak ada pelanggaran terdeteksi.</li>';
+    } else if (violations.length === 0 && warnings.length > 0) {
+      badge.innerHTML = '<span class="status-pill warning">ADM-WARNING (Catatan Minor)</span>';
+      scoreEl.textContent = '80%';
+      scoreEl.style.color = 'var(--accent-amber)';
+      textEl.textContent = 'Terdapat penggunaan item gambar usang non-kritis. Hasil masih dapat diterima dengan catatan interpretasi.';
+      listEl.innerHTML = warnings.map(w => `<li style="color: var(--accent-amber);">${w}</li>`).join('');
+    } else {
+      badge.innerHTML = '<span class="status-pill danger">ADM-NULL (Psychometric Nullity)</span>';
+      scoreEl.textContent = `${Math.max(0, 100 - (violations.length * 35))}%`;
+      scoreEl.style.color = 'var(--accent-rose)';
+      textEl.textContent = 'CACAT HUKUM & METODOLOGI: Pelanggaran regulasi Pearson membatalkan fungsi informasi IRT. Skor komposit tidak dapat dipertanggungjawabkan di ranah klinis maupun hukum.';
+      listEl.innerHTML = violations.map(v => `<li>[PELANGGARAN KRITIS] ${v}</li>`).join('') +
+        warnings.map(w => `<li style="color: var(--accent-amber);">[PERINGATAN] ${w}</li>`).join('');
+    }
+  }
+
+  // AI Eval Logic
+  function updateAIEval() {
+    const zero = parseInt(document.getElementById('ai-zero').value);
+    const few = parseInt(document.getElementById('ai-few').value);
+    const gc = parseInt(document.getElementById('ai-gc').value);
+    const gf = parseInt(document.getElementById('ai-gf').value);
+
+    document.getElementById('val-ai-zero').textContent = `${zero}%`;
+    document.getElementById('val-ai-few').textContent = `${few}%`;
+    document.getElementById('val-ai-gc').textContent = `${gc}%`;
+    document.getElementById('val-ai-gf').textContent = `${gf}%`;
+
+    const gain = few - zero;
+    document.getElementById('res-ai-gain').textContent = `${gain >= 0 ? '+' : ''}${gain.toFixed(1)}%`;
+
+    const parrot = (gc / Math.max(5, gf)).toFixed(2);
+    document.getElementById('res-ai-parrot').textContent = parrot;
+
+    const diagTitle = document.getElementById('ai-diag-title');
+    const diagText = document.getElementById('ai-diag-text');
+    const parrotSub = document.getElementById('res-ai-parrot-sub');
+
+    if (gain >= 30) {
+      diagTitle.textContent = "⚠️ FALSE INCOMPETENCE TERDETEKSI (Prompt-Format Noise)";
+      diagTitle.style.color = "var(--accent-amber)";
+    } else {
+      diagTitle.textContent = "✅ ROBUST INSTRUCTION FOLLOWING";
+      diagTitle.style.color = "var(--accent-green)";
+    }
+
+    if (parrot >= 1.45) {
+      parrotSub.textContent = "Stochastic Parrot Gap (Gc >> Gf)";
+      parrotSub.style.color = "var(--accent-rose)";
+      diagText.textContent = `
+        Model menunjukkan lonjakan gain ${gain}% dengan Teaching Items (mengindikasikan kerentanan format).
+        Selain itu, rasio parrot ${parrot} mengindikasikan model banyak mengandalkan hafalan memori pretraining (Gc = ${gc}%),
+        tetapi rapuh saat memecahkan masalah logika fluida baru (Gf = ${gf}%). Waspadai Leaderboard Fetishism!
+      `;
+    } else {
+      parrotSub.textContent = "Balanced Profile";
+      parrotSub.style.color = "var(--accent-green)";
+      diagText.textContent = `
+        Model menunjukkan keselarasan yang baik antara kapasitas pemahaman instruksi dan penalaran fluida baru.
+        Evaluasi mencerminkan profil kognisi yang seimbang.
+      `;
+    }
+  }
+
+  function copyClinicalSummary() {
+    const examinee = document.getElementById('input-examinee').value;
+    const vss = document.getElementById('res-vss').textContent;
+    const nvss = document.getElementById('res-nvss').textContent;
+    const iq = document.getElementById('res-iq').textContent;
+    const diff = document.getElementById('stat-diff').textContent;
+    const sig = document.getElementById('stat-sig').textContent;
+    const rate = document.getElementById('stat-rate').textContent;
+    const unitaryTitle = document.getElementById('unitary-title').textContent;
+
+    const text = `LAPORAN SINTESIS ASESMEN KBIT-2 REVISED (INTELLIGENT TESTING)
+Subjek/Kasus : ${examinee}
+Verbal SS (Gc)      : ${vss} (CI 90%: ${document.getElementById('res-vci').textContent}) - ${document.getElementById('res-vcat').textContent}
+Nonverbal SS (Gf)   : ${nvss} (CI 90%: ${document.getElementById('res-nvci').textContent}) - ${document.getElementById('res-nvcat').textContent}
+IQ Composite        : ${iq} (CI 90%: ${document.getElementById('res-iqci').textContent}) - ${document.getElementById('res-iqcat').textContent}
+Diskrepansi Gf vs Gc: ${diff} (|VSS - NVSS|), Signifikansi: ${sig}, Base Rate: ${rate}
+Status Validitas    : ${unitaryTitle}
+
+Catatan Asesor:
+${document.getElementById('unitary-desc').innerText}
+Dihasilkan oleh: KBIT-2 Revised Intelligent Testing & NFFF Diagnostic Engine (Psych Learning Lab)`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Sintesis laporan klinis berhasil disalin ke clipboard!");
+    });
+  }
+
+  function copyAIEvalReport() {
+    const text = `LAPORAN AUDIT EVALUASI AI (INTELLIGENT TESTING FRAMEWORK)
+Zero-Shot Acc       : ${document.getElementById('val-ai-zero').textContent}
+Calibrated Few-Shot : ${document.getElementById('val-ai-few').textContent}
+Instructional Gain  : ${document.getElementById('res-ai-gain').textContent}
+Memori Faktual (Gc) : ${document.getElementById('val-ai-gc').textContent}
+Nalar Fluida (Gf)   : ${document.getElementById('val-ai-gf').textContent}
+Rasio Parrot (Gc/Gf): ${document.getElementById('res-ai-parrot').textContent}
+Diagnosis           : ${document.getElementById('ai-diag-title').textContent}
+Analisis            : ${document.getElementById('ai-diag-text').innerText}
+Psych Learning Lab (2026)`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Laporan evaluasi AI berhasil disalin ke clipboard!");
+    });
+  }
+
+  // Initialize
+  updateScoring();
+  updateTeachingAudit();
+  updateComminglingAudit();
+  updateAIEval();
+</script>
+
+</body>
+</html>
