@@ -1,0 +1,9 @@
+{
+  "day": "Day 22 (06:00)",
+  "date": "2027-01-01",
+  "title": "Ekuivalensi Tele-Assessment RIAS-2 NU (Wright, 2018; PAR, 2020): Anomali Defisit Kecepatan Pemrosesan (SPI Drop), Ketahanan Indeks Inteligensi Inti (CIX) & Memori (CMX), Protokol Proctoring Dual-Camera, serta Mitigasi Latensi & Modality Noise pada Evaluasi Model AI",
+  "course": "RIAS-2 NU (Psikometri & Asesmen Kognitif)",
+  "type": "Insight + LLM Eval Rubric",
+  "source_file": "Wright_2018_PAR_WhitePaper_Equivalence_Remote_Online_vs_InPerson_RIAS-2.docx, PAR_WhitePaper_RIAS-2_RIST-2_Remote_Administration_Guidelines.pdf, PAR_RIAS-2_Remote_Administration_Webinar_QA.pdf, & 01_Sintesis_Riset_RIAS-2_NU_2026.md",
+  "source_topic": "Reynolds Intellectual Assessment Scales, Second Edition, Normative Update (RIAS-2 NU, 2026): Analisis Studi Ekuivalensi Administrasi Jarak Jauh (Tele-Assessment) vs Tatap Muka (Wright, 2018; N=104 Matched Pairs); Fenomena Kegagalan Ekuivalensi pada Speeded Processing Index (SPI Drop 7,37 Poin Standar, p = .034, ω² = .034) & Kerentanan Usia < 7 Tahun; Regulasi Eksklusi Resmi SPI pada Protokol RIAS-2 Remote (PAR, 2020); Ketahanan Psikometrik CIX (p = .155, ω² = .010) & CMX (p = .414, ω² = -.003); Standar Presisi Infrastruktur (Dual HD Camera, Min. Layar 11-15 Inci, Drawing Tools Anotasi, Larangan Smartphone, Protokol Fasilitator On-Site Bebas Cuing); serta Perancangan Rubrik Evaluasi AI untuk Mengisolasi Latensi Jaringan, Token Streaming Overhead, dan UI Tool-Use Friction dari Kemampuan Penalaran Hakiki Model LLM"
+}
