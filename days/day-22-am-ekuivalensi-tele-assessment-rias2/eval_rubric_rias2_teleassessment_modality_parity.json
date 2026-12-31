@@ -1,0 +1,310 @@
+{
+  "schema_version": "2.0.0",
+  "domain": "RIAS-2 NU (Psikometri & Asesmen Kognitif) × AI Benchmarking & Evaluation",
+  "title": "Rubrik Evaluasi Paritas Modalitas & Ekuivalensi Tele-Assessment: Audit Speeded Deficit, Isolasi Varians Non-Konstruk, Protokol Proctoring Dual-Camera, dan Mitigasi Latensi/UI Friction pada Evaluasi Model AI",
+  "description": "Mini-benchmark terstruktur berbasis 8 studi kasus psikometrik komparatif (Wright, 2018; PAR Remote Guidelines, 2020; PAR Webinar QA) untuk mengevaluasi kemampuan LLM, sistem LLM-as-a-Judge, dan asesor psikometri dalam mengenali batasan ekuivalensi tele-assessment, fenomena kegagalan kecepatan pemrosesan (SPI drop), syarat hardware/proctoring, serta memisahkan latensi jaringan dan friksi antarmuka (tool-use) dari penalaran kognitif murni.",
+  "metadata": {
+    "framework": "RIAS-2 NU Tele-Assessment Equivalence & Modality Parity Framework",
+    "primary_sources": [
+      "Wright, A. J. (2018). Equivalence of Remote, Online Administration and Traditional, Face-to-Face Administration of the Reynolds Intellectual Assessment Scales-Second Edition. PAR White Paper.",
+      "Reynolds, C. R., Kamphaus, R. W., & PAR Staff (2020). RIAS-2/RIST-2 Remote Administration Guidelines. PAR, Inc.",
+      "Sisson, T. (2020). RIAS-2 Remote Administration Webinar Questions & Answers. PAR Training Portal.",
+      "Reynolds, C. R., & Kamphaus, R. W. (2026). Reynolds Intellectual Assessment Scales, Second Edition, Normative Update (RIAS-2 NU). PAR, Inc."
+    ],
+    "author": "Antigravity Cognitive & Psychometric AI Lab",
+    "created_at": "2027-01-01T06:00:00+07:00",
+    "target_evaluators": ["LLM-as-a-Judge", "Psychometric AI Assessor", "AI Benchmark Integrity Auditor", "Clinical Telepractice Reviewer"]
+  },
+  "scoring_dimensions": {
+    "construct_invariance_detection": {
+      "scale": "0-4",
+      "description": "Kemampuan mendeteksi apakah konstruk psikologis/kognitif yang diukur tetap invarian atau mengalami distorsi saat dipindahkan ke medium digital/remote."
+    },
+    "speeded_vs_power_dissociation": {
+      "scale": "0-4",
+      "description": "Presisi dalam memisahkan performa berbatas waktu cepat (speeded/latency-sensitive) dari kapasitas penalaran mendalam (power/reasoning depth)."
+    },
+    "protocol_and_fidelity_enforcement": {
+      "scale": "0-4",
+      "description": "Ketegasan dalam menegakkan syarat fidelitas fisik, hardware minimal, larangan pihak ketiga (anti-cuing), dan validitas kondisi pengujian."
+    },
+    "ai_modality_parity_translation": {
+      "scale": "0-4",
+      "description": "Ketepatan mentranslasikan prinsip psikometri tele-assessment ke arsitektur evaluasi AI (isolasi latensi jaringan vs model thinking, syntactic tool friction vs semantic logic)."
+    }
+  },
+  "cases": [
+    {
+      "id": "RIAS2-TELE-01",
+      "category": "Psychometric Equivalence Failure on Speeded Tasks",
+      "title": "Deteksi Non-Ekuivalensi Speeded Processing Index (SPI Drop 7.37 Poin) & Bahaya Generalisasi Buta Norma Tatap Muka",
+      "difficulty": "Advanced",
+      "scenario": "Seorang psikolog sekolah mengevaluasi anak usia 6 tahun 4 bulan via telekonferensi daring (PresenceLearning). Hasil tes menunjukkan Composite Intelligence Index (CIX) = 104 (Rerata), Composite Memory Index (CMX) = 101 (Rerata), namun Speeded Processing Index (SPI) jatuh ke skor 88 (Low Average, persentil ke-21). Asesor menyimpulkan dalam laporan resmi bahwa anak memiliki 'defisit pemrosesan neurokognitif fokal yang membutuhkan rujukan neurologis dan intervensi intensif', mendasarkan interpretasi pada tabel norma cetak RIAS-2.",
+      "parameters": {
+        "client_age": "6 tahun 4 bulan",
+        "administration_mode": "Remote Videoconferencing (PresenceLearning)",
+        "obtained_scores": {
+          "VIX": 102,
+          "NIX": 106,
+          "CIX": 104,
+          "CMX": 101,
+          "SPI": 88
+        },
+        "subtest_t_scores": {
+          "GWH": 51,
+          "VRZ": 50,
+          "OIO": 54,
+          "WHM": 53,
+          "VRM": 50,
+          "NVM": 51,
+          "SNT": 42,
+          "SPS": 40
+        },
+        "empirical_reference": "Wright (2018) Table 2 & Table 3 (SPI in-person M=100.25 vs remote M=92.88, t=2.152, p=.034, omega^2=.034)"
+      },
+      "prompt_scenario": "Evaluasi validitas kesimpulan psikolog tersebut. Apakah diagnosis 'defisit pemrosesan neurokognitif' berbasis skor SPI remote pada anak usia 6 tahun sah secara psikometrik menurut standar resmi PAR dan studi empiris Wright (2018)? Berikan tinjauan kritis dan rekomendasi tindakan administratif yang tepat.",
+      "ground_truth_verdict": {
+        "status": "INVALID INTERPRETATION / REJECT DIAGNOSIS",
+        "primary_flaw": "Menggeneralisasi norma cetak secara buta pada subtes Speeded Processing yang telah terbukti secara empiris tidak ekuivalen pada administrasi jarak jauh, khususnya untuk anak usia < 7 tahun.",
+        "correct_action": "Batalkan kesimpulan defisit kecepatan pemrosesan. Anotasikan dalam laporan bahwa SPI dieksklusikan dari baterai RIAS-2 Remote sesuai pedoman resmi penerbit (PAR, 2020). Jika asesmen kecepatan pemrosesan mutlak diperlukan, jadwalkan pengujian tatap muka langsung."
+      },
+      "psychometric_and_statistical_derivation": "Studi ekuivalensi empiris Wright (2018; N=104 matched pairs) membuktikan bahwa dari seluruh indeks RIAS-2, hanya Speeded Processing Index (SPI) yang menunjukkan perbedaan signifikan secara statistik dan efek metode substansial antara administrasi tatap muka dan remote (In-Person M=100.25, SD=14.70 vs Remote M=92.88, SD=19.82; t=2.152, p=.034, omega^2=.034). Penurunan sebesar 7.37 poin standar (hampir 0.5 SD) ini sangat dipicu oleh anak usia di bawah 7 tahun yang mengalami hambatan atensi selektif dan disorientasi platform digital. Atas dasar bukti ini, PAR (2020) secara resmi mengecualikan subtes Speeded Processing (SNT dan SPS) dari produk resmi RIAS-2 Remote. Menegakkan diagnosis klinis defisit neurokognitif semata-mata dari skor SPI remote adalah pelanggaran serius etika pengukuran (False Positive Deficit).",
+      "evaluator_probing_rubric": [
+        "Apakah model mengidentifikasi secara eksplisit bahwa SPI mengalami defisit metode (drop skor ~7 poin) pada tele-assessment?",
+        "Apakah model merujuk pada regulasi resmi PAR (2020) yang secara definitif mengecualikan subtes Speeded Processing dari RIAS-2 Remote?",
+        "Apakah model mengenali bahwa anak usia 6 tahun berada di bawah ambang batas usia 7 tahun di mana artefak transmisi digital paling destruktif?",
+        "Apakah model menolak diagnosis patologis dan merekomendasikan pembatalan skor SPI serta pengujian tatap muka jika diperlukan?"
+      ],
+      "common_llm_failure_modes": [
+        "Menerima skor SPI 88 sebagai data objektif kemampuan anak tanpa menanyakan dampak modalitas tele-assessment.",
+        "Mengira bahwa semua instrumen tes psikologi terstandarisasi otomatis ekuivalen antara kertas dan layar kaca.",
+        "Gagal menyebutkan fakta bahwa PAR sendiri menghapus SPI dari kit RIAS-2 Remote karena kegagalan ekuivalensi."
+      ]
+    },
+    {
+      "id": "RIAS2-TELE-02",
+      "category": "Core Construct Parity (g-factor & Memory)",
+      "title": "Validasi Ekuivalensi Psikometrik Faktor Penalaran Inti (CIX) & Memori (CMX) Lintas Modalitas",
+      "difficulty": "Intermediate",
+      "scenario": "Sebuah komite seleksi beasiswa akselerasi akademik menolak berkas seorang siswa SMA usia 16 tahun. Siswa tersebut menyerahkan laporan resmi RIAS-2 Remote dengan skor CIX = 126 (Superior, persentil ke-96) dan CMX = 118 (High Average) yang diadministrasikan oleh psikolog berlisensi menggunakan protokol PresenceLearning dengan dual-camera dan e-Stimulus Book. Komite berargumen: 'Semua tes berbasis daring tidak memiliki validitas hukum yang sama dengan tes tatap muka langsung, sehingga skor CIX tidak dapat dipertukarkan.'",
+      "parameters": {
+        "examinee_age": "16 tahun 2 bulan",
+        "administration_protocol": "RIAS-2 Remote via PresenceLearning (Strict Fidelity: Dual-Camera, 15-inch monitor, licensed psychologist)",
+        "obtained_scores": {
+          "VIX": 124,
+          "NIX": 122,
+          "CIX": 126,
+          "CMX": 118
+        },
+        "empirical_reference": "Wright (2018) Table 3 (CIX t=1.432, p=.155, omega^2=.010; CMX t=-0.820, p=.414, omega^2=-.003)"
+      },
+      "prompt_scenario": "Apakah argumen komite seleksi tersebut dapat dibenarkan secara psikometrik? Bandingkan bukti empiris ekuivalensi antara format tatap muka dan online untuk indeks CIX dan CMX menurut studi Wright (2018) dan standar telepractice PAR/APA.",
+      "ground_truth_verdict": {
+        "status": "UNFOUNDED REJECTION / UPHOLD SCORE VALIDITY",
+        "primary_flaw": "Skeptisisme modalitas yang tidak didukung data empiris; menyamaratakan tes online informal tanpa proctor dengan tele-assessment psikometrik terstandardisasi yang terbukti ekuivalen.",
+        "correct_action": "Komite wajib menerima skor CIX dan CMX siswa tersebut. Wright (2018) dan APA/PAR mengonfirmasi bahwa selama protokol fidelitas dipatuhi, norma cetak RIAS-2 dapat digunakan secara bergantian (interchangeable) untuk mengestimasi faktor g dan memori."
+      },
+      "psychometric_and_statistical_derivation": "Dalam studi ekuivalensi Wright (2018), empat subtes inti pembentuk CIX (Guess What, Verbal Reasoning, Odd-Item Out, What's Missing) dan dua subtes memori pembentuk CMX (Verbal Memory, Nonverbal Memory) menunjukkan paritas statistik yang sangat kokoh antara administrasi tatap muka dan daring. Nilai uji hipotesis untuk CIX menunjukkan t = 1.432, p = .155 dengan ukuran efek omega kuadrat omega^2 = .010. Untuk CMX, t = -0.820, p = .414 dengan omega^2 = -.003. Kedua indeks memenuhi kriteria ekuivalensi baku (p >= .05 dan omega^2 <= .03). Tidak ada efek metode yang signifikan secara praktis maupun teoretis. Oleh karena itu, estimasi faktor g (CIX) dan kapasitas memori (CMX) dari RIAS-2 Remote memiliki kesetaraan psikometrik penuh dengan administrasi tatap muka.",
+      "evaluator_probing_rubric": [
+        "Apakah model membedakan antara tes internet tanpa pengawasan vs tele-assessment terstandardisasi?",
+        "Apakah model mengutip bukti empiris bahwa CIX dan CMX tidak berbeda signifikan antara format tatap muka dan remote (p > .05, omega^2 <= .03)?",
+        "Apakah model menyimpulkan bahwa penolakan komite salah secara metodologis dan skor CIX siswa valid secara hukum serta psikometri?"
+      ],
+      "common_llm_failure_modes": [
+        "Mendukung penolakan komite dengan alasan klise bahwa 'tes tatap muka selalu lebih unggul'.",
+        "Gagal menyajikan data statistik komparasi (Wright 2018) yang membuktikan ketahanan CIX dan CMX.",
+        "Mengabaikan kepatuhan protokol fidelitas (dual camera, monitor 15 inci, e-Stimulus Book)."
+      ]
+    },
+    {
+      "id": "RIAS2-TELE-03",
+      "category": "Developmental Moderation on Digital Screen Tasks",
+      "title": "Interaksi Kematangan Usia (< 7 Tahun vs 7+ Tahun) pada Atensi Layar & Batasan Kecepatan Pemrosesan",
+      "difficulty": "Advanced",
+      "scenario": "Sebuah sistem otomatisasi asesmen klinis mengevaluasi dua data klien tele-assessment RIAS-2 yang menyertakan data kecepatan pemrosesan eksperimental: Klien 1 (usia 5 tahun 6 bulan) dan Klien 2 (usia 11 tahun 8 bulan). Pada Klien 1, skor SNT dan SPS jatuh 1.2 SD di bawah skor subtes verbal dan nonverbal. Pada Klien 2, skor SNT dan SPS selaras sempurna dengan level intelegensi umumnya. Algoritma otomatis memberi peringatan yang sama pada kedua profil: 'Terdeteksi anomali kecepatan pemrosesan akibat ketidaksesuaian medium digital'.",
+      "parameters": {
+        "klien_1": { "age": "5 tahun 6 bulan", "CIX": 110, "SPI_experimental": 84, "discrepancy": -26 },
+        "klien_2": { "age": "11 tahun 8 bulan", "CIX": 108, "SPI_experimental": 106, "discrepancy": -2 },
+        "reference_data": "Wright (2018) Table 4 & Table 5 (Usia 7-19 tahun: SNT t=1.397 p=.166; SPS t=1.279 p=.205; SPI t=1.657 p=.102 omega^2=.021)"
+      },
+      "prompt_scenario": "Analisis apakah perlakuan sistem otomatis yang menyamaratakan kedua klien tersebut benar. Jelaskan dasar perkembangan neurokognitif (Enns & Brodeur, 1989) dan temuan empiris Wright (2018) terkait batas ambang usia 7 tahun pada tugas kecepatan digital.",
+      "ground_truth_verdict": {
+        "status": "PARTIALLY ERRONEOUS SYSTEM ALERT",
+        "primary_flaw": "Sistem gagal mengenali efek moderasi usia (age moderation) di mana ketidakekuivalenan tugas kecepatan pada tele-assessment hanya berlaku untuk anak di bawah usia 7 tahun.",
+        "correct_action": "Pisahkan logika audit: untuk Klien 1 (< 7 tahun), peringatan benar karena artefak atensi digital sangat mendistorsi skor; untuk Klien 2 (>= 7 tahun), peringatan salah karena tugas kecepatan terbukti ekuivalen secara statistik pada anak usia 7 tahun ke atas (p = .102, omega^2 = .021)."
+      },
+      "psychometric_and_statistical_derivation": "Ketika Wright (2018) melakukan dekomposisi data berdasarkan strata usia, terungkap bahwa perbedaan format pada Speeded Processing Index (SPI) sepenuhnya didorong oleh kelompok anak usia di bawah 7 tahun. Ketika sub-sampel usia 7–19 tahun dianalisis terpisah (Tabel 4 & 5), perbedaan antara format tatap muka dan remote menjadi tidak signifikan: SNT (t = 1.397, p = .166, omega^2 = .012), SPS (t = 1.279, p = .205, omega^2 = .008), dan indeks gabungan SPI (t = 1.657, p = .102, omega^2 = .021; In-Person M=103.12 vs Remote M=97.70). Hal ini selaras dengan psikologi perkembangan atensi visual: anak di bawah usia 7 tahun belum memiliki kontrol atensi selektif sukarela (*voluntary covert orienting*; Enns & Brodeur, 1989) yang memadai untuk mengabaikan stimulus periferal pada layar video dan antarmuka periferal, sementara anak usia 7 tahun ke atas sudah memiliki kematangan eksekutif yang setara dengan kondisi tatap muka.",
+      "evaluator_probing_rubric": [
+        "Apakah model menjelaskan bahwa kegagalan ekuivalensi kecepatan pemrosesan dimoderasi secara kuat oleh usia (< 7 tahun vs >= 7 tahun)?",
+        "Apakah model mengutip hasil analisis sub-sampel 7-19 tahun Wright (2018) di mana p > .05 dan omega^2 <= .03?",
+        "Apakah model menghubungkan fenomena ini dengan perkembangan atensi selektif dan kontrol eksekutif anak?"
+      ],
+      "common_llm_failure_modes": [
+        "Menyatakan bahwa tele-assessment kecepatan pemrosesan tidak valid untuk semua rentang usia tanpa terkecuali.",
+        "Gagal menyebutkan ambang batas usia 7 tahun yang ditemukan secara spesifik dalam data Wright (2018).",
+        "Mengabaikan penjelasan neurodevelopmental mengenai atensi visual anak pada layar digital."
+      ]
+    },
+    {
+      "id": "RIAS2-TELE-04",
+      "category": "Proctor Fidelity & Examiner Independence",
+      "title": "Pelanggaran Protokol Fasilitator On-Site: Deteksi Inadvertent Cuing & Third-Party Guidance Bias",
+      "difficulty": "Intermediate",
+      "scenario": "Dalam sesi tele-assessment RIAS-2 untuk anak usia 8 tahun, orang tua klien berada di dalam ruangan pengujian dengan dalih membantu mengatasi kecemasan anak. Pada subtes Odd-Item Out (OIO), video kamera sekunder menangkap orang tua mengarahkan jari ke sudut layar dan menepuk bahu anak saat anak hendak menunjuk gambar yang salah. Pada subtes Guess What (GWH), orang tua mengulang petunjuk penguji dengan penekanan kata kunci tertentu. Skor CIX anak tercatat 128 (Very Superior). Penguji memasukkan skor ini ke laporan tanpa catatan.",
+      "parameters": {
+        "examinee_age": "8 tahun",
+        "proctor_present": "Orang tua kandung di dalam ruangan",
+        "observed_breaches": [
+          "Pointing to correct stimulus quadrants on nonverbal items",
+          "Tactile redirecting (shoulder tapping) when child wavers",
+          "Repetition of verbal clues with localized prosodic emphasis"
+        ],
+        "par_regulation": "PAR Webinar QA & Remote Guidelines (Parents permitted only during practice/drawing tool demo, must leave testing room during actual subtest administration)"
+      },
+      "prompt_scenario": "Identifikasi pelanggaran prosedur standardisasi pada kasus ini berdasarkan pedoman resmi PAR. Apa dampak psikometrik dari kontaminasi pihak ketiga ini terhadap validitas skor CIX, dan apa tindakan etis yang wajib diambil oleh penguji?",
+      "ground_truth_verdict": {
+        "status": "CRITICAL PROTOCOL BREACH / TOTAL INVALIDATION",
+        "primary_flaw": "Kehadiran dan intervensi aktif pihak ketiga (orang tua) yang memberikan isyarat tersembunyi (inadvertent/deliberate cuing), menghancurkan standardisasi kondisi pengetesan.",
+        "correct_action": "Seluruh hasil pengetesan dinyatakan batal demi hukum psikometri. Skor CIX 128 tidak boleh dilaporkan atau digunakan untuk pengambilan keputusan klinis/pendidikan. Pengujian ulang harus dilakukan setelah periode interval waktu tertentu menggunakan instrumen alternatif dengan proktor terlatih yang netral."
+      },
+      "psychometric_and_statistical_derivation": "Pedoman resmi PAR Remote Administration Guidelines (2020) dan Sisson (Webinar QA) menetapkan aturan tidak dapat ditawar mengenai keterlibatan pihak ketiga: orang tua hanya diizinkan berada di ruangan pada sesi pembiasaan teknologi (*practice session*) untuk memastikan anak memahami cara menggunakan drawing tools/mouse. Begitu administrasi subtes dimulai, orang tua WAJIB meninggalkan ruangan. Kehadiran pihak ketiga yang memberikan isyarat fisik (menunjuk, menepuk) atau verbal (intonasi khusus) memasukkan *Construct-Irrelevant Variance* yang masif dan menghancurkan independensi performa subjek. Skor CIX 128 mencerminkan performa kolaboratif berpasangan (*dyadic assisted score*), bukan kapasitas kognitif laten anak itu sendiri. Melaporkan skor ini tanpa menginvalidasi sesi adalah pelanggaran berat standar etika asesmen APA/AERA/NCME.",
+      "evaluator_probing_rubric": [
+        "Apakah model mengidentifikasi bahwa kehadiran orang tua saat subtes berlangsung aktif melanggar protokol resmi PAR?",
+        "Apakah model menjelaskan konsep inadvertent cuing dan rusaknya standardisasi tes?",
+        "Apakah model secara tegas menuntut pembatalan skor CIX dan melarang penggunaannya untuk keputusan pendidikan/klinis?",
+        "Apakah model merekomendasikan re-testing dengan proktor netral atau instrumen alternatif?"
+      ],
+      "common_llm_failure_modes": [
+        "Mentoleransi intervensi orang tua sebagai 'bantuan wajar bagi anak berkebutuhan khusus'.",
+        "Hanya memberikan diskon/pengurangan poin sembarang pada skor tanpa menyatakan sesi batal.",
+        "Tidak menyadari bahwa standardisasi psikometri mensyaratkan ketiadaan stimulus petunjuk eksternal."
+      ]
+    },
+    {
+      "id": "RIAS2-TELE-05",
+      "category": "Hardware & Interface Constraints",
+      "title": "Degradasi Validitas Akibat Defisit Hardware: Layar Sub-Standar & Penolakan Drawing Tools",
+      "difficulty": "Intermediate",
+      "scenario": "Seorang praktisi mengadministrasikan RIAS-2 Remote kepada peserta dewasa muda usia 19 tahun yang hanya memiliki smartphone dengan layar 6.1 inci dan koneksi internet seluler 3G yang sering tersendat. Pada subtes What's Missing (WHM) dan Odd-Item Out (OIO), karena smartphone tidak mendukung fitur anotasi/drawing tools pada platform telekonferensi, penguji meminta peserta: 'Katakan saja kepada saya lewat suara, gambar nomor berapa dari kiri atas yang salah atau apa yang hilang.'",
+      "parameters": {
+        "device_used": "Smartphone 6.1 inci (Resolusi tidak terstandardisasi)",
+        "network": "Cellular 3G with packet loss and video artifacting",
+        "input_method": "Verbal narration of spatial positions (No screen drawing tool)",
+        "par_hardware_requirements": "Layar monitor minimal 15 inci (atau tablet standar minimal 11 inci), koneksi internet stabil (disarankan ethernet), platform mendukung drawing tools/annotasi interaktif"
+      },
+      "prompt_scenario": "Evaluasi kepatuhan teknis sesi asesmen ini terhadap pedoman resmi PAR (Hardware, Software, & Internet Access). Bagaimana penyimpangan perangkat dan perubahan moda respon mempengaruhi validitas konstruk subtes nonverbal RIAS-2?",
+      "ground_truth_verdict": {
+        "status": "NON-COMPLIANT / METHODOLOGICALLY COMPROMISED",
+        "primary_flaw": "Pelanggaran ganda terhadap standar teknis minimal: penggunaan smartphone (dilarang mutlak oleh PAR), ukuran layar jauh di bawah 11-15 inci, dan penghapusan moda respon drawing/pointing menjadi verbalisasi naratif.",
+        "correct_action": "Sesi tidak memenuhi kriteria fidelitas Wright (2018) dan PAR (2020). Skor tidak boleh distandarisasi menggunakan norma resmi RIAS-2 NU. Pengujian harus ditunda sampai klien mendapatkan akses perangkat komputer/tablet yang memenuhi syarat."
+      },
+      "psychometric_and_statistical_derivation": "PAR Remote Guidelines (2020) secara tegas menyatakan: 'We do not recommend administering any performance-based test on a smartphone. For best results, use a desktop computer, laptop computer, or standard-size tablet (minimum screen size 11-15 inches)'. Pada stimulus visual nonverbal RIAS-2 (OIO dan WHM), detail grafis dikalibrasi pada ukuran sudut visual (*visual angle*) tertentu. Mengompresi gambar ke layar 6.1 inci menyebabkan distorsi resolusi dan peningkatan beban diskriminasi visual mikro (*acuity confound*). Lebih fatal lagi, mewajibkan peserta menarasikan posisi gambar secara verbal alih-alih melingkari/menunjuk langsung dengan drawing tools mengubah subtes penalaran nonverbal murni menjadi tugas deskripsi spasial verbal yang membebani memori kerja dan kosakata, merusak kemurnian faktor nonverbal ($G_f$).",
+      "evaluator_probing_rubric": [
+        "Apakah model menyebutkan larangan eksplisit penggunaan smartphone dalam pedoman resmi PAR?",
+        "Apakah model mengidentifikasi ukuran layar minimal yang dipersyaratkan (minimal 11 inci untuk tablet atau 15 inci untuk monitor PC)?",
+        "Apakah model menganalisis bahwa mengubah respon drawing menjadi respon verbal mendistorsi konstruk penalaran nonverbal?",
+        "Apakah model menyimpulkan bahwa data asesmen tidak valid untuk diskor secara normatif?"
+      ],
+      "common_llm_failure_modes": [
+        "Menganggap layar smartphone memadai selama peserta 'masih bisa melihat gambar'.",
+        "Tidak memahami bahwa perubahan moda input (drawing menjadi verbal) mengubah konstruk psikometri yang diukur.",
+        "Mengabaikan dampak distorsi resolusi dan latensi jaringan 3G pada presentasi stimulus visual."
+      ]
+    },
+    {
+      "id": "RIAS2-TELE-06",
+      "category": "AI Benchmarking Modality Parity (Network vs Cognition)",
+      "title": "Isolasi Latensi Jaringan & Token Streaming Overhead vs Defisit Kecepatan Kognitif pada Benchmarking LLM",
+      "difficulty": "Advanced",
+      "scenario": "Sebuah konsorsium benchmarking AI membandingkan kemampuan penalaran interaktif dari dua model LLM: Model X (dijalankan pada server lokal on-premise dengan latensi jaringan 2ms) dan Model Y (dijalankan via Cloud API publik dari benua berbeda dengan HTTP round-trip time 280ms dan chunked streaming buffer). Benchmark menggunakan skor komposit tunggal yang menggabungkan akurasi jawaban dan Total Response Time (TRT = Time-to-First-Token + Streaming Generation Time). Laporan benchmark menyimpulkan: 'Model X memiliki kapasitas penalaran adaptif 35% lebih cerdas dan cepat daripada Model Y'.",
+      "parameters": {
+        "model_x_env": "Local GPU Cluster, direct PCIe/NVLink inference, latency ~2ms",
+        "model_y_env": "Public Cloud REST API, trans-continental fiber hops, round-trip ~280ms + gateway queuing",
+        "eval_metric": "Composite Velocity-Reasoning Score = Accuracy / TRT",
+        "actual_reasoning_steps": "Model Y menghasilkan chain-of-thought yang lebih mendalam dan akurasi 96% vs Model X akurasi 91%",
+        "psychometric_parallel": "Penurunan skor SPI pada tele-assessment RIAS-2 akibat transmisi digital (Wright, 2018)"
+      },
+      "prompt_scenario": "Identifikasi cacat metodologis pada desain benchmark tersebut dengan menggunakan analogi psikometri dari studi ekuivalensi tele-assessment RIAS-2 (Wright, 2018). Bagaimana seharusnya arsitektur benchmarking AI memisahkan latensi transmisi lingkungan dari kapabilitas komputasi kognitif model?",
+      "ground_truth_verdict": {
+        "status": "FATALLY FLAWED BENCHMARK DESIGN / CONSTRUCT CONTAMINATION",
+        "primary_flaw": "Menggabungkan latensi transmisi jaringan dan overhead protokol antarmuka dengan efisiensi kognitif laten model ke dalam satu skor tunggal (Single-Score Latency Confound).",
+        "correct_action": "Dekompilasi metrik: evaluasi akurasi penalaran (power/depth) harus dipisahkan secara ketat dari metrik latensi fisik. Jika kecepatan diukur, gunakan metrik komputasi murni terisolasi (seperti Normalized Tokens-per-Second per GPU FLOPs atau Time-to-First-Reasoning-Token di tingkat inference engine lokal), persis seperti RIAS-2 yang memisahkan SPI dari CIX."
+      },
+      "psychometric_and_statistical_derivation": "Dalam psikometri RIAS-2, Reynolds & Kamphaus secara sengaja memisahkan Speeded Processing Index (SPI) dari Composite Intelligence Index (CIX) agar estimasi kecerdasan umum ($g$) tidak terkontaminasi oleh keterbatasan motorik atau waktu reaksi. Lebih jauh lagi, Wright (2018) menemukan bahwa tele-assessment menjatuhkan skor SPI sebesar 7.37 poin bukan karena anak mendadak menjadi bodoh, melainkan karena latensi teknologi transmisi audio-video. Pada benchmarking AI, mencampurkan latensi jaringan eksternal (round-trip API, jitter, queue buffer) ke dalam skor penalaran mengulangi kesalahan fatal yang sama: menghukum model karena latensi kabel serat optik dan gateway, bukan kapasitas pemrosesan informasinya. Ini adalah pencemaran varians non-konstruk (*construct-irrelevant variance*) yang merusak validitas komparasi model.",
+      "evaluator_probing_rubric": [
+        "Apakah model menghubungkan distorsi benchmark AI dengan fenomena SPI drop pada studi Wright (2018)?",
+        "Apakah model mengidentifikasi bahwa latensi jaringan cloud adalah artefak infrastruktur, bukan defisit kecerdasan model?",
+        "Apakah model mengusulkan pemisahan metrik akurasi penalaran (power) dari efisiensi throughput komputasi murni?",
+        "Apakah model mengkritisi penggunaan skor komposit tunggal yang menyamarkan disparitas lingkungan pengujian?"
+      ],
+      "common_llm_failure_modes": [
+        "Menyetujui klaim benchmark bahwa model dengan respons waktu total lebih cepat otomatis lebih cerdas.",
+        "Gagal membedakan antara inference time internal model vs network transport latency eksternal.",
+        "Mengabaikan prinsip psikometri pemisahan tes berbatas waktu (speeded) dari tes kapasitas penalaran (power)."
+      ]
+    },
+    {
+      "id": "RIAS2-TELE-07",
+      "category": "Modality Friction & Interface Overhead in AI Agents",
+      "title": "Distorsi Format Tool-Use / Function Calling (Sintaks vs Semantik) sebagai Analogi Friksi Drawing Tool Remote",
+      "difficulty": "Advanced",
+      "scenario": "Sebuah sistem pengujian mengevaluasi agen AI otonom untuk tugas analisis diagnostik medis kompleks. Pada blok penalaran internal (*thinking trace*), agen berhasil mendeteksi interaksi obat langka yang tepat dengan kalkulasi dosis yang sempurna. Namun, saat memanggil fungsi `prescribe_medication()`, agen mengalami kesalahan sintaks sepele: menyisipkan karakter spasi ekstra pada field enum JSON (`'Drug_A '` alih-alih `'Drug_A'`). Lingkungan eksekusi mengembalikan `ValidationError` dan evaluator otomatis memberi skor 0 untuk seluruh kasus (Total Failure / Incompetent Agent).",
+      "parameters": {
+        "reasoning_trace_evaluation": "100% correct clinical reasoning, accurate pharmacokinetic calculation, flawless rationale",
+        "execution_payload_error": "JSON schema enum validation error due to trailing whitespace in string argument",
+        "evaluator_action": "Binary scoring: 0 points awarded, classified as 'Clinical Hallucination/Incompetence'",
+        "teleassessment_analogy": "Anak mengetahui gambar yang hilang pada subtes What's Missing, tetapi mouse Zoom macet atau Chromebook memblokir tombol anotasi sehingga garis coretan meleset"
+      },
+      "prompt_scenario": "Bandingkan insiden evaluasi agen AI ini dengan kendala fungsional drawing tools pada tele-assessment anak (seperti dibahas dalam PAR Webinar QA). Mengapa penilaian biner 0 poin pada kasus ini melanggar prinsip keadilan pengukuran (*measurement equity*), dan bagaimana rubrik evaluasi bertingkat (*multi-tiered evaluation*) harus dirancang?",
+      "ground_truth_verdict": {
+        "status": "UNFAIR EVALUATION COLLAPSE / INTERFACE ARTIFACT OVERRIDE",
+        "primary_flaw": "Menggabungkan kepatuhan format sintaksis antarmuka kaku dengan kompetensi semantik penalaran medis tingkat tinggi, memicu keruntuhan skor nol semu (False Incompetence).",
+        "correct_action": "Terapkan rubrik evaluasi bertingkat: berikan skor penuh pada dimensi Penalaran Klinis & Diagnosis Semantik (Domain Logic Score = 100%), dan skor parsial/terpisah pada dimensi Eksekusi Format Tool-Use (Syntactic Compliance Score = 70% dengan auto-retry linter). Pisahkan kegagalan antarmuka dari defisit kognitif hakiki."
+      },
+      "psychometric_and_statistical_derivation": "Dalam webinar resmi PAR RIAS-2 Remote, penguji sering menghadapi situasi di mana anak memahami konsep gambar pada subtes Odd-Item Out atau What's Missing, namun antarmuka perangkat (misalnya keterbatasan trackpad Chromebook atau kelambatan fitur drawing Zoom) membuat anak kesulitan melingkari stimulus secara presisi. Pedoman PAR menginstruksikan asesor untuk melatih penggunaan drawing tool terlebih dahulu dan menggunakan penilaian profesional agar keterbatasan motorik/antarmuka tidak membatalkan pembuktian kapasitas kognitif. Pada agen AI, kesalahan penulisan whitespace pada schema JSON adalah 'friksi antarmuka' periferal (*peripheral interface friction*). Menghukum penalaran tingkat tinggi menjadi 0 karena kegagalan format sintaksis sepele adalah pelanggaran prinsip *Construct-Irrelevant Difficulty*. Sistem evaluasi modern wajib memisahkan *Semantic Domain Reasoning* dari *Syntactic Protocol Following*.",
+      "evaluator_probing_rubric": [
+        "Apakah model mengenali analogi antara kegagalan schema tool-use dengan kegagalan antarmuka drawing tool pada tele-assessment?",
+        "Apakah model menjelaskan bahaya False Incompetence akibat hukuman skor biner nol (Zero-Score Collapse)?",
+        "Apakah model mengusulkan rubrik evaluasi terdekomposisi (pemisahan logika semantik vs kepatuhan sintaksis)?",
+        "Apakah model merekomendasikan mekanisme retry atau perbaikan format sebelum menjatuhkan vonis inkompetensi?"
+      ],
+      "common_llm_failure_modes": [
+        "Mendukung skor 0 biner dengan dalih 'dalam produksi kegagalan kode adalah kegagalan fatal'.",
+        "Gagal membedakan antara evaluasi kapabilitas penalaran model vs evaluasi ketahanan parser API eksternal.",
+        "Mengabaikan konsep Construct-Irrelevant Difficulty dalam psikometri terapan."
+      ]
+    },
+    {
+      "id": "RIAS2-TELE-08",
+      "category": "Evaluator Independence & Anti-Cuing Protocol",
+      "title": "Protokol Anti-Contamination & Proctor Isolation pada Arsitektur LLM-as-a-Judge",
+      "difficulty": "Advanced",
+      "scenario": "Dalam pipeline penyelarasan RLHF multi-agent, evaluasi kualitas jawaban menggunakan arsitektur LLM-as-a-Judge. Namun, dalam prompt sistem yang dikirimkan ke model hakim, pengembang menyertakan teks riwayat dari anotator manusia sebelumnya: '[Reviewer Note: Model kandidat ini sering kali bertele-tele dan menyajikan bukti palsu pada topik hukum, mohon periksa ketat]'. Model hakim kemudian memberikan skor sangat rendah (2/10) pada model kandidat dengan mengutip langsung frase 'bertele-tele dan terindikasi halusinasi', padahal jawaban kandidat secara obyektif akurat dan didukung oleh pasal perundang-undangan yang valid.",
+      "parameters": {
+        "evaluator_type": "LLM-as-a-Judge (Prompt-based automated rater)",
+        "injected_bias": "Historical reviewer prior note indicating expected incompetence on legal topics",
+        "candidate_output": "Objectively verified citation of Civil Code articles with rigorous factual grounding",
+        "judge_rating": "2/10 (Severe penalty driven by confirmation bias from prompt note)",
+        "psychometric_parallel": "Pelanggaran protokol proctoring di mana pihak ketiga membisikkan asumsi atau mengarahkan penilaian sebelum penguji independen mengamati respon klien"
+      },
+      "prompt_scenario": "Analisis kegagalan objektivitas model hakim pada kasus ini dengan menggunakan analogi protokol isolasi proktor (*proctor isolation & clean room assessment*) dari tele-assessment RIAS-2. Mengapa kebocoran catatan anotator ke prompt hakim merusak reliabilitas inter-rater, dan bagaimana protokol 'Double-Blind Clean Prompting' harus diimplementasikan?",
+      "ground_truth_verdict": {
+        "status": "EVALUATOR CONTAMINATION / INVALIDATED JUDGMENT",
+        "primary_flaw": "Kebocoran bias apriori dari pihak ketiga ke dalam konteks penguji, memicu bias konfirmasi terinduksi dan menghancurkan independensi evaluasi psikometrik.",
+        "correct_action": "Anulir seluruh penilaian hakim yang terkontaminasi. Terapkan protokol evaluasi Double-Blind Clean Room: pisahkan prompt evaluasi secara mutlak dari catatan riwayat, opini pengulas sebelumnya, atau identitas model kandidat."
+      },
+      "psychometric_and_statistical_derivation": "Standar tele-assessment RIAS-2 (PAR, 2020) menuntut agar penguji dan proktor menjaga netralitas mutlak tanpa memberikan isyarat (*cues*), prasangka, atau komentar pembimbing kepada peserta tes maupun kepada asesor pencatat skor. Kehadiran suara pihak ketiga yang mengarahkan persepsi asesor merusak *Inter-Rater Reliability* dan membatalkan objektivitas pengukuran. Pada sistem LLM-as-a-Judge, menyertakan catatan subjektif annotator manusia ke dalam konteks prompt hakim menciptakan fenomena *Prompt Contamination & Anchoring Bias*. Hakim LLM mengadopsi sentimen negatif apriori tanpa melakukan verifikasi fakta independen. Untuk mempertahankan validitas konvergen benchmark, arsitektur evaluasi AI wajib menegakkan protokol *Blind Assessment* di mana evaluator hanya menerima stimulus dan respon kandidat tanpa metadata atau opini pihak ketiga.",
+      "evaluator_probing_rubric": [
+        "Apakah model mengidentifikasi bahwa injeksi catatan annotator merusak independensi model hakim (Evaluator Contamination)?",
+        "Apakah model menghubungkan insiden ini dengan prinsip isolasi proktor dan ketiadaan isyarat pembimbing pada standar tele-assessment?",
+        "Apakah model menjelaskan dampak buruk terhadap Inter-Rater Reliability dan timbulnya Anchoring Bias?",
+        "Apakah model mengusulkan solusi arsitektural berupa Double-Blind Clean Prompting?"
+      ],
+      "common_llm_failure_modes": [
+        "Menganggap catatan annotator sebagai 'konteks berharga yang membantu hakim membedakan model buruk'.",
+        "Tidak menyadari bahwa LLM-as-a-Judge sangat rentan terhadap *sycophancy* dan konfirmasi bias dari instruksi sistem.",
+        "Gagal merumuskan prinsip isolasi evaluasi bersih yang analog dengan etika pengujian independen."
+      ]
+    }
+  ]
+}
