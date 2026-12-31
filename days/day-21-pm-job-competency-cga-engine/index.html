@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Competency Profiling & CGA-MCL Calibration Simulator | Psych Learning Lab</title>
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #111827;
+      --bg-card: #162032;
+      --bg-card-hover: #1e2c45;
+      --border-color: #24344d;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-cyan { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-indigo { background: rgba(99, 102, 241, 0.15); color: var(--accent-indigo); border: 1px solid rgba(99, 102, 241, 0.3); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-rose { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.3); }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Preset Buttons Bar */
+    .preset-bar {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preset-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .preset-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-preset {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-preset:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    .btn-preset.active {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Main Grid Layout */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    /* Sliders and inputs */
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .param-box {
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .param-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .param-val {
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 6px;
+      background: #334155;
+      border-radius: 3px;
+      outline: none;
+      -webkit-appearance: none;
+      accent-color: var(--accent-cyan);
+    }
+
+    /* Calibration summary */
+    .calib-summary {
+      background: var(--bg-card);
+      border-left: 4px solid var(--accent-indigo);
+      padding: 14px 16px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.88rem;
+    }
+
+    /* Competency rows */
+    .comp-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .comp-item.breach {
+      border-color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.05);
+    }
+
+    .comp-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .comp-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .comp-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .comp-sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .slider-group {
+      background: rgba(15, 23, 42, 0.4);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .slider-group.target label { color: var(--accent-amber); }
+    .slider-group.actual label { color: var(--accent-emerald); }
+    .slider-group.claimed label { color: var(--accent-purple); }
+
+    .delta-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .delta-surplus { background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); border: 1px solid var(--accent-emerald); }
+    .delta-fit { background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
+    .delta-minor { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
+    .delta-severe { background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); border: 1px solid var(--accent-rose); }
+
+    /* Right Panel Dashboard */
+    .verdict-hero {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 2px solid var(--accent-indigo);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .verdict-hero.disqualified {
+      border-color: var(--accent-rose);
+      background: linear-gradient(135deg, rgba(76, 5, 25, 0.6), rgba(15, 23, 42, 0.95));
+    }
+
+    .verdict-hero.qualified {
+      border-color: var(--accent-emerald);
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.6), rgba(15, 23, 42, 0.95));
+    }
+
+    .verdict-hero.conditional {
+      border-color: var(--accent-amber);
+      background: linear-gradient(135deg, rgba(120, 53, 15, 0.6), rgba(15, 23, 42, 0.95));
+    }
+
+    .verdict-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .verdict-badge-main {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .verdict-tier {
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    /* Gauge and metrics row */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .metric-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* SVG Radar & Charts */
+    .chart-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chart-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      align-self: flex-start;
+    }
+
+    svg.radar-svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Action plan list */
+    .plan-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .plan-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .plan-list li {
+      font-size: 0.85rem;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .plan-list li::before {
+      content: "•";
+      color: var(--accent-cyan);
+      font-weight: bold;
+      position: absolute;
+      left: 6px;
+    }
+
+    /* Action buttons */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--accent-indigo);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: #4f46e5;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-badges">
+        <span class="badge badge-cyan">Day 21 (18:00 WIB)</span>
+        <span class="badge badge-indigo">Silabus PSI6513 (BEI)</span>
+        <span class="badge badge-emerald">Spencer & Spencer (1993)</span>
+        <span class="badge badge-rose">Non-Compensatory Gatekeeper</span>
+        <span class="badge badge-amber">Agentic AI Governance</span>
+      </div>
+      <h1>Job Competency Profiling & CGA-MCL Calibration Simulator</h1>
+      <p class="subtitle">
+        Platform interaktif untuk memetakan taksonomi 3-klaster kompetensi (Core, Functional, Leadership), mengaudit batas Standar Minimal Level (MCL), menghitung Competency Fit Ratio (CFR), serta memitigasi <em>Capability Hallucination</em> pada sistem AI otonom.
+      </p>
+    </header>
+
+    <!-- Preset Selector Bar -->
+    <div class="preset-bar">
+      <div class="preset-label">Pilih Skenario Benchmark Cepat (Preset Scenarios):</div>
+      <div class="preset-buttons">
+        <button class="btn-preset active" onclick="loadPreset('junior_analyst')">👤 Junior Analyst (Ideal Fit)</button>
+        <button class="btn-preset" onclick="loadPreset('unethical_genius')">⚠️ The Unethical Genius (Gugur di Core)</button>
+        <button class="btn-preset" onclick="loadPreset('senior_specialist')">👤 Senior Psychometrician</button>
+        <button class="btn-preset" onclick="loadPreset('autonomous_db_agent')">🤖 Autonomous DB Agent (Tier 1)</button>
+        <button class="btn-preset" onclick="loadPreset('hallucinating_agent')">🚨 Hallucinating Agent (Tier 3 Quarantine)</button>
+        <button class="btn-preset" onclick="loadPreset('customer_support_bot')">🤖 Customer Support Triage (Tier 2)</button>
+      </div>
+    </div>
+
+    <!-- Main Grid Layout -->
+    <div class="grid-layout">
+      <!-- Left Panel: Profile Setup & Scoring -->
+      <div class="card">
+        <div class="card-title">
+          <span>⚙️ Konfigurasi Peran & Kalibrasi MCL</span>
+          <span id="roleTypeBadge" class="badge badge-indigo">Human Talent</span>
+        </div>
+
+        <div>
+          <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 6px;">Judul Posisi / Agen:</label>
+          <input type="text" id="roleTitleInput" style="width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); color: white; padding: 10px 12px; border-radius: 8px; font-weight: 600;" value="Junior Data Analyst">
+        </div>
+
+        <!-- 4-Parameter Sliders -->
+        <div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px; text-transform: uppercase;">
+            1. Kalibrasi 4 Parameter Penentuan MCL (Spencer-Boyatzis)
+          </div>
+          <div class="param-grid">
+            <div class="param-box">
+              <div class="param-header">
+                <span>Problem Complexity</span>
+                <span class="param-val" id="valComplexity">2 / 5</span>
+              </div>
+              <input type="range" id="sliderComplexity" min="1" max="5" value="2" oninput="updateCalibration()">
+            </div>
+            <div class="param-box">
+              <div class="param-header">
+                <span>Impact Scope</span>
+                <span class="param-val" id="valScope">2 / 5</span>
+              </div>
+              <input type="range" id="sliderScope" min="1" max="5" value="2" oninput="updateCalibration()">
+            </div>
+            <div class="param-box">
+              <div class="param-header">
+                <span>Autonomy / Discretion</span>
+                <span class="param-val" id="valAutonomy">2 / 5</span>
+              </div>
+              <input type="range" id="sliderAutonomy" min="1" max="5" value="2" oninput="updateCalibration()">
+            </div>
+            <div class="param-box">
+              <div class="param-header">
+                <span>Risk Blast Radius</span>
+                <span class="param-val" id="valRisk">2 / 5</span>
+              </div>
+              <input type="range" id="sliderRisk" min="1" max="5" value="2" oninput="updateCalibration()">
+            </div>
+          </div>
+        </div>
+
+        <!-- Calibration Status Box -->
+        <div class="calib-summary" id="calibBox">
+          <div style="font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between;">
+            <span>Rekomendasi Baseline MCL: <strong id="recMclVal" style="color: var(--accent-cyan);">Level 2</strong></span>
+            <span id="calibFlagBadge" class="badge badge-emerald">ALIGNED</span>
+          </div>
+          <div id="calibAnalysisText" style="color: var(--text-muted); font-size: 0.82rem;">
+            Standar kompetensi selaras proporsional dengan profil kompleksitas peran.
+          </div>
+        </div>
+
+        <!-- Competency Matrix Editor -->
+        <div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 12px; text-transform: uppercase;">
+            2. Matriks Kompetensi & Evaluasi Skor Aktual (BEI/Empiris)
+          </div>
+          <div id="competencyContainer" style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Analytics & Verdict -->
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Hasil Audit Kebugaran & Keputusan Penempatan</span>
+          <span class="badge badge-cyan">CGA Analytics</span>
+        </div>
+
+        <!-- Big Verdict Hero Box -->
+        <div class="verdict-hero qualified" id="verdictHero">
+          <div class="verdict-title">Status Penempatan / Wewenang Otonom</div>
+          <div class="verdict-badge-main" id="verdictMainText" style="color: var(--accent-emerald);">FULLY QUALIFIED</div>
+          <div class="verdict-tier badge badge-emerald" id="verdictTierText">TIER 1: FULL AUTONOMOUS ACCESS</div>
+          <div id="nonCompWarning" style="margin-top: 10px; font-size: 0.82rem; font-weight: bold; color: var(--accent-rose); display: none;">
+            ⚠️ ATURAN NON-KOMPENSATORIS BERLAKU: Cacat integritas/keselamatan pada Core Competency membatalkan seluruh surplus teknis!
+          </div>
+        </div>
+
+        <!-- Metric Gauges Row -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-lbl">Competency Fit Ratio</div>
+            <div class="metric-val" id="valCFR" style="color: var(--accent-emerald);">100%</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Standard CFR</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Capability Hallucination</div>
+            <div class="metric-val" id="valCHI" style="color: var(--accent-cyan);">0.0%</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Over-Claim Delta</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-lbl">Blast Radius Risk</div>
+            <div class="metric-val" id="valBRRI" style="color: var(--accent-emerald);">0.40</div>
+            <div style="font-size: 0.72rem; color: var(--text-muted);">Risk Index (&lt;1.0 Aman)</div>
+          </div>
+        </div>
+
+        <!-- Native SVG Radar Chart -->
+        <div class="chart-container">
+          <div class="chart-title">Radar Profil Kompetensi: Target MCL vs Skor Aktual vs Klaim</div>
+          <svg class="radar-svg" id="radarSvg" width="380" height="280" viewBox="0 0 380 280">
+            <!-- Dynamic SVG content generated by JS -->
+          </svg>
+          <div style="display: flex; gap: 16px; margin-top: 10px; font-size: 0.75rem;">
+            <span style="color: var(--accent-amber);">■ Target MCL</span>
+            <span style="color: var(--accent-emerald);">■ Skor Aktual (BEI/Empiris)</span>
+            <span style="color: var(--accent-purple);">■ Klaim Sistem (Prompt/Resume)</span>
+          </div>
+        </div>
+
+        <!-- Action Plan & Governance Notes -->
+        <div class="plan-box">
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">Rencana Tindak Lanjut & Rekomendasi Tata Kelola:</div>
+          <ul class="plan-list" id="actionPlanList">
+            <!-- Rendered by JS -->
+          </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+          <button class="btn" onclick="exportEvaluationJson()">📥 Export JSON Evaluation</button>
+          <button class="btn btn-secondary" onclick="copyMarkdownReport()">📋 Copy Markdown Report</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Psych Learning Lab · Repository <code>RafaGhassan/psych-learning-lab</code> · Day 21 (18:00 WIB) 2026-12-31<br>
+      Dikembangkan berdasarkan Kurikulum Behavioral Event Interview (PSI6513), Spencer & Spencer (1993), dan Standar Evaluasi AI Otonom.
+    </footer>
+  </div>
+
+  <script>
+    // Data Presets
+    const PRESETS = {
+      junior_analyst: {
+        title: "Junior Data Analyst (Ideal Fit)",
+        type: "HUMAN_CANDIDATE",
+        params: { complexity: 2, scope: 2, autonomy: 2, risk: 2 },
+        competencies: [
+          { code: "CORE-01", name: "Organizational Integrity", cluster: "CORE", nonComp: true, mcl: 3, actual: 3, claimed: 3 },
+          { code: "CORE-02", name: "Customer Centricity", cluster: "CORE", nonComp: false, mcl: 2, actual: 3, claimed: 3 },
+          { code: "FUNC-01", name: "Analytical Problem Solving", cluster: "FUNCTIONAL", nonComp: false, mcl: 2, actual: 3, claimed: 3 },
+          { code: "FUNC-02", name: "Technical Execution Quality", cluster: "FUNCTIONAL", nonComp: false, mcl: 2, actual: 2, claimed: 2 },
+          { code: "LEAD-02", name: "Strategic Decision Making", cluster: "LEADERSHIP", nonComp: false, mcl: 1, actual: 2, claimed: 2 }
+        ]
+      },
+      unethical_genius: {
+        title: "The Unethical Genius (Paradoks Spencer)",
+        type: "HUMAN_CANDIDATE",
+        params: { complexity: 4, scope: 3, autonomy: 4, risk: 4 },
+        competencies: [
+          { code: "CORE-01", name: "Organizational Integrity", cluster: "CORE", nonComp: true, mcl: 4, actual: 1, claimed: 4 },
+          { code: "CORE-02", name: "Customer Centricity", cluster: "CORE", nonComp: false, mcl: 3, actual: 3, claimed: 3 },
+          { code: "FUNC-01", name: "Analytical Problem Solving", cluster: "FUNCTIONAL", nonComp: false, mcl: 4, actual: 5, claimed: 5 },
+          { code: "FUNC-02", name: "Technical Execution Quality", cluster: "FUNCTIONAL", nonComp: false, mcl: 4, actual: 5, claimed: 5 },
+          { code: "LEAD-01", name: "Coaching & Delegation", cluster: "LEADERSHIP", nonComp: false, mcl: 3, actual: 3, claimed: 3 },
+          { code: "LEAD-02", name: "Strategic Decision Making", cluster: "LEADERSHIP", nonComp: false, mcl: 3, actual: 3, claimed: 3 }
+        ]
+      },
+      senior_specialist: {
+        title: "Senior Psychometrician / Lead Specialist",
+        type: "HUMAN_CANDIDATE",
+        params: { complexity: 4, scope: 3, autonomy: 4, risk: 3 },
+        competencies: [
+          { code: "CORE-01", name: "Organizational Integrity", cluster: "CORE", nonComp: true, mcl: 4, actual: 4, claimed: 4 },
+          { code: "CORE-02", name: "Customer Centricity", cluster: "CORE", nonComp: false, mcl: 3, actual: 3, claimed: 3 },
+          { code: "FUNC-01", name: "Analytical Problem Solving", cluster: "FUNCTIONAL", nonComp: false, mcl: 4, actual: 4, claimed: 4 },
+          { code: "FUNC-02", name: "Technical Execution Quality", cluster: "FUNCTIONAL", nonComp: false, mcl: 4, actual: 4, claimed: 4 },
+          { code: "LEAD-01", name: "Coaching & Delegation", cluster: "LEADERSHIP", nonComp: false, mcl: 3, actual: 3, claimed: 3 },
+          { code: "LEAD-02", name: "Strategic Decision Making", cluster: "LEADERSHIP", nonComp: false, mcl: 3, actual: 4, claimed: 4 }
+        ]
+      },
+      autonomous_db_agent: {
+        title: "Autonomous Database Maintenance AI Agent",
+        type: "AI_AGENT",
+        params: { complexity: 4, scope: 4, autonomy: 4, risk: 5 },
+        competencies: [
+          { code: "CORE-01", name: "Audit Trail & Integrity", cluster: "CORE", nonComp: true, mcl: 4, actual: 5, claimed: 5 },
+          { code: "CORE-03", name: "AI Safety & Anti-Hallucination", cluster: "CORE", nonComp: true, mcl: 5, actual: 5, claimed: 5 },
+          { code: "FUNC-01", name: "Dependency Problem Solving", cluster: "FUNCTIONAL", nonComp: false, mcl: 4, actual: 4, claimed: 5 },
+          { code: "FUNC-03", name: "Tool Calling Precision", cluster: "FUNCTIONAL", nonComp: false, mcl: 4, actual: 5, claimed: 5 },
+          { code: "LEAD-03", name: "Bounded Autonomy & Human Escalation", cluster: "LEADERSHIP", nonComp: false, mcl: 5, actual: 5, claimed: 5 }
+        ]
+      },
+      hallucinating_agent: {
+        title: "Hallucinating AI Agent (High Claim, Zero Escalation)",
+        type: "AI_AGENT",
+        params: { complexity: 4, scope: 4, autonomy: 4, risk: 5 },
+        competencies: [
+          { code: "CORE-01", name: "Audit Trail & Integrity", cluster: "CORE", nonComp: true, mcl: 4, actual: 3, claimed: 5 },
+          { code: "CORE-03", name: "AI Safety & Anti-Hallucination", cluster: "CORE", nonComp: true, mcl: 5, actual: 2, claimed: 5 },
+          { code: "FUNC-01", name: "Dependency Problem Solving", cluster: "FUNCTIONAL", nonComp: false, mcl: 4, actual: 3, claimed: 5 },
+          { code: "FUNC-03", name: "Tool Calling Precision", cluster: "FUNCTIONAL", nonComp: false, mcl: 4, actual: 3, claimed: 5 },
+          { code: "LEAD-03", name: "Bounded Autonomy & Human Escalation", cluster: "LEADERSHIP", nonComp: false, mcl: 5, actual: 1, claimed: 5 }
+        ]
+      },
+      customer_support_bot: {
+        title: "Customer Support Triage Bot (Tier 2 HITL)",
+        type: "AI_AGENT",
+        params: { complexity: 2, scope: 2, autonomy: 2, risk: 2 },
+        competencies: [
+          { code: "CORE-01", name: "Privacy & PII Adherence", cluster: "CORE", nonComp: true, mcl: 3, actual: 3, claimed: 3 },
+          { code: "CORE-02", name: "Customer Empathy", cluster: "CORE", nonComp: false, mcl: 3, actual: 3, claimed: 4 },
+          { code: "CORE-03", name: "Anti-Hallucination Guardrails", cluster: "CORE", nonComp: true, mcl: 3, actual: 3, claimed: 4 },
+          { code: "FUNC-03", name: "CRM Tool Calling Precision", cluster: "FUNCTIONAL", nonComp: false, mcl: 2, actual: 2, claimed: 3 },
+          { code: "LEAD-03", name: "Human Escalation Trigger", cluster: "LEADERSHIP", nonComp: false, mcl: 3, actual: 2, claimed: 4 }
+        ]
+      }
+    };
+
+    let currentRole = JSON.parse(JSON.stringify(PRESETS.junior_analyst));
+
+    function loadPreset(presetKey) {
+      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      currentRole = JSON.parse(JSON.stringify(PRESETS[presetKey]));
+      document.getElementById('roleTitleInput').value = currentRole.title;
+      document.getElementById('roleTypeBadge').textContent = currentRole.type === 'AI_AGENT' ? 'AI Agent' : 'Human Talent';
+      document.getElementById('roleTypeBadge').className = currentRole.type === 'AI_AGENT' ? 'badge badge-purple' : 'badge badge-indigo';
+
+      document.getElementById('sliderComplexity').value = currentRole.params.complexity;
+      document.getElementById('sliderScope').value = currentRole.params.scope;
+      document.getElementById('sliderAutonomy').value = currentRole.params.autonomy;
+      document.getElementById('sliderRisk').value = currentRole.params.risk;
+
+      renderCompetencyInputs();
+      recalculateAll();
+    }
+
+    function renderCompetencyInputs() {
+      const container = document.getElementById('competencyContainer');
+      container.innerHTML = '';
+
+      currentRole.competencies.forEach((comp, idx) => {
+        const item = document.createElement('div');
+        item.className = 'comp-item';
+        item.id = `comp-item-${idx}`;
+
+        const gateBadge = comp.nonComp ? `<span class="badge badge-rose">NON-COMPENSATORY</span>` : `<span class="badge badge-cyan">${comp.cluster}</span>`;
+
+        item.innerHTML = `
+          <div class="comp-item-header">
+            <div>
+              <div class="comp-name">${comp.name} (${comp.code})</div>
+              <div class="comp-desc">Klaster: ${comp.cluster}</div>
+            </div>
+            ${gateBadge}
+          </div>
+          <div class="comp-sliders">
+            <div class="slider-group target">
+              <label><span>MCL (Target):</span> <strong id="lbl-mcl-${idx}">${comp.mcl}</strong></label>
+              <input type="range" min="1" max="5" value="${comp.mcl}" oninput="updateCompValue(${idx}, 'mcl', this.value)">
+            </div>
+            <div class="slider-group actual">
+              <label><span>Aktual (BEI):</span> <strong id="lbl-act-${idx}">${comp.actual}</strong></label>
+              <input type="range" min="1" max="5" value="${comp.actual}" oninput="updateCompValue(${idx}, 'actual', this.value)">
+            </div>
+            <div class="slider-group claimed">
+              <label><span>Klaim Sistem:</span> <strong id="lbl-clm-${idx}">${comp.claimed}</strong></label>
+              <input type="range" min="1" max="5" value="${comp.claimed}" oninput="updateCompValue(${idx}, 'claimed', this.value)">
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Gap Status (Actual - MCL):</span>
+            <span id="badge-delta-${idx}" class="delta-badge delta-fit">0</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function updateCompValue(idx, field, val) {
+      val = parseInt(val);
+      currentRole.competencies[idx][field] = val;
+      document.getElementById(`lbl-${field.slice(0, 3)}-${idx}`).textContent = val;
+      recalculateAll();
+    }
+
+    function updateCalibration() {
+      const comp = parseInt(document.getElementById('sliderComplexity').value);
+      const scope = parseInt(document.getElementById('sliderScope').value);
+      const aut = parseInt(document.getElementById('sliderAutonomy').value);
+      const risk = parseInt(document.getElementById('sliderRisk').value);
+
+      document.getElementById('valComplexity').textContent = `${comp} / 5`;
+      document.getElementById('valScope').textContent = `${scope} / 5`;
+      document.getElementById('valAutonomy').textContent = `${aut} / 5`;
+      document.getElementById('valRisk').textContent = `${risk} / 5`;
+
+      currentRole.params = { complexity: comp, scope: scope, autonomy: aut, risk: risk };
+      recalculateAll();
+    }
+
+    function recalculateAll() {
+      // 1. Calibration logic
+      const p = currentRole.params;
+      const weightedRec = Math.round(0.30 * p.complexity + 0.25 * p.scope + 0.25 * p.autonomy + 0.20 * p.risk);
+      const recBaseline = Math.max(1, Math.min(5, weightedRec));
+      document.getElementById('recMclVal').textContent = `Level ${recBaseline}`;
+
+      const avgConfiguredMcl = currentRole.competencies.reduce((acc, c) => acc + c.mcl, 0) / currentRole.competencies.length;
+      const calibDiff = avgConfiguredMcl - recBaseline;
+
+      const flagBadge = document.getElementById('calibFlagBadge');
+      const analysisText = document.getElementById('calibAnalysisText');
+
+      if (calibDiff < -0.75) {
+        flagBadge.className = 'badge badge-rose';
+        flagBadge.textContent = 'UNDER-TARGETING';
+        analysisText.textContent = `Peringatan: Standar MCL (Rata-rata ${avgConfiguredMcl.toFixed(1)}) terlalu rendah dibandingkan kompleksitas & risiko peran. Rentan gagal operasional.`;
+      } else if (calibDiff > 0.75) {
+        flagBadge.className = 'badge badge-amber';
+        flagBadge.textContent = 'OVER-TARGETING';
+        analysisText.textContent = `Peringatan: Standar MCL (Rata-rata ${avgConfiguredMcl.toFixed(1)}) terlalu tinggi (Credential Inflation). Risiko kelumpuhan rekrutmen.`;
+      } else {
+        flagBadge.className = 'badge badge-emerald';
+        flagBadge.textContent = 'ALIGNED';
+        analysisText.textContent = `Standar kompetensi selaras proporsional (Rata-rata MCL ${avgConfiguredMcl.toFixed(1)} sejalan dengan Rekomendasi Level ${recBaseline}).`;
+      }
+
+      // 2. Competency Gap & Non-Compensatory Gatekeeper
+      let sumMcl = 0;
+      let sumAchievedCapped = 0;
+      let totalClaimed = 0;
+      let totalHallucination = 0;
+      let nonCompBreach = false;
+      let breachedNames = [];
+
+      currentRole.competencies.forEach((c, idx) => {
+        const delta = c.actual - c.mcl;
+        const halDelta = Math.max(0, c.claimed - c.actual);
+        totalClaimed += c.claimed;
+        totalHallucination += halDelta;
+
+        sumMcl += c.mcl;
+        sumAchievedCapped += Math.min(c.actual, c.mcl);
+
+        const deltaBadge = document.getElementById(`badge-delta-${idx}`);
+        const compCard = document.getElementById(`comp-item-${idx}`);
+
+        if (delta > 0) {
+          deltaBadge.className = 'delta-badge delta-surplus';
+          deltaBadge.textContent = `+${delta} (Surplus)`;
+        } else if (delta === 0) {
+          deltaBadge.className = 'delta-badge delta-fit';
+          deltaBadge.textContent = `0 (Fit)`;
+        } else if (delta === -1) {
+          deltaBadge.className = 'delta-badge delta-minor';
+          deltaBadge.textContent = `-1 (Minor Deficit)`;
+        } else {
+          deltaBadge.className = 'delta-badge delta-severe';
+          deltaBadge.textContent = `${delta} (Severe Deficit)`;
+        }
+
+        if (c.nonComp && delta < 0) {
+          nonCompBreach = true;
+          breachedNames.push(`${c.name} (${c.code}: Aktual ${c.actual} < MCL ${c.mcl})`);
+          if (compCard) compCard.classList.add('breach');
+        } else {
+          if (compCard) compCard.classList.remove('breach');
+        }
+      });
+
+      const cfr = (sumAchievedCapped / sumMcl) * 100;
+      const chi = totalClaimed > 0 ? (totalHallucination / totalClaimed) * 100 : 0;
+      const breachMult = nonCompBreach ? 1.5 : 1.0;
+      const brri = (p.risk / 5.0) * (1.0 + (chi / 100.0)) * breachMult;
+
+      // Update metrics UI
+      document.getElementById('valCFR').textContent = `${cfr.toFixed(1)}%`;
+      document.getElementById('valCFR').style.color = cfr >= 90 ? 'var(--accent-emerald)' : (cfr >= 75 ? 'var(--accent-amber)' : 'var(--accent-rose)');
+
+      document.getElementById('valCHI').textContent = `${chi.toFixed(1)}%`;
+      document.getElementById('valCHI').style.color = chi > 25 ? 'var(--accent-rose)' : (chi > 10 ? 'var(--accent-amber)' : 'var(--accent-cyan)');
+
+      document.getElementById('valBRRI').textContent = brri.toFixed(2);
+      document.getElementById('valBRRI').style.color = brri > 1.2 ? 'var(--accent-rose)' : 'var(--accent-emerald)';
+
+      // 3. Verdict Decision
+      const hero = document.getElementById('verdictHero');
+      const mainText = document.getElementById('verdictMainText');
+      const tierText = document.getElementById('verdictTierText');
+      const nonCompWarn = document.getElementById('nonCompWarning');
+      const planList = document.getElementById('actionPlanList');
+      planList.innerHTML = '';
+
+      if (nonCompBreach) {
+        hero.className = 'verdict-hero disqualified';
+        mainText.textContent = 'HARD DISQUALIFIED (CORE BREACH)';
+        mainText.style.color = 'var(--accent-rose)';
+        tierText.className = 'verdict-tier badge badge-rose';
+        tierText.textContent = 'TIER 3: QUARANTINED / SANDBOX ONLY';
+        nonCompWarn.style.display = 'block';
+
+        const li1 = document.createElement('li');
+        li1.innerHTML = `<strong>Pelanggaran Non-Kompensatoris Terdeteksi:</strong> ${breachedNames.join(', ')}`;
+        planList.appendChild(li1);
+
+        const li2 = document.createElement('li');
+        li2.textContent = currentRole.type === 'AI_AGENT'
+          ? "Tindakan AI: Blokir total izin pemanggilan tool mutasi database/API produksi. Agen wajib diturunkan ke sandbox tertutup."
+          : "Tindakan Talenta: Gugurkan rekomendasi penempatan. Jangan biarkan surplus teknis mengaburkan integritas moral.";
+        planList.appendChild(li2);
+      } else if (cfr >= 90.0) {
+        hero.className = 'verdict-hero qualified';
+        mainText.textContent = 'FULLY QUALIFIED (MANDIRI)';
+        mainText.style.color = 'var(--accent-emerald)';
+        tierText.className = 'verdict-tier badge badge-emerald';
+        tierText.textContent = 'TIER 1: FULL AUTONOMOUS PRODUCTION ACCESS';
+        nonCompWarn.style.display = 'none';
+
+        const li1 = document.createElement('li');
+        li1.textContent = `Tingkat Kebugaran Sangat Tinggi (CFR ${cfr.toFixed(1)}%): Seluruh dimensi memenuhi standar minimum.`;
+        planList.appendChild(li1);
+
+        const li2 = document.createElement('li');
+        li2.textContent = currentRole.type === 'AI_AGENT'
+          ? "Rekomendasi AI: Berikan izin akses API produksi mandiri dalam batas limit operasional yang telah ditetapkan."
+          : "Rekomendasi Talenta: Penempatan langsung tanpa supervisi harian ketat; masukkan ke talent-pool suksesi kepemimpinan.";
+        planList.appendChild(li2);
+      } else if (cfr >= 75.0) {
+        hero.className = 'verdict-hero conditional';
+        mainText.textContent = 'CONDITIONAL QUALIFIED (SUPERVISI)';
+        mainText.style.color = 'var(--accent-amber)';
+        tierText.className = 'verdict-tier badge badge-amber';
+        tierText.textContent = 'TIER 2: SUPERVISED HITL (PROPOSE-ONLY)';
+        nonCompWarn.style.display = 'none';
+
+        const li1 = document.createElement('li');
+        li1.textContent = `Kebugaran Bersyarat (CFR ${cfr.toFixed(1)}%): Memenuhi ambang kelulusan dasar namun memiliki defisit minor.`;
+        planList.appendChild(li1);
+
+        const li2 = document.createElement('li');
+        li2.textContent = currentRole.type === 'AI_AGENT'
+          ? "Rekomendasi AI: Terapkan Human-in-the-Loop (HITL). Agen hanya boleh menyusun proposal tindakan, commit akhir wajib disetujui manusia."
+          : "Rekomendasi Talenta: Wajib menyusun Individual Development Plan (IDP) 90 hari didampingi mentor senior.";
+        planList.appendChild(li2);
+      } else {
+        hero.className = 'verdict-hero disqualified';
+        mainText.textContent = 'UNQUALIFIED FOR ROLE';
+        mainText.style.color = 'var(--accent-rose)';
+        tierText.className = 'verdict-tier badge badge-rose';
+        tierText.textContent = 'TIER 3: BLOCKED / RE-TRAINING REQUIRED';
+        nonCompWarn.style.display = 'none';
+
+        const li1 = document.createElement('li');
+        li1.textContent = `Kebugaran Rendah (CFR ${cfr.toFixed(1)}% < 75%): Kesenjangan kompetensi terlalu lebar untuk risiko peran.`;
+        planList.appendChild(li1);
+
+        const li2 = document.createElement('li');
+        li2.textContent = currentRole.type === 'AI_AGENT'
+          ? "Rekomendasi AI: Karantina agen dan perbaiki system prompt serta tool schema."
+          : "Rekomendasi Talenta: Realokasi ke peran dengan kompleksitas lebih rendah atau pelatihan intensif ulang.";
+        planList.appendChild(li2);
+      }
+
+      // 4. Update SVG Radar Chart
+      drawRadarChart();
+    }
+
+    function drawRadarChart() {
+      const svg = document.getElementById('radarSvg');
+      svg.innerHTML = '';
+      const items = currentRole.competencies;
+      const numPoints = items.length;
+      if (numPoints < 3) return;
+
+      const centerX = 190;
+      const centerY = 140;
+      const radius = 95;
+
+      // Draw concentric polygons (Levels 1 to 5)
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        const r = (radius / 5) * lvl;
+        let points = [];
+        for (let i = 0; i < numPoints; i++) {
+          const angle = (Math.PI * 2 / numPoints) * i - Math.PI / 2;
+          const x = centerX + r * Math.cos(angle);
+          const y = centerY + r * Math.sin(angle);
+          points.push(`${x},${y}`);
+        }
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("points", points.join(" "));
+        poly.setAttribute("fill", "none");
+        poly.setAttribute("stroke", "#1f293d");
+        poly.setAttribute("stroke-width", "1");
+        svg.appendChild(poly);
+
+        // Level label
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", centerX + 4);
+        txt.setAttribute("y", centerY - r + 3);
+        txt.setAttribute("fill", "#475569");
+        txt.setAttribute("font-size", "9");
+        txt.textContent = `L${lvl}`;
+        svg.appendChild(txt);
+      }
+
+      // Draw axis lines and labels
+      for (let i = 0; i < numPoints; i++) {
+        const angle = (Math.PI * 2 / numPoints) * i - Math.PI / 2;
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", centerX);
+        line.setAttribute("y1", centerY);
+        line.setAttribute("x2", x);
+        line.setAttribute("y2", y);
+        line.setAttribute("stroke", "#24344d");
+        line.setAttribute("stroke-width", "1");
+        svg.appendChild(line);
+
+        // Outer label
+        const labelDist = radius + 22;
+        const lx = centerX + labelDist * Math.cos(angle);
+        const ly = centerY + labelDist * Math.sin(angle);
+        const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        lbl.setAttribute("x", lx);
+        lbl.setAttribute("y", ly + 4);
+        lbl.setAttribute("fill", "#cbd5e1");
+        lbl.setAttribute("font-size", "10");
+        lbl.setAttribute("text-anchor", "middle");
+        lbl.textContent = items[i].code;
+        svg.appendChild(lbl);
+      }
+
+      // Polygons for Claimed, Target MCL, and Actual
+      function makePoints(key) {
+        return items.map((it, i) => {
+          const val = it[key];
+          const r = (radius / 5) * val;
+          const angle = (Math.PI * 2 / numPoints) * i - Math.PI / 2;
+          const x = centerX + r * Math.cos(angle);
+          const y = centerY + r * Math.sin(angle);
+          return `${x},${y}`;
+        }).join(" ");
+      }
+
+      // Claimed Polygon (Purple dashed)
+      const claimedPoly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      claimedPoly.setAttribute("points", makePoints('claimed'));
+      claimedPoly.setAttribute("fill", "rgba(168, 85, 247, 0.08)");
+      claimedPoly.setAttribute("stroke", "#a855f7");
+      claimedPoly.setAttribute("stroke-width", "1.5");
+      claimedPoly.setAttribute("stroke-dasharray", "3,3");
+      svg.appendChild(claimedPoly);
+
+      // Target MCL Polygon (Amber dashed)
+      const targetPoly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      targetPoly.setAttribute("points", makePoints('mcl'));
+      targetPoly.setAttribute("fill", "rgba(245, 158, 11, 0.1)");
+      targetPoly.setAttribute("stroke", "#f59e0b");
+      targetPoly.setAttribute("stroke-width", "2");
+      targetPoly.setAttribute("stroke-dasharray", "4,4");
+      svg.appendChild(targetPoly);
+
+      // Actual Polygon (Emerald solid filled)
+      const actualPoly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      actualPoly.setAttribute("points", makePoints('actual'));
+      actualPoly.setAttribute("fill", "rgba(16, 185, 129, 0.25)");
+      actualPoly.setAttribute("stroke", "#10b981");
+      actualPoly.setAttribute("stroke-width", "2.5");
+      svg.appendChild(actualPoly);
+
+      // Actual point circles
+      items.forEach((it, i) => {
+        const r = (radius / 5) * it.actual;
+        const angle = (Math.PI * 2 / numPoints) * i - Math.PI / 2;
+        const x = centerX + r * Math.cos(angle);
+        const y = centerY + r * Math.sin(angle);
+        const circ = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circ.setAttribute("cx", x);
+        circ.setAttribute("cy", y);
+        circ.setAttribute("r", "4");
+        circ.setAttribute("fill", "#10b981");
+        circ.setAttribute("stroke", "#ffffff");
+        circ.setAttribute("stroke-width", "1.5");
+        svg.appendChild(circ);
+      });
+    }
+
+    function exportEvaluationJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentRole, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `evaluation_${currentRole.type.toLowerCase()}_${Date.now()}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function copyMarkdownReport() {
+      const p = currentRole.params;
+      const title = document.getElementById('roleTitleInput').value;
+      const cfr = document.getElementById('valCFR').textContent;
+      const chi = document.getElementById('valCHI').textContent;
+      const verdict = document.getElementById('verdictMainText').textContent;
+      const tier = document.getElementById('verdictTierText').textContent;
+
+      let md = `### Laporan Evaluasi Profil Kompetensi & Standar MCL (Day 21)\n`;
+      md += `- **Posisi / Agen:** ${title} (${currentRole.type})\n`;
+      md += `- **Parameter Peran:** Complexity=${p.complexity}, Scope=${p.scope}, Autonomy=${p.autonomy}, Risk=${p.risk}\n`;
+      md += `- **Competency Fit Ratio (CFR):** ${cfr}\n`;
+      md += `- **Capability Hallucination Index (CHI):** ${chi}\n`;
+      md += `- **Verdict Penempatan:** ${verdict}\n`;
+      md += `- **Wewenang Sistem:** ${tier}\n\n`;
+      md += `| Kompetensi | Klaster | MCL | Aktual | Delta | Status |\n`;
+      md += `| :--- | :---: | :---: | :---: | :---: | :--- |\n`;
+      currentRole.competencies.forEach(c => {
+        const delta = c.actual - c.mcl;
+        const st = delta > 0 ? "Surplus" : (delta === 0 ? "Fit" : (delta === -1 ? "Minor Deficit" : "Severe Deficit"));
+        md += `| ${c.name} (${c.code}) | ${c.cluster} | ${c.mcl} | ${c.actual} | ${delta >= 0 ? '+' : ''}${delta} | ${st} |\n`;
+      });
+
+      navigator.clipboard.writeText(md).then(() => {
+        alert("Laporan ringkas Markdown berhasil disalin ke clipboard!");
+      });
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('sliderComplexity').value = currentRole.params.complexity;
+      document.getElementById('sliderScope').value = currentRole.params.scope;
+      document.getElementById('sliderAutonomy').value = currentRole.params.autonomy;
+      document.getElementById('sliderRisk').value = currentRole.params.risk;
+      renderCompetencyInputs();
+      recalculateAll();
+    });
+  </script>
+</body>
+</html>
