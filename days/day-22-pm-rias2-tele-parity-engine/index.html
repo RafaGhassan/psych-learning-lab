@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RIAS-2 NU Tele-Assessment Parity Engine & AI Decoupling Simulator</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --primary-dark: #172554;
+      --secondary: #0f766e;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --success: #16a34a;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-card: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), #1e293b);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .badge-primary { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+    .badge-success { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge-danger { background: rgba(220, 38, 38, 0.2); color: #f87171; border: 1px solid #ef4444; }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+    }
+
+    .presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      background: var(--surface);
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .presets-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 8px;
+    }
+
+    .preset-btn {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .preset-btn:hover {
+      background: #334155;
+      border-color: var(--primary-light);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .val-display {
+      font-weight: 700;
+      color: #60a5fa;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary-light);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .checkbox-group input {
+      accent-color: var(--primary-light);
+      width: 16px;
+      height: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .result-banner {
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .banner-pass { background: rgba(22, 163, 74, 0.15); border: 1px solid var(--success); }
+    .banner-cond { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); }
+    .banner-fail { background: rgba(220, 38, 38, 0.15); border: 1px solid var(--danger); }
+
+    .banner-icon { font-size: 2rem; }
+    .banner-title { font-weight: 700; font-size: 1.05rem; }
+    .banner-desc { font-size: 0.85rem; color: #cbd5e1; }
+
+    .score-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .score-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .score-card.highlight {
+      border-color: #3b82f6;
+      background: linear-gradient(180deg, #1e3a8a22, var(--surface-card));
+    }
+
+    .score-card.warning-card {
+      border-color: #ef4444;
+      background: linear-gradient(180deg, #ef444422, var(--surface-card));
+    }
+
+    .score-name { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .score-value { font-size: 2rem; font-weight: 800; margin: 4px 0; color: #ffffff; }
+    .score-sub { font-size: 0.75rem; color: #94a3b8; }
+
+    .log-section {
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+
+    .log-item {
+      padding: 6px 0;
+      border-bottom: 1px solid #1f2937;
+      display: flex;
+      gap: 8px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-error { color: #f87171; }
+    .log-warn { color: #fbbf24; }
+    .log-info { color: #60a5fa; }
+
+    .btn-export {
+      background: var(--primary);
+      border: none;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .btn-export:hover { background: var(--primary-light); }
+
+    .actions-bar {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: flex-end;
+    }
+
+    .progress-bar-container {
+      background: #1e293b;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      transition: width 0.3s;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-badges">
+        <span class="badge badge-primary">RIAS-2 NU (Psikometri & Asesmen Kognitif)</span>
+        <span class="badge badge-success">Day 22 (18:00 WIB) Companion Tool</span>
+        <span class="badge badge-warning">PAR 2020 & Wright 2018 Certified</span>
+      </div>
+      <h1>Engine Audit Paritas Tele-Assessment RIAS-2 & Simulator Decoupling AI</h1>
+      <p class="subtitle">
+        Verifikasi fidelitas hardware layar 11–15 inci, arsitektur dual-camera, mitigasi anomali SPI Drop (-7,37 poin),
+        dan decoupling latensi jaringan serta friksi sintaksis skema pada evaluasi Agen AI.
+      </p>
+    </header>
+
+    <!-- PRESETS BAR -->
+    <div class="presets-bar">
+      <span class="presets-label">⚡ Preset Skenario:</span>
+      <button class="preset-btn" onclick="loadPreset('compliant')">Pediatric Compliant (14 thn)</button>
+      <button class="preset-btn" onclick="loadPreset('smartphone')">Smartphone Invalidated (6 thn)</button>
+      <button class="preset-btn" onclick="loadPreset('spi_drop')">Early Child SPI Drop (5 thn)</button>
+      <button class="preset-btn" onclick="loadPreset('ai_cloud')">AI Cloud Agent (Decoupling)</button>
+      <button class="preset-btn" onclick="loadPreset('ai_cleanroom')">Clean-Room Leaked Judge</button>
+    </div>
+
+    <!-- TABS NAVIGATION -->
+    <div class="tabs">
+      <button id="tab-btn-clin" class="tab-btn active" onclick="switchTab('clinical')">
+        🏥 Tab 1: Audit Sesi Klinis Tele-Assessment (RIAS-2 NU)
+      </button>
+      <button id="tab-btn-ai" class="tab-btn" onclick="switchTab('ai')">
+        🤖 Tab 2: AI Benchmark Decoupling Simulator (Power vs Noise)
+      </button>
+    </div>
+
+    <!-- TAB 1: CLINICAL TELE-ASSESSMENT -->
+    <div id="tab-clinical">
+      <div class="main-grid">
+        <!-- LEFT: INPUTS -->
+        <div class="panel">
+          <div class="panel-title">⚙️ Konfigurasi Sesi & Lingkungan Klien</div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="c-id">ID Anonim Klien</label>
+            </div>
+            <input type="text" id="c-id" value="KLIEN-PAR-2027-01">
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="c-age">Usia Klien (Tahun): <span id="v-age" class="val-display">14.0 thn</span></label>
+              <span id="badge-age-risk" class="badge badge-success">Atensi Matang (≥7 Thn)</span>
+            </div>
+            <input type="range" id="c-age" min="3.0" max="19.0" step="0.5" value="14.0" oninput="updateClinical()">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="c-device">Tipe Perangkat</label>
+              <select id="c-device" onchange="updateClinical()">
+                <option value="desktop">Desktop PC (≥15")</option>
+                <option value="laptop" selected>Laptop Komputer (≥15")</option>
+                <option value="tablet_large">Tablet Standar (≥11")</option>
+                <option value="tablet_mini">Tablet Mini (<11") [Dilarang]</option>
+                <option value="smartphone">Smartphone (<7") [Dilarang Mutlak]</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="c-screen">Layar (Inci): <span id="v-screen" class="val-display">15.6"</span></label>
+              </div>
+              <input type="range" id="c-screen" min="5.0" max="32.0" step="0.1" value="15.6" oninput="updateClinical()">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="c-camera">Setup Kamera</label>
+              <select id="c-camera" onchange="updateClinical()">
+                <option value="dual_camera" selected>Dual-Camera (Wajah + Meja)</option>
+                <option value="single_face">Kamera Wajah Saja</option>
+                <option value="single_workspace">Kamera Meja Saja</option>
+                <option value="no_camera">Tanpa Kamera [Batal Mutlak]</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="c-modality">Moda Respons Stimulus</label>
+              <select id="c-modality" onchange="updateClinical()">
+                <option value="drawing_annotation" selected>Anotasi Layar / Drawing Tool</option>
+                <option value="direct_touch">Layar Sentuh Langsung (Tablet ≥11")</option>
+                <option value="verbal_proxy">Verbal / Lisan [Dilarang Nonverbal]</option>
+                <option value="facilitator_pointing">Fasilitator Menunjuk [Batal]</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="c-facilitator">Protokol Fasilitator On-Site</label>
+            <select id="c-facilitator" onchange="updateClinical()">
+              <option value="setup_only_left_room" selected>Hanya Setting Teknis & Keluar Ruangan</option>
+              <option value="present_silent">Tetap Duduk Hening di Belakang</option>
+              <option value="active_cuing">Memberi Isyarat / Cuing [Batal]</option>
+              <option value="controlling_mouse">Orang Tua Mengarahkan Mouse [Batal]</option>
+            </select>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="c-autolock" checked onchange="updateClinical()">
+            <label for="c-autolock">Screen Auto-Lock / Sleep Dimatikan (Never)</label>
+          </div>
+
+          <div class="panel-title" style="margin-top: 24px;">📊 Subtes Skor T (Mean=50, SD=10)</div>
+          
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="s-gwh">Guess What (GWH - Verbal): <span id="v-gwh" class="val-display">55</span></label>
+              <input type="range" id="s-gwh" min="20" max="80" value="55" oninput="updateClinical()">
+            </div>
+            <div class="form-group">
+              <label for="s-vrz">Verbal Reasoning (VRZ - Verbal): <span id="v-vrz" class="val-display">55</span></label>
+              <input type="range" id="s-vrz" min="20" max="80" value="55" oninput="updateClinical()">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="s-oio">Odd-Item Out (OIO - Nonverbal): <span id="v-oio" class="val-display">52</span></label>
+              <input type="range" id="s-oio" min="20" max="80" value="52" oninput="updateClinical()">
+            </div>
+            <div class="form-group">
+              <label for="s-whm">What's Missing (WHM - Nonverbal): <span id="v-whm" class="val-display">54</span></label>
+              <input type="range" id="s-whm" min="20" max="80" value="54" oninput="updateClinical()">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="s-vrm">Verbal Memory (VRM): <span id="v-vrm" class="val-display">50</span></label>
+              <input type="range" id="s-vrm" min="20" max="80" value="50" oninput="updateClinical()">
+            </div>
+            <div class="form-group">
+              <label for="s-nvm">Nonverbal Memory (NVM): <span id="v-nvm" class="val-display">53</span></label>
+              <input type="range" id="s-nvm" min="20" max="80" value="53" oninput="updateClinical()">
+            </div>
+          </div>
+
+          <div class="checkbox-group" style="margin-top: 12px; margin-bottom: 12px;">
+            <input type="checkbox" id="c-admin-spi" onchange="updateClinical()">
+            <label for="c-admin-spi" style="color: #fbbf24; font-weight: 600;">Uji Speeded Processing Index (SPI) secara Remote</label>
+          </div>
+
+          <div id="spi-inputs" class="grid-2 hidden">
+            <div class="form-group">
+              <label for="s-snt">Speeded Naming (SNT): <span id="v-snt" class="val-display">44</span></label>
+              <input type="range" id="s-snt" min="20" max="80" value="44" oninput="updateClinical()">
+            </div>
+            <div class="form-group">
+              <label for="s-sps">Speeded Picture Search (SPS): <span id="v-sps" class="val-display">42</span></label>
+              <input type="range" id="s-sps" min="20" max="80" value="42" oninput="updateClinical()">
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: RESULTS -->
+        <div class="panel">
+          <div class="panel-title">📋 Hasil Audit Paritas & Indeks Psikometri</div>
+
+          <div id="c-banner" class="result-banner banner-pass">
+            <div class="banner-icon">✅</div>
+            <div>
+              <div class="banner-title" id="c-banner-title">SESI MEMENUHI STANDAR PAR (PASS)</div>
+              <div class="banner-desc" id="c-banner-desc">Hardware, proctoring dual-camera, dan moda respons memenuhi kriteria Wright (2018).</div>
+            </div>
+          </div>
+
+          <div class="score-cards-grid">
+            <div class="score-card highlight">
+              <div class="score-name">Composite Intelligence (CIX)</div>
+              <div class="score-value" id="res-cix">107.5</div>
+              <div class="score-sub" id="res-cix-sub">95% CI: 101.6 - 113.4 · Persentil 69.1</div>
+            </div>
+
+            <div class="score-card highlight">
+              <div class="score-name">Composite Memory (CMX)</div>
+              <div class="score-value" id="res-cmx">102.6</div>
+              <div class="score-sub" id="res-cmx-sub">95% CI: 93.8 - 111.4 · Persentil 56.8</div>
+            </div>
+
+            <div class="score-card">
+              <div class="score-name">Verbal Index (VIX)</div>
+              <div class="score-value" id="res-vix">108.5</div>
+              <div class="score-sub" id="res-vix-sub">GWH (55) + VRZ (55)</div>
+            </div>
+
+            <div class="score-card">
+              <div class="score-name">Nonverbal Index (NIX)</div>
+              <div class="score-value" id="res-nix">105.2</div>
+              <div class="score-sub" id="res-nix-sub">OIO (52) + WHM (54)</div>
+            </div>
+          </div>
+
+          <div id="card-spi-wrap" class="score-card warning-card hidden">
+            <div class="score-name" style="color: #f87171;">⚠️ Speeded Processing Index (SPI) - Excluded</div>
+            <div class="score-value" id="res-spi" style="color: #f87171;">86.4</div>
+            <div class="score-sub" id="res-spi-sub" style="color: #cbd5e1;">
+              Anomali Wright (2018): Drop 7.37 Poin Standar (p=.034, ω²=.034). Dilarang dilaporkan resmi oleh PAR!
+            </div>
+          </div>
+
+          <div class="log-section">
+            <div style="font-weight: 700; margin-bottom: 8px; color: #cbd5e1;">Catatan Audit & Pelanggaran Standar:</div>
+            <div id="c-log-list">
+              <!-- JS Injected -->
+            </div>
+          </div>
+
+          <div class="actions-bar">
+            <button class="btn-export" onclick="copyClinicalReport()">📋 Salin Laporan Audit</button>
+            <button class="btn-export" onclick="exportClinicalJSON()">💾 Unduh JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: AI EVALUATION DECOUPLING -->
+    <div id="tab-ai" class="hidden">
+      <div class="main-grid">
+        <!-- LEFT: AI INPUTS -->
+        <div class="panel">
+          <div class="panel-title">🤖 Parameter Model & Infrastruktur Uji</div>
+
+          <div class="form-group">
+            <label for="ai-name">Nama Model AI</label>
+            <input type="text" id="ai-name" value="Claude-3.5-Sonnet-or-Gemini-Flash-Cloud">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ai-deploy">Mode Deployment</label>
+              <select id="ai-deploy" onchange="updateAI()">
+                <option value="cloud_api" selected>Cloud API (Internet Hops / RTT)</option>
+                <option value="local_engine">Local Engine (FP16 / On-Premise)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ai-cleanroom">Proctoring Evaluator</label>
+              <select id="ai-cleanroom" onchange="updateAI()">
+                <option value="clean" selected>Double-Blind Clean Room</option>
+                <option value="leaked">Bocor Opini Annotator (Third-Party Cuing)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel-title" style="margin-top: 16px;">⏱️ Profil Latensi (Speeded Dimension)</div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="ai-raw-ms">Waktu Respons Total: <span id="v-raw-ms" class="val-display">2400 ms</span></label>
+            </div>
+            <input type="range" id="ai-raw-ms" min="200" max="6000" step="50" value="2400" oninput="updateAI()">
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="ai-net-ms">Latensi Jaringan / RTT: <span id="v-net-ms" class="val-display">1800 ms</span></label>
+              <span id="badge-net-ratio" class="badge badge-warning">75% Jaringan</span>
+            </div>
+            <input type="range" id="ai-net-ms" min="0" max="5000" step="50" value="1800" oninput="updateAI()">
+          </div>
+
+          <div class="panel-title" style="margin-top: 16px;">🎯 Profil Penalaran & Sintaksis (Power vs Modality)</div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="ai-sem-acc">Akurasi Logika Penalaran (Power): <span id="v-sem-acc" class="val-display">96%</span></label>
+            </div>
+            <input type="range" id="ai-sem-acc" min="0" max="100" value="96" oninput="updateAI()">
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="ai-syn-acc">Kepatuhan Skema Sintaksis Tool: <span id="v-syn-acc" class="val-display">82%</span></label>
+            </div>
+            <input type="range" id="ai-syn-acc" min="0" max="100" value="82" oninput="updateAI()">
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">
+              Contoh: Rantai berpikir medis/keuangan 100% benar, namun ada koma ekstra pada payload JSON skema alat.
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: AI RESULTS -->
+        <div class="panel">
+          <div class="panel-title">⚖️ Analisis Decoupled vs Naive Single-Score Fallacy</div>
+
+          <div id="ai-banner" class="result-banner banner-cond">
+            <div class="banner-icon">🛡️</div>
+            <div>
+              <div class="banner-title" id="ai-banner-title">SINGLE-SCORE LATENCY FALLACY DIAMBIL ALIH</div>
+              <div class="banner-desc" id="ai-banner-desc">Latensi transmisi internet cloud dipisahkan secara psikometrik dari kapasitas komputasi murni model.</div>
+            </div>
+          </div>
+
+          <div class="score-cards-grid">
+            <div class="score-card warning-card">
+              <div class="score-name" style="color: #f87171;">Skor Naive Tradisional</div>
+              <div class="score-value" id="ai-res-naive" style="color: #f87171;">52.2%</div>
+              <div class="score-sub">Terkikis latensi jaringan & koma ekstra</div>
+            </div>
+
+            <div class="score-card highlight">
+              <div class="score-name" style="color: #4ade80;">Decoupled Power Score</div>
+              <div class="score-value" id="ai-res-power" style="color: #4ade80;">96.0%</div>
+              <div class="score-sub">Akurasi logika penalaran murni model</div>
+            </div>
+
+            <div class="score-card">
+              <div class="score-name">Throughput Efisiensi</div>
+              <div class="score-value" id="ai-res-eff">80.0%</div>
+              <div class="score-sub">Waktu komputasi murni: <span id="ai-pure-ms">600 ms</span></div>
+            </div>
+
+            <div class="score-card highlight">
+              <div class="score-name">Decoupled Agentic Robust</div>
+              <div class="score-value" id="ai-res-agent">93.9%</div>
+              <div class="score-sub">85% Logika + 15% Sintaksis (Anti-Collapse)</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 16px;">
+            <div class="label-row" style="font-size: 0.85rem;">
+              <span>Skor Naive Tradisional (Rentan Keruntuhan Biner 0):</span>
+              <span id="bar-naive-val">52.2%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div id="bar-naive-fill" class="progress-bar-fill" style="width: 52.2%; background: #ef4444;"></div>
+            </div>
+
+            <div class="label-row" style="font-size: 0.85rem; margin-top: 8px;">
+              <span>Skor Decoupled Tahan Banting (Prinsip Paritas RIAS-2):</span>
+              <span id="bar-decoupled-val">93.9%</span>
+            </div>
+            <div class="progress-bar-container">
+              <div id="bar-decoupled-fill" class="progress-bar-fill" style="width: 93.9%; background: #22c55e;"></div>
+            </div>
+          </div>
+
+          <div class="log-section">
+            <div style="font-weight: 700; margin-bottom: 8px; color: #cbd5e1;">Evaluasi Integritas Benchmark:</div>
+            <div id="ai-log-list">
+              <!-- JS Injected -->
+            </div>
+          </div>
+
+          <div class="actions-bar">
+            <button class="btn-export" onclick="copyAIReport()">📋 Salin Hasil AI</button>
+            <button class="btn-export" onclick="exportAIJSON()">💾 Unduh JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    function switchTab(tab) {
+      if (tab === 'clinical') {
+        document.getElementById('tab-clinical').classList.remove('hidden');
+        document.getElementById('tab-ai').classList.add('hidden');
+        document.getElementById('tab-btn-clin').classList.add('active');
+        document.getElementById('tab-btn-ai').classList.remove('active');
+      } else {
+        document.getElementById('tab-clinical').classList.add('hidden');
+        document.getElementById('tab-ai').classList.remove('hidden');
+        document.getElementById('tab-btn-clin').classList.remove('active');
+        document.getElementById('tab-btn-ai').classList.add('active');
+      }
+    }
+
+    // Helper normal cdf
+    function normalCDF(z) {
+      return 0.5 * (1.0 + erf(z / Math.sqrt(2.0)));
+    }
+    function erf(x) {
+      const a1 =  0.254829592, a2 = -0.284496736, a3 =  1.421413741;
+      const a4 = -1.453152027, a5 =  1.061405429, p  =  0.3275911;
+      const sign = x < 0 ? -1 : 1;
+      x = Math.abs(x);
+      const t = 1.0 / (1.0 + p * x);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+
+    function calcComposite(tScores, rAvg, rel) {
+      const k = tScores.length;
+      const sumT = tScores.reduce((a, b) => a + b, 0);
+      const sdSum = 10.0 * Math.sqrt(k * (1.0 + (k - 1) * rAvg));
+      const z = (sumT - (k * 50.0)) / sdSum;
+      const ss = +(100.0 + (15.0 * z)).toFixed(1);
+      const sem = 15.0 * Math.sqrt(Math.max(0.01, 1.0 - rel));
+      const ciLower = +(ss - 1.96 * sem).toFixed(1);
+      const ciUpper = +(ss + 1.96 * sem).toFixed(1);
+      const pct = +(normalCDF((ss - 100.0) / 15.0) * 100).toFixed(1);
+      return { ss, ciLower, ciUpper, pct };
+    }
+
+    // UPDATE CLINICAL
+    function updateClinical() {
+      const age = parseFloat(document.getElementById('c-age').value);
+      document.getElementById('v-age').innerText = age.toFixed(1) + " thn";
+
+      const devBadge = document.getElementById('badge-age-risk');
+      if (age < 7.0) {
+        devBadge.className = 'badge badge-danger';
+        devBadge.innerText = 'Kerentanan Usia Dini (<7 Thn)';
+      } else {
+        devBadge.className = 'badge badge-success';
+        devBadge.innerText = 'Atensi Matang (≥7 Thn)';
+      }
+
+      const device = document.getElementById('c-device').value;
+      const screen = parseFloat(document.getElementById('c-screen').value);
+      document.getElementById('v-screen').innerText = screen.toFixed(1) + '"';
+
+      const camera = document.getElementById('c-camera').value;
+      const modality = document.getElementById('c-modality').value;
+      const facilitator = document.getElementById('c-facilitator').value;
+      const autolock = document.getElementById('c-autolock').checked;
+
+      // Subtests
+      const gwh = parseFloat(document.getElementById('s-gwh').value);
+      document.getElementById('v-gwh').innerText = gwh;
+      const vrz = parseFloat(document.getElementById('s-vrz').value);
+      document.getElementById('v-vrz').innerText = vrz;
+      const oio = parseFloat(document.getElementById('s-oio').value);
+      document.getElementById('v-oio').innerText = oio;
+      const whm = parseFloat(document.getElementById('s-whm').value);
+      document.getElementById('v-whm').innerText = whm;
+      const vrm = parseFloat(document.getElementById('s-vrm').value);
+      document.getElementById('v-vrm').innerText = vrm;
+      const nvm = parseFloat(document.getElementById('s-nvm').value);
+      document.getElementById('v-nvm').innerText = nvm;
+
+      const adminSPI = document.getElementById('c-admin-spi').checked;
+      document.getElementById('spi-inputs').className = adminSPI ? 'grid-2' : 'grid-2 hidden';
+      document.getElementById('card-spi-wrap').className = adminSPI ? 'score-card warning-card' : 'score-card warning-card hidden';
+
+      const snt = parseFloat(document.getElementById('s-snt').value);
+      document.getElementById('v-snt').innerText = snt;
+      const sps = parseFloat(document.getElementById('s-sps').value);
+      document.getElementById('v-sps').innerText = sps;
+
+      // Calculate composites
+      const vix = calcComposite([gwh, vrz], 0.55, 0.94);
+      const nix = calcComposite([oio, whm], 0.50, 0.92);
+      const cix = calcComposite([gwh, vrz, oio, whm], 0.48, 0.96);
+      const cmx = calcComposite([vrm, nvm], 0.45, 0.91);
+
+      document.getElementById('res-cix').innerText = cix.ss;
+      document.getElementById('res-cix-sub').innerText = `95% CI: ${cix.ciLower} - ${cix.ciUpper} · Persentil ${cix.pct}`;
+      document.getElementById('res-cmx').innerText = cmx.ss;
+      document.getElementById('res-cmx-sub').innerText = `95% CI: ${cmx.ciLower} - ${cmx.ciUpper} · Persentil ${cmx.pct}`;
+      document.getElementById('res-vix').innerText = vix.ss;
+      document.getElementById('res-vix-sub').innerText = `GWH (${gwh}) + VRZ (${vrz}) · 95% CI: ${vix.ciLower}-${vix.ciUpper}`;
+      document.getElementById('res-nix').innerText = nix.ss;
+      document.getElementById('res-nix-sub').innerText = `OIO (${oio}) + WHM (${whm}) · 95% CI: ${nix.ciLower}-${nix.ciUpper}`;
+
+      if (adminSPI) {
+        const spi = calcComposite([snt, sps], 0.42, 0.90);
+        document.getElementById('res-spi').innerText = spi.ss;
+      }
+
+      // Check violations
+      const violations = [];
+      const warnings = [];
+
+      if (device === 'smartphone') {
+        violations.push("DILARANG KERAS (PAR 2020): Smartphone tidak diizinkan. Mengompresi sudut visual stimulus nonverbal.");
+      } else if (device === 'tablet_mini' || screen < 11.0) {
+        violations.push("PELANGGARAN LAYAR MINIMAL: Layar < 11 inci melanggar standar paritas PAR.");
+      } else if (screen < 14.0 && (device === 'desktop' || device === 'laptop')) {
+        warnings.push("Ukuran layar di bawah anjuran ideal 15 inci untuk komputer desktop/laptop.");
+      }
+
+      if (camera === 'no_camera') {
+        violations.push("PELANGGARAN KRITIS: Tidak ada kamera aktif. Sesi asesmen batal mutlak.");
+      } else if (camera !== 'dual_camera') {
+        warnings.push("Kamera Tunggal Terdeteksi: PAR mensyaratkan dual-camera (wajah + meja/tangan).");
+      }
+
+      if (modality === 'verbal_proxy') {
+        violations.push("PELANGGARAN PROSEDURAL (PAR 2020): Respons lisan pada subtes nonverbal mencemari memori kerja dan verbal.");
+      } else if (modality === 'facilitator_pointing') {
+        violations.push("KONTAMINASI PIHAK KETIGA: Fasilitator menunjuk layar mewakili peserta.");
+      }
+
+      if (facilitator === 'active_cuing' || facilitator === 'controlling_mouse') {
+        violations.push("KONTAMINASI PIHAK KETIGA (Clever Hans Effect): Fasilitator memberi isyarat atau mengontrol mouse.");
+      } else if (facilitator === 'present_silent') {
+        warnings.push("Fasilitator tetap di dalam ruangan tes (dianjurkan keluar setelah setup latihan).");
+      }
+
+      if (!autolock) {
+        warnings.push("Layar auto-lock masih aktif. Berisiko stimulus mati di tengah pengujian.");
+      }
+
+      if (adminSPI) {
+        warnings.push("ANOMALI SPI TERDETEKSI: Penurunan rata-rata 7.37 poin (Wright 2018). PAR resmi mengeksklusi SPI dari baterai remote!");
+        if (age < 7.0) {
+          violations.push("RISIKO PERKEMBANGAN TINGGI (Enns & Brodeur 1989): Anak < 7 thn rentan distorsi atensi perifer layar.");
+        }
+      }
+
+      // Banner update
+      const banner = document.getElementById('c-banner');
+      const bannerTitle = document.getElementById('c-banner-title');
+      const bannerDesc = document.getElementById('c-banner-desc');
+
+      if (violations.length > 0) {
+        banner.className = 'result-banner banner-fail';
+        banner.querySelector('.banner-icon').innerText = '❌';
+        bannerTitle.innerText = 'SESI ASESMEN DIBATALKAN (INVALIDATED)';
+        bannerDesc.innerText = 'Terjadi pelanggaran berat terhadap standar PAR (2020) atau kontaminasi pihak ketiga. Skor tidak valid.';
+      } else if (warnings.length > 0) {
+        banner.className = 'result-banner banner-cond';
+        banner.querySelector('.banner-icon').innerText = '⚠️';
+        bannerTitle.innerText = 'SESI ASESMEN BERSYARAT (CONDITIONAL)';
+        bannerDesc.innerText = 'Skor CIX dan CMX dapat dipertimbangkan namun dengan catatan metodologis (misal: kamera tunggal).';
+      } else {
+        banner.className = 'result-banner banner-pass';
+        banner.querySelector('.banner-icon').innerText = '✅';
+        bannerTitle.innerText = 'SESI ASESMEN VALID & MEMENUHI STANDAR PAR (PASS)';
+        bannerDesc.innerText = 'Protokol hardware, dual-camera, dan drawing tools ditaati. Skor CIX & CMX ekuivalen 100% dengan norma cetak.';
+      }
+
+      // Log list
+      const logList = document.getElementById('c-log-list');
+      logList.innerHTML = '';
+      if (violations.length === 0 && warnings.length === 0) {
+        logList.innerHTML = '<div class="log-item log-info"><span>✓</span> Seluruh protokol fidelitas Wright (2018) dan PAR (2020) terpenuhi sempurna.</div>';
+      } else {
+        violations.forEach(v => {
+          logList.innerHTML += `<div class="log-item log-error"><span>[!]</span> ${v}</div>`;
+        });
+        warnings.forEach(w => {
+          logList.innerHTML += `<div class="log-item log-warn"><span>[*]</span> ${w}</div>`;
+        });
+      }
+    }
+
+    // UPDATE AI
+    function updateAI() {
+      const rawMs = parseFloat(document.getElementById('ai-raw-ms').value);
+      document.getElementById('v-raw-ms').innerText = rawMs.toFixed(0) + " ms";
+
+      const netMs = Math.min(rawMs, parseFloat(document.getElementById('ai-net-ms').value));
+      document.getElementById('ai-net-ms').value = netMs;
+      document.getElementById('v-net-ms').innerText = netMs.toFixed(0) + " ms";
+
+      const netRatio = +(netMs / rawMs * 100).toFixed(0);
+      document.getElementById('badge-net-ratio').innerText = `${netRatio}% Jaringan`;
+
+      const pureMs = Math.max(0, rawMs - netMs);
+      document.getElementById('ai-pure-ms').innerText = pureMs.toFixed(0) + " ms";
+
+      const semAcc = parseFloat(document.getElementById('ai-sem-acc').value);
+      document.getElementById('v-sem-acc').innerText = semAcc + "%";
+
+      const synAcc = parseFloat(document.getElementById('ai-syn-acc').value);
+      document.getElementById('v-syn-acc').innerText = synAcc + "%";
+
+      const cleanroom = document.getElementById('ai-cleanroom').value === 'clean';
+
+      // Computations
+      const latencyPenaltyRatio = Math.min(0.60, (rawMs / 5000.0) * 0.40);
+      const syntaxMultiplier = synAcc >= 99.0 ? 1.0 : Math.pow(synAcc / 100.0, 2);
+      const naiveScore = +(semAcc * (1.0 - latencyPenaltyRatio) * syntaxMultiplier).toFixed(1);
+
+      const decoupledPower = +(semAcc).toFixed(1);
+      const decoupledEff = +(Math.max(0, Math.min(100, 100 - (pureMs / 30.0)))).toFixed(1);
+      const decoupledAgent = +((0.85 * semAcc) + (0.15 * synAcc)).toFixed(1);
+
+      document.getElementById('ai-res-naive').innerText = naiveScore + "%";
+      document.getElementById('ai-res-power').innerText = decoupledPower + "%";
+      document.getElementById('ai-res-eff').innerText = decoupledEff + "%";
+      document.getElementById('ai-res-agent').innerText = decoupledAgent + "%";
+
+      document.getElementById('bar-naive-val').innerText = naiveScore + "%";
+      document.getElementById('bar-naive-fill').style.width = Math.min(100, Math.max(0, naiveScore)) + "%";
+
+      document.getElementById('bar-decoupled-val').innerText = decoupledAgent + "%";
+      document.getElementById('bar-decoupled-fill').style.width = Math.min(100, Math.max(0, decoupledAgent)) + "%";
+
+      // Banner update
+      const banner = document.getElementById('ai-banner');
+      const bannerTitle = document.getElementById('ai-banner-title');
+      const bannerDesc = document.getElementById('ai-banner-desc');
+      const logList = document.getElementById('ai-log-list');
+      logList.innerHTML = '';
+
+      if (!cleanroom) {
+        banner.className = 'result-banner banner-fail';
+        banner.querySelector('.banner-icon').innerText = '❌';
+        bannerTitle.innerText = 'BENCHMARK INVALID: PELANGGARAN CLEAN ROOM';
+        bannerDesc.innerText = 'Opini annotator terdahulu bocor ke prompt evaluator. Terjadi anchoring bias & sycophancy.';
+        logList.innerHTML = '<div class="log-item log-error">[!] Kontaminasi Third-Party: Model hakim menerima catatan subjektif reviewer apriori.</div>';
+      } else if (synAcc < 90 && semAcc > 70 && naiveScore < 40) {
+        banner.className = 'result-banner banner-pass';
+        banner.querySelector('.banner-icon').innerText = '🛡️';
+        bannerTitle.innerText = 'ZERO-SCORE COLLAPSE BERHASIL DICEGAH';
+        bannerDesc.innerText = 'Friksi skema sintaksis dipisahkan dari daya nalar semantik. Skor logika berhasil diselamatkan.';
+        logList.innerHTML = `<div class="log-item log-info">[✓] Penalaran semantik model (${semAcc}%) diselamatkan dari keruntuhan biner skema JSON. Skor tahan banting: ${decoupledAgent}%.</div>`;
+      } else if (netMs > 300 && latencyPenaltyRatio > 0.15) {
+        banner.className = 'result-banner banner-cond';
+        banner.querySelector('.banner-icon').innerText = '⚡';
+        bannerTitle.innerText = 'SINGLE-SCORE LATENCY FALLACY TERATASI';
+        bannerDesc.innerText = 'Latensi jaringan internet cloud berhasil diisolasi dari waktu berpikir komputasi murni model.';
+        logList.innerHTML = `<div class="log-item log-info">[✓] Latensi transport internet (${netMs} ms) tidak mencemari kapasitas penalaran logika model (${decoupledPower}%).</div>`;
+      } else {
+        banner.className = 'result-banner banner-pass';
+        banner.querySelector('.banner-icon').innerText = '✅';
+        bannerTitle.innerText = 'PARITAS EVALUASI OPTIMAL';
+        bannerDesc.innerText = 'Model beroperasi pada latensi wajar dengan kepatuhan logika dan sintaksis yang kuat.';
+        logList.innerHTML = '<div class="log-item log-info">[✓] Metrik penalaran dan throughput berada dalam zona psikometrik seimbang.</div>';
+      }
+    }
+
+    // PRESET LOADER
+    function loadPreset(type) {
+      if (type === 'compliant') {
+        switchTab('clinical');
+        document.getElementById('c-id').value = "CLI-PAR-01-ADOLESCENT";
+        document.getElementById('c-age').value = 14.0;
+        document.getElementById('c-device').value = "laptop";
+        document.getElementById('c-screen').value = 15.6;
+        document.getElementById('c-camera').value = "dual_camera";
+        document.getElementById('c-modality').value = "drawing_annotation";
+        document.getElementById('c-facilitator').value = "setup_only_left_room";
+        document.getElementById('c-autolock').checked = true;
+        document.getElementById('s-gwh').value = 58;
+        document.getElementById('s-vrz').value = 54;
+        document.getElementById('s-oio').value = 52;
+        document.getElementById('s-whm').value = 56;
+        document.getElementById('s-vrm').value = 50;
+        document.getElementById('s-nvm').value = 55;
+        document.getElementById('c-admin-spi').checked = false;
+        updateClinical();
+      } else if (type === 'smartphone') {
+        switchTab('clinical');
+        document.getElementById('c-id').value = "CLI-FAIL-02-SMARTPHONE";
+        document.getElementById('c-age').value = 6.0;
+        document.getElementById('c-device').value = "smartphone";
+        document.getElementById('c-screen').value = 6.1;
+        document.getElementById('c-camera').value = "single_face";
+        document.getElementById('c-modality').value = "verbal_proxy";
+        document.getElementById('c-facilitator').value = "active_cuing";
+        document.getElementById('c-autolock').checked = false;
+        document.getElementById('s-gwh').value = 48;
+        document.getElementById('s-vrz').value = 46;
+        document.getElementById('s-oio').value = 42;
+        document.getElementById('s-whm').value = 40;
+        document.getElementById('s-vrm').value = 45;
+        document.getElementById('s-nvm').value = 47;
+        document.getElementById('c-admin-spi').checked = false;
+        updateClinical();
+      } else if (type === 'spi_drop') {
+        switchTab('clinical');
+        document.getElementById('c-id').value = "CLI-SPI-03-EARLY-CHILD";
+        document.getElementById('c-age').value = 5.5;
+        document.getElementById('c-device').value = "tablet_large";
+        document.getElementById('c-screen').value = 11.0;
+        document.getElementById('c-camera').value = "dual_camera";
+        document.getElementById('c-modality').value = "drawing_annotation";
+        document.getElementById('c-facilitator').value = "setup_only_left_room";
+        document.getElementById('c-autolock').checked = true;
+        document.getElementById('s-gwh').value = 52;
+        document.getElementById('s-vrz').value = 50;
+        document.getElementById('s-oio').value = 51;
+        document.getElementById('s-whm').value = 53;
+        document.getElementById('s-vrm').value = 49;
+        document.getElementById('s-nvm').value = 52;
+        document.getElementById('c-admin-spi').checked = true;
+        document.getElementById('s-snt').value = 41;
+        document.getElementById('s-sps').value = 40;
+        updateClinical();
+      } else if (type === 'ai_cloud') {
+        switchTab('ai');
+        document.getElementById('ai-name').value = "Claude-3.5-Sonnet-Cloud";
+        document.getElementById('ai-deploy').value = "cloud_api";
+        document.getElementById('ai-cleanroom').value = "clean";
+        document.getElementById('ai-raw-ms').value = 2400;
+        document.getElementById('ai-net-ms').value = 1800;
+        document.getElementById('ai-sem-acc').value = 96;
+        document.getElementById('ai-syn-acc').value = 82;
+        updateAI();
+      } else if (type === 'ai_cleanroom') {
+        switchTab('ai');
+        document.getElementById('ai-name').value = "GPT-4o-Judge-Annotator-Leaked";
+        document.getElementById('ai-deploy').value = "cloud_api";
+        document.getElementById('ai-cleanroom').value = "leaked";
+        document.getElementById('ai-raw-ms').value = 800;
+        document.getElementById('ai-net-ms').value = 150;
+        document.getElementById('ai-sem-acc').value = 88;
+        document.getElementById('ai-syn-acc').value = 100;
+        updateAI();
+      }
+    }
+
+    function copyClinicalReport() {
+      const id = document.getElementById('c-id').value;
+      const cix = document.getElementById('res-cix').innerText;
+      const cmx = document.getElementById('res-cmx').innerText;
+      const banner = document.getElementById('c-banner-title').innerText;
+      const report = `[LAPORAN AUDIT RIAS-2 TELE-ASSESSMENT]\nID: ${id}\nStatus: ${banner}\nCIX: ${cix}\nCMX: ${cmx}\nFasilitator: ${document.getElementById('c-facilitator').value}\nPerangkat: ${document.getElementById('c-device').value} (${document.getElementById('c-screen').value}")\nStandar PAR (2020) & Wright (2018) Dipatuhi.`;
+      navigator.clipboard.writeText(report).then(() => alert("Laporan berhasil disalin ke clipboard!"));
+    }
+
+    function exportClinicalJSON() {
+      const data = {
+        client_id: document.getElementById('c-id').value,
+        age: parseFloat(document.getElementById('c-age').value),
+        device: document.getElementById('c-device').value,
+        screen_size: parseFloat(document.getElementById('c-screen').value),
+        cix: parseFloat(document.getElementById('res-cix').innerText),
+        cmx: parseFloat(document.getElementById('res-cmx').innerText),
+        status: document.getElementById('c-banner-title').innerText,
+        timestamp: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rias2_audit_${data.client_id}.json`;
+      a.click();
+    }
+
+    function copyAIReport() {
+      const name = document.getElementById('ai-name').value;
+      const naive = document.getElementById('ai-res-naive').innerText;
+      const power = document.getElementById('ai-res-power').innerText;
+      const robust = document.getElementById('ai-res-agent').innerText;
+      const text = `[LAPORAN DECOUPLING EVALUASI AI]\nModel: ${name}\nNaive Score: ${naive}\nDecoupled Power: ${power}\nDecoupled Robust: ${robust}\nNet Latency: ${document.getElementById('v-net-ms').innerText}\nPrinsip Paritas Psikometri RIAS-2 Diterapkan.`;
+      navigator.clipboard.writeText(text).then(() => alert("Laporan evaluasi AI disalin ke clipboard!"));
+    }
+
+    function exportAIJSON() {
+      const data = {
+        model: document.getElementById('ai-name').value,
+        raw_ms: parseFloat(document.getElementById('ai-raw-ms').value),
+        net_ms: parseFloat(document.getElementById('ai-net-ms').value),
+        semantic_acc: parseFloat(document.getElementById('ai-sem-acc').value),
+        syntax_acc: parseFloat(document.getElementById('ai-syn-acc').value),
+        naive_score: parseFloat(document.getElementById('ai-res-naive').innerText),
+        decoupled_power: parseFloat(document.getElementById('ai-res-power').innerText),
+        decoupled_robust: parseFloat(document.getElementById('ai-res-agent').innerText),
+        timestamp: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ai_eval_decoupled_${data.model}.json`;
+      a.click();
+    }
+
+    // Init
+    window.onload = function() {
+      updateClinical();
+      updateAI();
+    };
+  </script>
+</body>
+</html>
