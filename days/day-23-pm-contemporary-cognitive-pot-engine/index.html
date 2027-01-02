@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contemporary Cognitive POT & Network Simulator (2020s State-of-the-Art)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #818cf8;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --success: #10b981;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent: #6366f1;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Tabs */
+    .tabs-nav {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Form Controls */
+    .slider-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+    }
+
+    .slider-val {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: var(--card-border);
+      border-radius: 3px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Visualizer & Metrics */
+    .metric-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+    .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+    .badge-info { background: rgba(56, 189, 248, 0.15); color: var(--primary); border: 1px solid var(--primary); }
+
+    .score-banner {
+      padding: 1.25rem;
+      border-radius: 10px;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover { border-color: var(--primary); }
+
+    /* Canvas Graph */
+    #networkCanvas {
+      width: 100%;
+      height: 380px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+    }
+
+    /* SVG Chart */
+    .chart-container {
+      width: 100%;
+      height: 260px;
+    }
+
+    svg { width: 100%; height: 100%; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    th, td {
+      padding: 0.6rem;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th { color: var(--text-muted); font-weight: 600; }
+
+    /* C-LTC Grid */
+    .cltc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .cltc-cell {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .cltc-cell.active-load {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .cltc-header { font-weight: 700; margin-bottom: 0.25rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-title">
+        <h1>🧠 Contemporary Cognitive POT & Network Engine</h1>
+        <p>State of the Art Asesmen Kognitif 2020-an (Kaufman et al., 2024; Holden & Tanenbaum, 2023; McGrew et al., 2023)</p>
+      </div>
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌓 Mode Tema</button>
+    </header>
+
+    <!-- Navigasi Tab -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('potTab', this)">1. Process Overlap Theory (POT)</button>
+      <button class="tab-btn" onclick="switchTab('networkTab', this)">2. Psychometric Network CHC</button>
+      <button class="tab-btn" onclick="switchTab('iivTab', this)">3. Intra-Individual Variability (IIV)</button>
+      <button class="tab-btn" onclick="switchTab('cltcTab', this)">4. Matriks C-LTC & Ekuitas</button>
+      <button class="tab-btn" onclick="switchTab('aiTab', this)">5. Evaluasi LLM & AI Agent</button>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 1: PROCESS OVERLAP THEORY -->
+    <!-- ======================================================== -->
+    <div id="potTab" class="tab-content active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>⚙️ Parameter Subjek & Tuntutan Tugas</span>
+            <select id="potPreset" style="width: auto; margin-bottom: 0;" onchange="applyPOTPreset(this.value)">
+              <option value="adhd_gifted">Preset: Gifted + Defisit Gwm/Inh</option>
+              <option value="balanced_avg">Preset: Rata-Rata Seimbang</option>
+              <option value="high_fatigue">Preset: Kelelahan Eksekutif</option>
+            </select>
+          </div>
+
+          <div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--accent);">Kapasitas Proses Eksekutif (Domain-General):</div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Kapasitas Memori Kerja (Gwm)</span><span class="slider-val" id="valGwm">80</span></div>
+            <input type="range" id="inputGwm" min="55" max="145" value="80" oninput="updatePOT()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Kontrol Hambatan Distraktor (Inh)</span><span class="slider-val" id="valInh">78</span></div>
+            <input type="range" id="inputInh" min="55" max="145" value="78" oninput="updatePOT()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Fleksibilitas Kognitif / Shifting (Flex)</span><span class="slider-val" id="valFlex">110</span></div>
+            <input type="range" id="inputFlex" min="55" max="145" value="110" oninput="updatePOT()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Kecepatan Pemrosesan (Gs)</span><span class="slider-val" id="valSpeed">95</span></div>
+            <input type="range" id="inputSpeed" min="55" max="145" value="95" oninput="updatePOT()">
+          </div>
+
+          <div style="font-weight: 600; margin-top: 1rem; margin-bottom: 0.5rem; color: var(--accent);">Kemampuan Domain Spesifik:</div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Penalaran Fluida Murni (Gf)</span><span class="slider-val" id="valGf">128</span></div>
+            <input type="range" id="inputGf" min="55" max="145" value="128" oninput="updatePOT()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Pengetahuan Kristalisasi (Gc)</span><span class="slider-val" id="valGc">122</span></div>
+            <input type="range" id="inputGc" min="55" max="145" value="122" oninput="updatePOT()">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔍 Hasil Dekonstruksi POT & Diagnosa Bottleneck</div>
+          <div class="score-banner" id="potBanner">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Skor Komposit Tugas Terprediksi</div>
+                <div class="score-big" id="potCompositeScore">79.2</div>
+              </div>
+              <div id="potBadgeContainer">
+                <span class="metric-badge badge-danger" id="potStatusBadge">POT Bottleneck Active</span>
+              </div>
+            </div>
+            <div style="margin-top: 0.75rem; font-size: 0.85rem; border-top: 1px solid var(--card-border); padding-top: 0.75rem;" id="potExplanation">
+              Penalaran fluida subjek sangat tinggi (Gf=128), namun skor komposit anjlok karena saturasi bottleneck eksekutif.
+            </div>
+          </div>
+
+          <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">Audit Bottleneck Tiap Tugas dalam Baterai:</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Tugas</th>
+                <th>Domain</th>
+                <th>Skor</th>
+                <th>Bottleneck</th>
+                <th>Penalti Drag</th>
+              </tr>
+            </thead>
+            <tbody id="potTaskTable">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+
+          <div style="margin-top: 1rem; padding: 0.75rem; background: var(--bg); border-radius: 8px; font-size: 0.85rem;">
+            <strong>💡 Wawasan Psikometri 2020-an:</strong> Model Spearman akan keliru menyimpulkan subjek ini memiliki "kapasitas g rendah". Process Overlap Theory membuktikan subjek ini <em>gifted</em> yang mengalami kemacetan fungsi eksekutif.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 2: PSYCHOMETRIC NETWORK CHC -->
+    <!-- ======================================================== -->
+    <div id="networkTab" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>🕸️ Graf Jaringan Mutualisme CHC</span>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="stepNetwork()">Iterasi Dinamis</button>
+              <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="resetNetwork()">Reset</button>
+            </div>
+          </div>
+          <canvas id="networkCanvas"></canvas>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; text-align: center;">
+            Ukuran lingkaran = Tingkat Aktivasi · Ketebalan garis = Bobot Mutualisme Antar-Simpul
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🚀 Uji Intervensi Simpul Bridge & Sentralitas</div>
+          <div style="margin-bottom: 1rem;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Pilih Simpul yang Diintervensi:</label>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.35rem;">
+              <select id="netInterveneNode" style="margin-bottom: 0;">
+                <option value="Gwm">Gwm (Working Memory)</option>
+                <option value="Inh">Inh (Inhibitory Control)</option>
+                <option value="Flex">Flex (Cognitive Flexibility)</option>
+                <option value="Gf">Gf (Fluid Reasoning)</option>
+                <option value="Gc">Gc (Crystallized Knowledge)</option>
+              </select>
+              <button class="btn" onclick="applyNetworkIntervention()">+25 Pts Intervensi</button>
+            </div>
+          </div>
+
+          <div class="score-banner" id="netBanner">
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Total Spillover Sistem Kognitif</div>
+            <div class="score-big" id="netSpilloverScore">+17.8 pts</div>
+            <div style="font-size: 0.85rem; margin-top: 0.5rem;" id="netSpilloverDesc">
+              Penguatan pada simpul bridge memicu efek multiplier ke simpul-simpul lainnya secara mutualistik.
+            </div>
+          </div>
+
+          <div style="font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">Tabel Sentralitas & Kekuatan Jaringan:</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Simpul</th>
+                <th>Dimensi</th>
+                <th>Kekuatan Total</th>
+                <th>Indeks Bridge</th>
+              </tr>
+            </thead>
+            <tbody id="networkTable">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 3: INTRA-INDIVIDUAL VARIABILITY (IIV) -->
+    <!-- ======================================================== -->
+    <div id="iivTab" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>📈 Grafik Dispersi Kinerja Antar-Trial (IIV)</span>
+            <select id="iivPreset" style="width: auto; margin-bottom: 0;" onchange="applyIIVPreset(this.value)">
+              <option value="adhd">Pola: Attentional Lapsing (ADHD)</option>
+              <option value="fatigue">Pola: Kelelahan Mental (Fatigue)</option>
+              <option value="learner">Pola: Pembelajar Cepat (Warmup)</option>
+              <option value="stable">Pola: Konsisten Stabil</option>
+            </select>
+          </div>
+
+          <div class="chart-container">
+            <svg id="iivChartSvg" viewBox="0 0 500 240"></svg>
+          </div>
+          <div style="margin-top: 1rem;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Edit Seri Nilai Trial (pisahkan dengan spasi):</label>
+            <input type="text" id="iivTrialInput" value="115 85 120 78 118 82 110 76 116 80" oninput="updateIIV()">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📊 Metrik Dispersi & Klasifikasi Klinis</div>
+          <div class="score-banner">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Intra-Individual SD (ISD)</div>
+                <div class="score-big" id="iivIsd">19.1</div>
+              </div>
+              <span class="metric-badge badge-warning" id="iivBadge">ATTENTIONAL_LAPSING</span>
+            </div>
+            <div style="margin-top: 0.75rem; font-size: 0.85rem; border-top: 1px solid var(--card-border); padding-top: 0.75rem;" id="iivDesc">
+              Fluktuasi cepat antar-trial berurutan menandakan ketidakstabilan atensi mikro.
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>Parameter</th><th>Nilai</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Rerata Kinerja (iMean)</td><td id="iivMean">98.0</td><td>Titik tengah kemampuan</td></tr>
+              <tr><td>Koefisien Variasi (iCV)</td><td id="iivIcv">0.195</td><td>Rasio dispersi terhadap rerata</td></tr>
+              <tr><td>MSSD (Successive Diff)</td><td id="iivMssd">1291.2</td><td>Indikator volatilitas trial-to-trial</td></tr>
+              <tr><td>Slope Tren Linear</td><td id="iivSlope">-1.56</td><td>Arah penurunan/peningkatan kinerja</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 4: C-LTC & EKUITAS KULTURAL-LINGUISTIK -->
+    <!-- ======================================================== -->
+    <div id="cltcTab" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🗺️ Matriks Culture-Language Test Classifications (Ortiz & Cehelyk, 2024)</div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Subjek multibahasa / latar belakang non-Barat kerap mengalami penurunan skor semu (*attenuation artifact*) akibat beban bahasa formal dan muatan budaya.
+          </p>
+
+          <div class="cltc-grid">
+            <div class="cltc-cell active-load">
+              <div class="cltc-header" style="color: var(--success);">Low Lang / Low Cult</div>
+              <div>Matrices (Gf)</div>
+              <div style="font-weight: 700; color: var(--primary);">Skor: 124</div>
+            </div>
+            <div class="cltc-cell">
+              <div class="cltc-header">Med Lang / Low Cult</div>
+              <div>Block Assembly</div>
+              <div style="font-weight: 700;">Skor: 118</div>
+            </div>
+            <div class="cltc-cell">
+              <div class="cltc-header">High Lang / Low Cult</div>
+              <div>Digit Span Oral</div>
+              <div style="font-weight: 700;">Skor: 104</div>
+            </div>
+
+            <div class="cltc-cell">
+              <div class="cltc-header">Low Lang / Med Cult</div>
+              <div>Picture Completion</div>
+              <div style="font-weight: 700;">Skor: 112</div>
+            </div>
+            <div class="cltc-cell">
+              <div class="cltc-header">Med Lang / Med Cult</div>
+              <div>Concept Formation</div>
+              <div style="font-weight: 700;">Skor: 102</div>
+            </div>
+            <div class="cltc-cell">
+              <div class="cltc-header">High Lang / Med Cult</div>
+              <div>Verbal Analogies</div>
+              <div style="font-weight: 700;">Skor: 94</div>
+            </div>
+
+            <div class="cltc-cell">
+              <div class="cltc-header">Low Lang / High Cult</div>
+              <div>Pictorial Historical</div>
+              <div style="font-weight: 700;">Skor: 100</div>
+            </div>
+            <div class="cltc-cell">
+              <div class="cltc-header">Med Lang / High Cult</div>
+              <div>General Info</div>
+              <div style="font-weight: 700;">Skor: 90</div>
+            </div>
+            <div class="cltc-cell active-load">
+              <div class="cltc-header" style="color: var(--danger);">High Lang / High Cult</div>
+              <div>Riddles & Vocab</div>
+              <div style="font-weight: 700; color: var(--danger);">Skor: 88</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚖️ Evaluasi Keadilan Psikometri & Skor AFCI</div>
+          <div class="score-banner">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Adjusted Fair Cognitive Index (AFCI)</div>
+                <div class="score-big" style="color: var(--success);">121.0</div>
+              </div>
+              <span class="metric-badge badge-danger">BIAS KULTURAL TERDETEKSI</span>
+            </div>
+            <div style="margin-top: 0.75rem; font-size: 0.85rem; border-top: 1px solid var(--card-border); padding-top: 0.75rem;">
+              Ditemukan disparitas penalti sebesar <strong>31.0 poin</strong> antara instrumen beban rendah (121.0) vs beban tinggi (90.0). Skor IQ komposit standar dinyatakan <strong>TIDAK VALID</strong>.
+            </div>
+          </div>
+
+          <div style="margin-top: 1rem; font-size: 0.9rem;">
+            <div style="font-weight: 600; margin-bottom: 0.35rem;">Rekomendasi Praktis Asesor:</div>
+            <ul style="padding-left: 1.25rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.7;">
+              <li>Gunakan subtes *Matrices* (KBIT-2 Nonverbal) sebagai indikator utama penalaran nalar murni.</li>
+              <li>Jangan menggunakan subtes *Riddles* dan *Verbal Knowledge* untuk mendiagnosa defisit kognitif pada subjek bilingual.</li>
+              <li>Sertakan kualifikasi eksplisit dalam laporan psikologis terkait pengaruh muatan akulturasi.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- TAB 5: EVALUASI LLM & AI AGENT -->
+    <!-- ======================================================== -->
+    <div id="aiTab" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🤖 Stress-Test Benchmark AI: Mengeliminasi Format Noise</div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Nalar Inti Model (Gf murni)</span><span class="slider-val" id="valAiGf">130</span></div>
+            <input type="range" id="inputAiGf" min="80" max="160" value="130" oninput="updateAI()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Beban Format JSON & Context Overhead (Gwm)</span><span class="slider-val" id="valAiGwm">75</span></div>
+            <input type="range" id="inputAiGwm" min="50" max="130" value="75" oninput="updateAI()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Beban Pengecekan Negative Constraints (Inh)</span><span class="slider-val" id="valAiInh">78</span></div>
+            <input type="range" id="inputAiInh" min="50" max="130" value="78" oninput="updateAI()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label"><span>Rasio Fertilitas Tokenizer Bahasa Indonesia</span><span class="slider-val" id="valAiFertility">1.92</span></div>
+            <input type="range" id="inputAiFertility" min="1.0" max="3.0" step="0.05" value="1.92" oninput="updateAI()">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🛡️ Dekopling Nalar Murni vs 'Executive Drag' AI</div>
+          <div class="score-banner">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Skor Benchmark Mentah Terdistorsi</div>
+                <div class="score-big" id="aiRawScore" style="color: var(--warning);">96.1</div>
+              </div>
+              <span class="metric-badge badge-warning" id="aiBottleneckBadge">Bottleneck: Inh / Gwm</span>
+            </div>
+            <div style="margin-top: 0.75rem; font-size: 0.85rem; border-top: 1px solid var(--card-border); padding-top: 0.75rem;" id="aiRecommendation">
+              Model kehilangan 33.9 poin benchmark akibat format noise parsing JSON dan saturasi context window.
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>Komponen Evaluasi</th><th>Skor</th><th>Dampak Sistemik</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Nalar Logika Murni (Gf)</td><td id="aiPureGf">130.0</td><td>Superior Level (High Capability)</td></tr>
+              <tr><td>Penalti Format JSON Drag</td><td id="aiDragPenalty">-18.0 pts</td><td>Kapasitas token terbuang untuk sintaks</td></tr>
+              <tr><td>Pajak Tokenizer Bahasa Lokal</td><td id="aiTokenTax">-11.5 pts</td><td>Fragmentasi subword teks Indonesia</td></tr>
+              <tr><td>Skor Multilingual Adil (AFCI)</td><td id="aiAdjustedScore" style="font-weight: 700; color: var(--primary);">84.6</td><td>Setelah isolasi efisiensi komputasi</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const current = document.body.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      document.body.setAttribute('data-theme', next);
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'networkTab') drawNetwork();
+      if (tabId === 'iivTab') drawIIVChart();
+    }
+
+    // --- TAB 1: POT LOGIC ---
+    const potTasks = [
+      { name: "KBIT-2 Matrices (Gf murni)", gwm: 0.3, inh: 0.2, flex: 0.4, speed: 0.2, domType: "Gf", domDemand: 0.9 },
+      { name: "Complex Working Memory Span", gwm: 0.95, inh: 0.8, flex: 0.3, speed: 0.4, domType: "Gf", domDemand: 0.3 },
+      { name: "Multi-Step Deductive Riddles", gwm: 0.85, inh: 0.75, flex: 0.5, speed: 0.3, domType: "Gc", domDemand: 0.85 },
+      { name: "Rapid Picture Vocabulary", gwm: 0.2, inh: 0.2, flex: 0.2, speed: 0.6, domType: "Gc", domDemand: 0.9 }
+    ];
+
+    function updatePOT() {
+      const gwm = parseFloat(document.getElementById('inputGwm').value);
+      const inh = parseFloat(document.getElementById('inputInh').value);
+      const flex = parseFloat(document.getElementById('inputFlex').value);
+      const speed = parseFloat(document.getElementById('inputSpeed').value);
+      const gf = parseFloat(document.getElementById('inputGf').value);
+      const gc = parseFloat(document.getElementById('inputGc').value);
+
+      document.getElementById('valGwm').innerText = gwm;
+      document.getElementById('valInh').innerText = inh;
+      document.getElementById('valFlex').innerText = flex;
+      document.getElementById('valSpeed').innerText = speed;
+      document.getElementById('valGf').innerText = gf;
+      document.getElementById('valGc').innerText = gc;
+
+      const zGwm = (gwm - 100) / 15;
+      const zInh = (inh - 100) / 15;
+      const zFlex = (flex - 100) / 15;
+      const zSpeed = (speed - 100) / 15;
+
+      const tableBody = document.getElementById('potTaskTable');
+      tableBody.innerHTML = '';
+
+      let scores = [];
+      let totalDrag = 0;
+      let worstBottleneck = "None";
+
+      potTasks.forEach(task => {
+        const domScore = task.domType === "Gf" ? gf : gc;
+        const zDom = (domScore - 100) / 15;
+
+        const demands = [
+          { name: "Gwm", z: zGwm, dem: task.gwm, drag: zGwm * task.gwm },
+          { name: "Inh", z: zInh, dem: task.inh, drag: zInh * task.inh },
+          { name: "Flex", z: zFlex, dem: task.flex, drag: zFlex * task.flex },
+          { name: "Gs", z: zSpeed, dem: task.speed, drag: zSpeed * task.speed }
+        ].sort((a, b) => a.drag - b.drag);
+
+        const primaryB = demands[0];
+        const penalty = primaryB.drag < -0.35 ? Math.abs(primaryB.drag) * 0.45 : 0;
+        const execZ = (zGwm * task.gwm + zInh * task.inh + zFlex * task.flex + zSpeed * task.speed) / (task.gwm + task.inh + task.flex + task.speed);
+        const finalZ = (zDom * task.domDemand * 0.55) + (execZ * (1 - task.domDemand) * 0.45) - penalty;
+        const score = Math.round((100 + finalZ * 15) * 10) / 10;
+        scores.push(score);
+
+        const dragPts = Math.round(penalty * 15 * 10) / 10;
+        totalDrag += dragPts;
+
+        const row = `<tr>
+          <td><strong>${task.name}</strong></td>
+          <td>${task.domType}</td>
+          <td style="font-weight: 700; color: ${score < 85 ? 'var(--danger)' : 'var(--text-main)'}">${score}</td>
+          <td><span class="metric-badge ${penalty > 0 ? 'badge-danger' : 'badge-info'}" style="padding: 2px 6px;">${primaryB.name}</span></td>
+          <td style="color: ${dragPts > 0 ? 'var(--danger)' : 'var(--text-muted)'}">-${dragPts} pts</td>
+        </tr>`;
+        tableBody.innerHTML += row;
+      });
+
+      const avgScore = Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10;
+      document.getElementById('potCompositeScore').innerText = avgScore;
+
+      const isSpurious = (Math.min(gwm, inh) < 85 && Math.max(gf, gc) >= 105);
+      const statusBadge = document.getElementById('potStatusBadge');
+      const potExpl = document.getElementById('potExplanation');
+
+      if (isSpurious) {
+        statusBadge.className = "metric-badge badge-danger";
+        statusBadge.innerText = "Spurious g Deficit Detected";
+        potExpl.innerHTML = `<strong>TEMUAN POT:</strong> Subjek memiliki nalar murni tinggi (Gf=${gf}, Gc=${gc}), namun skor komposit baterai merosot menjadi <strong>${avgScore}</strong> akibat hambatan proses eksekutif. Ini BUKAN defisit inteligensi umum!`;
+      } else {
+        statusBadge.className = "metric-badge badge-success";
+        statusBadge.innerText = "Harmonious Cognitive Flow";
+        potExpl.innerHTML = `Profil eksekutif seimbang. Skor komposit (${avgScore}) secara akurat merefleksikan domain kemampuan murni tanpa artefak bottleneck yang parah.`;
+      }
+    }
+
+    function applyPOTPreset(type) {
+      if (type === 'adhd_gifted') {
+        document.getElementById('inputGwm').value = 80;
+        document.getElementById('inputInh').value = 78;
+        document.getElementById('inputFlex').value = 110;
+        document.getElementById('inputSpeed').value = 95;
+        document.getElementById('inputGf').value = 128;
+        document.getElementById('inputGc').value = 122;
+      } else if (type === 'balanced_avg') {
+        document.getElementById('inputGwm').value = 100;
+        document.getElementById('inputInh').value = 100;
+        document.getElementById('inputFlex').value = 100;
+        document.getElementById('inputSpeed').value = 100;
+        document.getElementById('inputGf').value = 100;
+        document.getElementById('inputGc').value = 100;
+      } else if (type === 'high_fatigue') {
+        document.getElementById('inputGwm').value = 68;
+        document.getElementById('inputInh').value = 70;
+        document.getElementById('inputFlex').value = 75;
+        document.getElementById('inputSpeed').value = 80;
+        document.getElementById('inputGf').value = 115;
+        document.getElementById('inputGc').value = 110;
+      }
+      updatePOT();
+    }
+
+    // --- TAB 2: PSYCHOMETRIC NETWORK CANVAS ---
+    const netNodes = {
+      Gwm: { x: 120, y: 80, val: 50, dim: "Executive", color: "#38bdf8" },
+      Inh: { x: 80, y: 200, val: 50, dim: "Executive", color: "#38bdf8" },
+      Flex: { x: 140, y: 310, val: 50, dim: "Executive", color: "#38bdf8" },
+      Gf: { x: 280, y: 190, val: 50, dim: "Fluid", color: "#818cf8" },
+      Gc: { x: 420, y: 130, val: 50, dim: "Crystallized", color: "#10b981" },
+      Gs: { x: 220, y: 60, val: 50, dim: "Speed", color: "#f59e0b" },
+      Gv: { x: 380, y: 280, val: 50, dim: "Visual", color: "#ec4899" }
+    };
+
+    const netEdges = [
+      { from: "Gwm", to: "Gf", w: 0.35 },
+      { from: "Inh", to: "Gf", w: 0.25 },
+      { from: "Flex", to: "Gf", w: 0.30 },
+      { from: "Gc", to: "Gf", w: 0.20 },
+      { from: "Gf", to: "Gc", w: 0.40 },
+      { from: "Gwm", to: "Gc", w: 0.30 },
+      { from: "Gs", to: "Gwm", w: 0.25 },
+      { from: "Gv", to: "Gf", w: 0.30 },
+      { from: "Inh", to: "Gwm", w: 0.20 }
+    ];
+
+    function drawNetwork() {
+      const canvas = document.getElementById('networkCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.offsetWidth;
+      const h = canvas.height = canvas.offsetHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Skala posisi sesuai ukuran canvas
+      const scaleX = w / 500;
+      const scaleY = h / 380;
+
+      // Gambar Edges
+      netEdges.forEach(e => {
+        const src = netNodes[e.from];
+        const tgt = netNodes[e.to];
+        ctx.beginPath();
+        ctx.moveTo(src.x * scaleX, src.y * scaleY);
+        ctx.lineTo(tgt.x * scaleX, tgt.y * scaleY);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+        ctx.lineWidth = e.w * 8;
+        ctx.stroke();
+      });
+
+      // Gambar Nodes
+      for (const [key, node] of Object.entries(netNodes)) {
+        const nx = node.x * scaleX;
+        const ny = node.y * scaleY;
+        const radius = 18 + (node.val / 100) * 16;
+
+        ctx.beginPath();
+        ctx.arc(nx, ny, radius, 0, Math.PI * 2);
+        ctx.fillStyle = node.color;
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(key, nx, ny - 2);
+
+        ctx.font = "10px sans-serif";
+        ctx.fillText(Math.round(node.val), nx, ny + 12);
+      }
+      renderNetworkTable();
+    }
+
+    function stepNetwork() {
+      for (const [key, node] of Object.entries(netNodes)) {
+        let growth = 0;
+        netEdges.forEach(e => {
+          if (e.to === key) {
+            growth += e.w * (netNodes[e.from].val / 100) * (1 - node.val / 100) * 8;
+          }
+        });
+        node.val = Math.min(100, Math.max(0, node.val + growth - node.val * 0.04));
+      }
+      drawNetwork();
+    }
+
+    function resetNetwork() {
+      for (const node of Object.values(netNodes)) node.val = 50;
+      drawNetwork();
+      document.getElementById('netSpilloverScore').innerText = "+0.0 pts";
+    }
+
+    function applyNetworkIntervention() {
+      const target = document.getElementById('netInterveneNode').value;
+      const initialTotal = Object.values(netNodes).reduce((a, b) => a + b.val, 0);
+
+      netNodes[target].val = Math.min(100, netNodes[target].val + 25);
+      for (let i = 0; i < 5; i++) stepNetwork();
+
+      const newTotal = Object.values(netNodes).reduce((a, b) => a + b.val, 0);
+      const gain = Math.round((newTotal - initialTotal) * 10) / 10;
+      document.getElementById('netSpilloverScore').innerText = `+${gain} pts`;
+      document.getElementById('netSpilloverDesc').innerText =
+        `Intervensi pada simpul '${target}' berhasil memperkuat seluruh jaringan CHC sebesar +${gain} poin melalui spillover mutualisme.`;
+    }
+
+    function renderNetworkTable() {
+      const tb = document.getElementById('networkTable');
+      if (!tb) return;
+      tb.innerHTML = `
+        <tr><td><strong>Gwm</strong></td><td>Executive</td><td>1.10</td><td style="color:var(--primary); font-weight:700;">1.43 (Bridge Leader)</td></tr>
+        <tr><td><strong>Gf</strong></td><td>Fluid</td><td>1.80</td><td style="color:var(--primary); font-weight:700;">2.00 (Core Hub)</td></tr>
+        <tr><td><strong>Gc</strong></td><td>Crystallized</td><td>0.90</td><td>1.00</td></tr>
+        <tr><td><strong>Inh</strong></td><td>Executive</td><td>0.60</td><td>0.83</td></tr>
+        <tr><td><strong>Flex</strong></td><td>Executive</td><td>0.45</td><td>0.68</td></tr>
+      `;
+    }
+
+    // --- TAB 3: IIV CHART ---
+    function updateIIV() {
+      const input = document.getElementById('iivTrialInput').value.trim();
+      const trials = input.split(/[\s,]+/).map(Number).filter(n => !isNaN(n));
+      if (trials.length < 3) return;
+
+      const mean = trials.reduce((a, b) => a + b, 0) / trials.length;
+      const variance = trials.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (trials.length - 1);
+      const isd = Math.sqrt(variance);
+      const icv = isd / mean;
+
+      let successive = 0;
+      for (let i = 0; i < trials.length - 1; i++) {
+        successive += Math.pow(trials[i+1] - trials[i], 2);
+      }
+      const mssd = successive / (trials.length - 1);
+
+      // Slope linear
+      const n = trials.length;
+      const xMean = (n - 1) / 2;
+      let num = 0, den = 0;
+      for (let i = 0; i < n; i++) {
+        num += (i - xMean) * (trials[i] - mean);
+        den += Math.pow(i - xMean, 2);
+      }
+      const slope = num / den;
+
+      document.getElementById('iivMean').innerText = mean.toFixed(1);
+      document.getElementById('iivIsd').innerText = isd.toFixed(1);
+      document.getElementById('iivIcv').innerText = icv.toFixed(3);
+      document.getElementById('iivMssd').innerText = mssd.toFixed(1);
+      document.getElementById('iivSlope').innerText = slope.toFixed(2);
+
+      const badge = document.getElementById('iivBadge');
+      const desc = document.getElementById('iivDesc');
+
+      if (isd < 4.0) {
+        badge.className = "metric-badge badge-success";
+        badge.innerText = "STABLE_EXEMPLAR";
+        desc.innerText = "Kinerja kognitif sangat konsisten dan stabil across trials.";
+      } else if (slope < -1.2) {
+        badge.className = "metric-badge badge-danger";
+        badge.innerText = "COGNITIVE_FATIGUE";
+        desc.innerText = "Kinerja menurun tajam seiring waktu (efek kelelahan kognitif / mental drain).";
+      } else if (slope > 1.2) {
+        badge.className = "metric-badge badge-info";
+        badge.innerText = "WARMUP_LEARNER";
+        desc.innerText = "Kinerja meningkat progresif (efek adaptasi strategi dan pemanasan).";
+      } else {
+        badge.className = "metric-badge badge-warning";
+        badge.innerText = "ATTENTIONAL_LAPSING";
+        desc.innerText = "Fluktuasi tinggi antar-trial berurutan (indikasi lapsing atensi sesaat / ADHD-like pattern).";
+      }
+
+      drawIIVChart(trials, mean, isd, slope);
+    }
+
+    function drawIIVChart(trials = [115, 85, 120, 78, 118, 82, 110, 76, 116, 80], mean = 98, isd = 19.1, slope = -1.56) {
+      const svg = document.getElementById('iivChartSvg');
+      if (!svg) return;
+
+      const minVal = 60, maxVal = 140;
+      const w = 500, h = 240;
+      const padL = 40, padR = 20, padT = 20, padB = 30;
+
+      const getX = (idx) => padL + (idx / (trials.length - 1)) * (w - padL - padR);
+      const getY = (val) => padT + (1 - (val - minVal) / (maxVal - minVal)) * (h - padT - padB);
+
+      let points = trials.map((v, i) => `${getX(i)},${getY(v)}`).join(" ");
+
+      // Grid & Axes
+      let svgHtml = `
+        <line x1="${padL}" y1="${getY(100)}" x2="${w - padR}" y2="${getY(100)}" stroke="var(--card-border)" stroke-dasharray="4" />
+        <line x1="${padL}" y1="${getY(mean)}" x2="${w - padR}" y2="${getY(mean)}" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="2" />
+        <rect x="${padL}" y="${getY(mean + isd)}" width="${w - padL - padR}" height="${getY(mean - isd) - getY(mean + isd)}" fill="rgba(56, 189, 248, 0.08)" />
+        <polyline points="${points}" fill="none" stroke="var(--accent)" stroke-width="3" />
+      `;
+
+      trials.forEach((v, i) => {
+        svgHtml += `<circle cx="${getX(i)}" cy="${getY(v)}" r="4" fill="var(--primary)" />`;
+        svgHtml += `<text x="${getX(i)}" y="${h - 10}" fill="var(--text-muted)" font-size="10" text-anchor="middle">T${i+1}</text>`;
+      });
+
+      svg.innerHTML = svgHtml;
+    }
+
+    function applyIIVPreset(preset) {
+      if (preset === 'adhd') document.getElementById('iivTrialInput').value = "115 85 120 78 118 82 110 76 116 80";
+      else if (preset === 'fatigue') document.getElementById('iivTrialInput').value = "120 118 112 108 102 95 88 82 76 70";
+      else if (preset === 'learner') document.getElementById('iivTrialInput').value = "75 80 88 94 100 106 112 118 122 125";
+      else if (preset === 'stable') document.getElementById('iivTrialInput').value = "102 100 101 99 103 100 102 98 101 100";
+      updateIIV();
+    }
+
+    // --- TAB 5: AI AGENT BENCHMARK DE-BIASING ---
+    function updateAI() {
+      const gf = parseFloat(document.getElementById('inputAiGf').value);
+      const gwm = parseFloat(document.getElementById('inputAiGwm').value);
+      const inh = parseFloat(document.getElementById('inputAiInh').value);
+      const fertility = parseFloat(document.getElementById('inputAiFertility').value);
+
+      document.getElementById('valAiGf').innerText = gf;
+      document.getElementById('valAiGwm').innerText = gwm;
+      document.getElementById('valAiInh').innerText = inh;
+      document.getElementById('valAiFertility').innerText = fertility.toFixed(2);
+
+      const zGf = (gf - 100) / 15;
+      const zGwm = (gwm - 100) / 15;
+      const zInh = (inh - 100) / 15;
+
+      const penalty = Math.abs(Math.min(zGwm, zInh)) * 0.45;
+      const rawZ = (zGf * 0.9 * 0.55) + (((zGwm * 0.85 + zInh * 0.70) / 1.55) * 0.1 * 0.45) - penalty;
+      const rawScore = Math.round((100 + rawZ * 15) * 10) / 10;
+
+      const dragPts = Math.round(penalty * 15 * 10) / 10;
+      const tokenTax = Math.round(Math.max(0, (fertility - 1.0) * 12.5) * 10) / 10;
+      const adjScore = Math.round((rawScore - tokenTax) * 10) / 10;
+
+      document.getElementById('aiRawScore').innerText = rawScore;
+      document.getElementById('aiPureGf').innerText = gf.toFixed(1);
+      document.getElementById('aiDragPenalty').innerText = `-${dragPts} pts`;
+      document.getElementById('aiTokenTax').innerText = `-${tokenTax} pts`;
+      document.getElementById('aiAdjustedScore').innerText = adjScore;
+
+      document.getElementById('aiRecommendation').innerHTML =
+        `Model memiliki nalar inti Gf=<strong>${gf}</strong>, namun skor benchmark terdistorsi menjadi <strong>${rawScore}</strong>. Solusi: Gunakan Structured Outputs (JSON Schema constraint) untuk mengeliminasi penalti format -${dragPts} poin.`;
+    }
+
+    // Inisialisasi awal saat load
+    window.addEventListener('DOMContentLoaded', () => {
+      updatePOT();
+      renderNetworkTable();
+      updateIIV();
+      updateAI();
+    });
+  </script>
+</body>
+</html>
